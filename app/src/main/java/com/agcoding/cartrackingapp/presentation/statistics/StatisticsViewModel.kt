@@ -6,10 +6,10 @@ import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
 import com.agcoding.cartrackingapp.domain.model.ForecastResult
 import com.agcoding.cartrackingapp.domain.model.FuelRefill
 import com.agcoding.cartrackingapp.domain.model.Car
+import com.agcoding.cartrackingapp.domain.model.DateFilter
 import com.agcoding.cartrackingapp.domain.model.GlobalStatistics
-import com.agcoding.cartrackingapp.domain.model.StatsPeriod
-import com.agcoding.cartrackingapp.domain.model.window
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
+import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
 import com.agcoding.cartrackingapp.domain.usecase.forecast.ForecastFuelCostPerKmUseCase
 import com.agcoding.cartrackingapp.domain.usecase.forecast.ForecastFuelEfficiencyUseCase
@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -35,6 +37,7 @@ class StatisticsViewModel @Inject constructor(
     private val forecastEfficiencyUseCase: ForecastFuelEfficiencyUseCase,
     private val carRepository: CarRepository,
     private val refillRepository: RefillRepository,
+    private val expenseRepository: ExpenseRepository,
     private val settingsPreferences: SettingsPreferences
 ) : ViewModel() {
 
@@ -66,6 +69,21 @@ class StatisticsViewModel @Inject constructor(
     private val _showCarFilter = MutableStateFlow(false)
     val showCarFilter: StateFlow<Boolean> = _showCarFilter.asStateFlow()
 
+    private val _showDateFilter = MutableStateFlow(false)
+    val showDateFilter: StateFlow<Boolean> = _showDateFilter.asStateFlow()
+
+    /**
+     * The years the date sheet offers, from every dated record rather than
+     * from refills alone: a year with only expenses in it is still a year the
+     * user can ask about.
+     */
+    val availableYears: StateFlow<List<Int>> = combine(
+        refillRepository.getAllRefills(),
+        expenseRepository.getAllExpenses(),
+    ) { refills, expenses ->
+        DateFilter.availableYears(refills.map { it.timestamp } + expenses.map { it.timestamp })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     init {
         loadStatistics()
         observeCars()
@@ -79,7 +97,7 @@ class StatisticsViewModel @Inject constructor(
                 .flatMapLatest { filter ->
                     getGlobalStatisticsUseCase(
                         carIds = filter.carIds,
-                        window = filter.period.window(),
+                        dateFilter = filter.dateFilter,
                     )
                 }
                 .catch { e ->
@@ -97,8 +115,16 @@ class StatisticsViewModel @Inject constructor(
         }
     }
 
-    fun selectPeriod(period: StatsPeriod) {
-        _filter.value = _filter.value.copy(period = period)
+    fun setDateFilter(dateFilter: DateFilter) {
+        _filter.value = _filter.value.copy(dateFilter = dateFilter.normalized)
+    }
+
+    fun showDateFilter() {
+        _showDateFilter.value = true
+    }
+
+    fun hideDateFilter() {
+        _showDateFilter.value = false
     }
 
     /** Opens the sheet on the committed selection, or on everything when unfiltered. */
@@ -281,11 +307,10 @@ class StatisticsViewModel @Inject constructor(
  * An empty [carIds] means every car, not none: see applyCarFilter.
  */
 data class StatisticsFilter(
-    val period: StatsPeriod = StatsPeriod.ALL_TIME,
+    val dateFilter: DateFilter = DateFilter(),
     val carIds: Set<Long> = emptySet(),
 ) {
     val isAllCars: Boolean get() = carIds.isEmpty()
-    val isFiltered: Boolean get() = period != StatsPeriod.ALL_TIME || carIds.isNotEmpty()
 }
 
 sealed class StatisticsUiState {

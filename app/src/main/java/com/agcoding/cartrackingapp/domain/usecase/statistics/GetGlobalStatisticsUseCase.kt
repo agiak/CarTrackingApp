@@ -1,6 +1,7 @@
 package com.agcoding.cartrackingapp.domain.usecase.statistics
 
 import com.agcoding.cartrackingapp.domain.model.CarStatistics
+import com.agcoding.cartrackingapp.domain.model.DateFilter
 import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
 import com.agcoding.cartrackingapp.domain.model.GlobalStatistics
 import com.agcoding.cartrackingapp.domain.model.MonthlyTrend
@@ -24,11 +25,13 @@ class GetGlobalStatisticsUseCase @Inject constructor(
      *   than null because "no cars selected" is not a state the filter can be
      *   left in — the sheet refuses to apply it — so an empty set can only
      *   mean "not filtered".
-     * @param window the timestamps to count, as StatsPeriod.window builds it.
+     * @param dateFilter which years and months to count; the app's one date
+     *   filter, the same value the Transactions screen and Car details pass
+     *   around. An inactive filter matches everything.
      */
     operator fun invoke(
         carIds: Set<Long> = emptySet(),
-        window: LongRange = 0L..Long.MAX_VALUE,
+        dateFilter: DateFilter = DateFilter(),
     ): Flow<GlobalStatistics> {
         return combine(
             carRepository.getAllCars(),
@@ -44,12 +47,12 @@ class GetGlobalStatisticsUseCase @Inject constructor(
             // adding a filter should not quietly change what the screen says
             // when nothing is filtered.
             fun countsCar(carId: Long) = !filteringCars || carId in carIds
-            val refills = allRefills.filter { countsCar(it.carId) && it.timestamp in window }
-            val expenses = allExpenses.filter { countsCar(it.carId) && it.timestamp in window }
+            val refills = allRefills.filter { countsCar(it.carId) && dateFilter.matches(it.timestamp) }
+            val expenses = allExpenses.filter { countsCar(it.carId) && dateFilter.matches(it.timestamp) }
             // A trip is dated by when it was made, not by the refills hanging
             // off it: a trip that started inside the window belongs to it even
             // if its last fill-up happened after.
-            val allTrips = everyTrip.filter { countsCar(it.carId) && it.createdAt in window }
+            val allTrips = everyTrip.filter { countsCar(it.carId) && dateFilter.matches(it.createdAt) }
 
             val refillsCost = refills.sumOf { it.amountPaid }
             val expensesCost = expenses.sumOf { it.amount }

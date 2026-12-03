@@ -61,8 +61,9 @@ import com.agcoding.cartrackingapp.util.formatMoneyPer
 import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
 import com.agcoding.cartrackingapp.presentation.components.CarFilterSheet
+import com.agcoding.cartrackingapp.presentation.components.DateFilterSheet
+import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
-import com.agcoding.cartrackingapp.domain.model.StatsPeriod
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +96,8 @@ fun StatisticsScreen(
     val cars by viewModel.cars.collectAsState()
     val pendingCarIds by viewModel.pendingCarIds.collectAsState()
     val showCarFilter by viewModel.showCarFilter.collectAsState()
+    val showDateFilter by viewModel.showDateFilter.collectAsState()
+    val availableYears by viewModel.availableYears.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -134,12 +137,18 @@ fun StatisticsScreen(
             // numbers only mean something next to what they are counting, and
             // a filter you have to scroll back up to see is one you forget you
             // set.
-            PeriodAndCarChips(
-                period = filter.period,
-                carLabel = carFilterLabel(filter, cars),
-                onPeriodSelected = viewModel::selectPeriod,
-                onCarsClick = viewModel::showCarFilter,
-            )
+            FilterChipRow {
+                AppFilterChip(
+                    label = dateFilterLabel(filter.dateFilter),
+                    selected = filter.dateFilter.isActive,
+                    onClick = viewModel::showDateFilter,
+                )
+                AppFilterChip(
+                    label = carFilterLabel(filter, cars),
+                    selected = !filter.isAllCars,
+                    onClick = viewModel::showCarFilter,
+                )
+            }
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -210,6 +219,15 @@ fun StatisticsScreen(
         }
     }
 
+    if (showDateFilter) {
+        DateFilterSheet(
+            selected = filter.dateFilter,
+            availableYears = availableYears,
+            onFilterChange = viewModel::setDateFilter,
+            onDismiss = viewModel::hideDateFilter,
+        )
+    }
+
     if (showCarFilter) {
         CarFilterSheet(
             cars = cars,
@@ -219,52 +237,6 @@ fun StatisticsScreen(
             onApply = viewModel::applyCarFilter,
             onSelectAll = viewModel::selectAllPendingCars,
             onClearAll = viewModel::clearPendingCars,
-        )
-    }
-}
-
-/**
- * The period chips plus the car filter, on one scrolling row.
- *
- * The same control the Fuel stations screen uses, for the same reason: the car
- * filter narrows the numbers the period chips narrow, so the two halves belong
- * on one row rather than split between the row and a top-bar action.
- */
-@Composable
-private fun PeriodAndCarChips(
-    period: StatsPeriod,
-    carLabel: String,
-    onPeriodSelected: (StatsPeriod) -> Unit,
-    onCarsClick: () -> Unit,
-) {
-    FilterChipRow {
-        AppFilterChip(
-            label = stringResource(R.string.period_last_3_months),
-            selected = period == StatsPeriod.LAST_3_MONTHS,
-            onClick = { onPeriodSelected(StatsPeriod.LAST_3_MONTHS) },
-        )
-        AppFilterChip(
-            label = stringResource(R.string.period_last_6_months),
-            selected = period == StatsPeriod.LAST_6_MONTHS,
-            onClick = { onPeriodSelected(StatsPeriod.LAST_6_MONTHS) },
-        )
-        AppFilterChip(
-            label = stringResource(R.string.period_1_year),
-            selected = period == StatsPeriod.LAST_YEAR,
-            onClick = { onPeriodSelected(StatsPeriod.LAST_YEAR) },
-        )
-        AppFilterChip(
-            label = stringResource(R.string.date_filter_all_time),
-            selected = period == StatsPeriod.ALL_TIME,
-            onClick = { onPeriodSelected(StatsPeriod.ALL_TIME) },
-        )
-        // Never drawn as selected: it opens a sheet rather than setting a
-        // value, and a filled chip beside the period chips would read as a
-        // fifth period.
-        AppFilterChip(
-            label = carLabel,
-            selected = false,
-            onClick = onCarsClick,
         )
     }
 }
