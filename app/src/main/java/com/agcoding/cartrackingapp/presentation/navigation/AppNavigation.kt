@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
@@ -378,7 +379,21 @@ fun AppNavigation(
         NavHost(
             navController = navController,
             startDestination = Screen.Onboarding.route,
-            modifier = Modifier.padding(paddingValues)
+            // padding() reserves the space; consumeWindowInsets() tells every
+            // screen below that the space is already reserved.
+            //
+            // Without the second line the system bar insets are counted twice.
+            // Nearly every screen in here has a Scaffold of its own, and a
+            // Scaffold's default contentWindowInsets are the window's system
+            // bars — which this padding has already moved the content clear
+            // of. The result is a dead band the exact height of the
+            // navigation bar between a screen's content and the tab bar, and
+            // the same again under the status bar. It shows up worst on
+            // Samsung with three-button navigation, where that inset is about
+            // 48dp rather than the ~16dp of a gesture bar.
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues)
         ) {
             // Onboarding screen
             animatedComposable(
