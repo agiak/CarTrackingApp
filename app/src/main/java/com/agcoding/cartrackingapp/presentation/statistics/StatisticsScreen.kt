@@ -59,6 +59,10 @@ import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.util.formatMoney
 import com.agcoding.cartrackingapp.util.formatMoneyPer
 import com.agcoding.cartrackingapp.util.formatNumber
+import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
+import com.agcoding.cartrackingapp.presentation.components.CarFilterSheet
+import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
+import com.agcoding.cartrackingapp.domain.model.StatsPeriod
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +91,10 @@ fun StatisticsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val forecastingEnabled by viewModel.forecastingEnabled.collectAsState()
+    val filter by viewModel.filter.collectAsState()
+    val cars by viewModel.cars.collectAsState()
+    val pendingCarIds by viewModel.pendingCarIds.collectAsState()
+    val showCarFilter by viewModel.showCarFilter.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -117,75 +125,158 @@ fun StatisticsScreen(
             )
         }
     ) { paddingValues ->
-        when (val state = uiState) {
-            is StatisticsUiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            // Pinned above the content rather than scrolling with it: these
+            // numbers only mean something next to what they are counting, and
+            // a filter you have to scroll back up to see is one you forget you
+            // set.
+            PeriodAndCarChips(
+                period = filter.period,
+                carLabel = carFilterLabel(filter, cars),
+                onPeriodSelected = viewModel::selectPeriod,
+                onCarsClick = viewModel::showCarFilter,
+            )
 
-            is StatisticsUiState.Success -> {
-                StatisticsContent(
-                    statistics = state.statistics,
-                    onMonthlyTrendsClick = onMonthlyTrendsClick,
-                    onPeriodComparisonClick = onPeriodComparisonClick,
-                    onCarComparisonClick = onCarComparisonClick,
-                    onFuelForecastClick = onFuelForecastClick,
-                    onInsightsClick = onInsightsClick,
-                    onFuelStationsClick = onFuelStationsClick,
-                    onTopRefillsClick = onTopRefillsClick,
-                    forecastingEnabled = forecastingEnabled,
-                    summarySection = {
-                        SummarySection(
-                            statistics = state.statistics,
-                            onConsumptionGraphClick = onConsumptionGraphClick,
-                            onDistanceGraphClick = onDistanceGraphClick,
-                            onCostGraphClick = onCostGraphClick,
-                            onRefillsGraphClick = onRefillsGraphClick,
-                            onTripAnalyticsClick = onTripAnalyticsClick
-                        )
-                    },
-                    perCarBreakdownCards = {
-                        // One ranked list instead of a card per car. Six
-                        // figures about one car are a summary; the same six
-                        // about four cars are a spreadsheet.
-                        CarsByCostCard(
-                            cars = state.statistics.perCarStatistics,
-                            onCarClick = onCarStatisticsClick,
-                        )
-                    },
-                    monthlyTrendCards = {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            val displayTrends = state.statistics.monthlyTrends.take(5)
-                            displayTrends.forEach { trend ->
-                                MonthlyTrendCard(
-                                    trend = trend,
-                                    onClick = { onMonthClick(trend.month, trend.year) }
-                                )
+            Spacer(modifier = Modifier.height(14.dp))
+
+            when (val state = uiState) {
+                is StatisticsUiState.Loading -> {
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                is StatisticsUiState.Success -> {
+                    StatisticsContent(
+                        statistics = state.statistics,
+                        onMonthlyTrendsClick = onMonthlyTrendsClick,
+                        onPeriodComparisonClick = onPeriodComparisonClick,
+                        onCarComparisonClick = onCarComparisonClick,
+                        onFuelForecastClick = onFuelForecastClick,
+                        onInsightsClick = onInsightsClick,
+                        onFuelStationsClick = onFuelStationsClick,
+                        onTopRefillsClick = onTopRefillsClick,
+                        forecastingEnabled = forecastingEnabled,
+                        summarySection = {
+                            SummarySection(
+                                statistics = state.statistics,
+                                onConsumptionGraphClick = onConsumptionGraphClick,
+                                onDistanceGraphClick = onDistanceGraphClick,
+                                onCostGraphClick = onCostGraphClick,
+                                onRefillsGraphClick = onRefillsGraphClick,
+                                onTripAnalyticsClick = onTripAnalyticsClick
+                            )
+                        },
+                        perCarBreakdownCards = {
+                            // One ranked list instead of a card per car. Six
+                            // figures about one car are a summary; the same six
+                            // about four cars are a spreadsheet.
+                            CarsByCostCard(
+                                cars = state.statistics.perCarStatistics,
+                                onCarClick = onCarStatisticsClick,
+                            )
+                        },
+                        monthlyTrendCards = {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                val displayTrends = state.statistics.monthlyTrends.take(5)
+                                displayTrends.forEach { trend ->
+                                    MonthlyTrendCard(
+                                        trend = trend,
+                                        onClick = { onMonthClick(trend.month, trend.year) }
+                                    )
+                                }
                             }
-                        }
-                    },
-                    modifier = Modifier.padding(paddingValues)
-                )
-            }
-
-            is StatisticsUiState.Error -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(state.message)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
-            }
+
+                is StatisticsUiState.Error -> {
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(state.message)
+                    }
+                }
+                }
         }
     }
+
+    if (showCarFilter) {
+        CarFilterSheet(
+            cars = cars,
+            selectedCarIds = pendingCarIds,
+            onCarSelectionChanged = viewModel::togglePendingCar,
+            onDismiss = viewModel::hideCarFilter,
+            onApply = viewModel::applyCarFilter,
+            onSelectAll = viewModel::selectAllPendingCars,
+            onClearAll = viewModel::clearPendingCars,
+        )
+    }
+}
+
+/**
+ * The period chips plus the car filter, on one scrolling row.
+ *
+ * The same control the Fuel stations screen uses, for the same reason: the car
+ * filter narrows the numbers the period chips narrow, so the two halves belong
+ * on one row rather than split between the row and a top-bar action.
+ */
+@Composable
+private fun PeriodAndCarChips(
+    period: StatsPeriod,
+    carLabel: String,
+    onPeriodSelected: (StatsPeriod) -> Unit,
+    onCarsClick: () -> Unit,
+) {
+    FilterChipRow {
+        AppFilterChip(
+            label = stringResource(R.string.period_last_3_months),
+            selected = period == StatsPeriod.LAST_3_MONTHS,
+            onClick = { onPeriodSelected(StatsPeriod.LAST_3_MONTHS) },
+        )
+        AppFilterChip(
+            label = stringResource(R.string.period_last_6_months),
+            selected = period == StatsPeriod.LAST_6_MONTHS,
+            onClick = { onPeriodSelected(StatsPeriod.LAST_6_MONTHS) },
+        )
+        AppFilterChip(
+            label = stringResource(R.string.period_1_year),
+            selected = period == StatsPeriod.LAST_YEAR,
+            onClick = { onPeriodSelected(StatsPeriod.LAST_YEAR) },
+        )
+        AppFilterChip(
+            label = stringResource(R.string.date_filter_all_time),
+            selected = period == StatsPeriod.ALL_TIME,
+            onClick = { onPeriodSelected(StatsPeriod.ALL_TIME) },
+        )
+        // Never drawn as selected: it opens a sheet rather than setting a
+        // value, and a filled chip beside the period chips would read as a
+        // fifth period.
+        AppFilterChip(
+            label = carLabel,
+            selected = false,
+            onClick = onCarsClick,
+        )
+    }
+}
+
+/** "All cars", the one car's name, or how many — whichever fits in a chip. */
+@Composable
+private fun carFilterLabel(filter: StatisticsFilter, cars: List<Car>): String = when {
+    filter.isAllCars -> stringResource(R.string.all_cars)
+    filter.carIds.size == 1 ->
+        cars.firstOrNull { it.id == filter.carIds.first() }?.name
+            ?: stringResource(R.string.all_cars)
+    else -> stringResource(R.string.period_comparison_cars_selected, filter.carIds.size)
 }
 
 @Composable

@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
 import com.agcoding.cartrackingapp.domain.model.ForecastResult
 import com.agcoding.cartrackingapp.domain.model.FuelRefill
+import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.model.GlobalStatistics
+import com.agcoding.cartrackingapp.domain.model.StatsPeriod
+import com.agcoding.cartrackingapp.domain.model.window
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
 import com.agcoding.cartrackingapp.domain.usecase.forecast.ForecastFuelCostPerKmUseCase
@@ -13,15 +16,18 @@ import com.agcoding.cartrackingapp.domain.usecase.forecast.ForecastFuelEfficienc
 import com.agcoding.cartrackingapp.domain.usecase.statistics.GetGlobalStatisticsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class StatisticsViewModel @Inject constructor(
     private val getGlobalStatisticsUseCase: GetGlobalStatisticsUseCase,
@@ -41,15 +47,41 @@ class StatisticsViewModel @Inject constructor(
     private val _forecastingEnabled = MutableStateFlow(true)
     val forecastingEnabled: StateFlow<Boolean> = _forecastingEnabled.asStateFlow()
 
+    private val _filter = MutableStateFlow(StatisticsFilter())
+    val filter: StateFlow<StatisticsFilter> = _filter.asStateFlow()
+
+    private val _cars = MutableStateFlow<List<Car>>(emptyList())
+    val cars: StateFlow<List<Car>> = _cars.asStateFlow()
+
+    /**
+     * What the sheet is showing while it is open.
+     *
+     * Separate from [filter] so that closing the sheet without applying
+     * changes nothing: the committed selection is only written when Apply is
+     * pressed.
+     */
+    private val _pendingCarIds = MutableStateFlow<Set<Long>>(emptySet())
+    val pendingCarIds: StateFlow<Set<Long>> = _pendingCarIds.asStateFlow()
+
+    private val _showCarFilter = MutableStateFlow(false)
+    val showCarFilter: StateFlow<Boolean> = _showCarFilter.asStateFlow()
+
     init {
         loadStatistics()
+        observeCars()
         observeForecastingSettings()
         loadForecasts()
     }
 
     private fun loadStatistics() {
         viewModelScope.launch {
-            getGlobalStatisticsUseCase()
+            _filter
+                .flatMapLatest { filter ->
+                    getGlobalStatisticsUseCase(
+                        carIds = filter.carIds,
+                        window = filter.period.window(),
+                    )
+                }
                 .catch { e ->
                     _uiState.value = StatisticsUiState.Error(e.message ?: "Unknown error")
                 }
@@ -57,6 +89,57 @@ class StatisticsViewModel @Inject constructor(
                     _uiState.value = StatisticsUiState.Success(statistics)
                 }
         }
+    }
+
+    private fun observeCars() {
+        viewModelScope.launch {
+            carRepository.getAllCars().collect { _cars.value = it }
+        }
+    }
+
+    fun selectPeriod(period: StatsPeriod) {
+        _filter.value = _filter.value.copy(period = period)
+    }
+
+    /** Opens the sheet on the committed selection, or on everything when unfiltered. */
+    fun showCarFilter() {
+        val committed = _filter.value.carIds
+        _pendingCarIds.value = committed.ifEmpty { _cars.value.mapTo(mutableSetOf()) { it.id } }
+        _showCarFilter.value = true
+    }
+
+    fun hideCarFilter() {
+        _showCarFilter.value = false
+    }
+
+    fun togglePendingCar(carId: Long, selected: Boolean) {
+        _pendingCarIds.value = _pendingCarIds.value.toMutableSet().apply {
+            if (selected) add(carId) else remove(carId)
+        }
+    }
+
+    fun selectAllPendingCars() {
+        _pendingCarIds.value = _cars.value.mapTo(mutableSetOf()) { it.id }
+    }
+
+    fun clearPendingCars() {
+        _pendingCarIds.value = emptySet()
+    }
+
+    /**
+     * Commits the sheet's selection.
+     *
+     * Everything selected is stored as "no filter" rather than as the full
+     * list, so that a car added later is counted instead of silently sitting
+     * outside a filter the user does not remember setting.
+     */
+    fun applyCarFilter() {
+        val pending = _pendingCarIds.value
+        val everything = _cars.value.mapTo(mutableSetOf()) { it.id }
+        _filter.value = _filter.value.copy(
+            carIds = if (pending.isEmpty() || pending == everything) emptySet() else pending
+        )
+        _showCarFilter.value = false
     }
 
     private fun observeForecastingSettings() {
@@ -190,6 +273,19 @@ class StatisticsViewModel @Inject constructor(
             avgMonthlyVariation = variation
         )
     }
+}
+
+/**
+ * What the screen is counting.
+ *
+ * An empty [carIds] means every car, not none: see applyCarFilter.
+ */
+data class StatisticsFilter(
+    val period: StatsPeriod = StatsPeriod.ALL_TIME,
+    val carIds: Set<Long> = emptySet(),
+) {
+    val isAllCars: Boolean get() = carIds.isEmpty()
+    val isFiltered: Boolean get() = period != StatsPeriod.ALL_TIME || carIds.isNotEmpty()
 }
 
 sealed class StatisticsUiState {

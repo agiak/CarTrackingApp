@@ -19,13 +19,38 @@ class GetGlobalStatisticsUseCase @Inject constructor(
     private val expenseRepository: com.agcoding.cartrackingapp.domain.repository.ExpenseRepository,
     private val tripRepository: com.agcoding.cartrackingapp.domain.repository.TripRepository
 ) {
-    operator fun invoke(): Flow<GlobalStatistics> {
+    /**
+     * @param carIds the cars to count, or empty for all of them. Empty rather
+     *   than null because "no cars selected" is not a state the filter can be
+     *   left in — the sheet refuses to apply it — so an empty set can only
+     *   mean "not filtered".
+     * @param window the timestamps to count, as StatsPeriod.window builds it.
+     */
+    operator fun invoke(
+        carIds: Set<Long> = emptySet(),
+        window: LongRange = 0L..Long.MAX_VALUE,
+    ): Flow<GlobalStatistics> {
         return combine(
             carRepository.getAllCars(),
             refillRepository.getAllRefills(),
             expenseRepository.getAllExpenses(),
             tripRepository.getAllTrips()
-        ) { cars, refills, expenses, allTrips ->
+        ) { allCars, allRefills, allExpenses, everyTrip ->
+            val filteringCars = carIds.isNotEmpty()
+            val cars = if (filteringCars) allCars.filter { it.id in carIds } else allCars
+            // Unfiltered means "do not touch the rows", not "keep the rows
+            // whose car still exists". A refill left behind by a deleted car
+            // counted towards the totals before this filter existed, and
+            // adding a filter should not quietly change what the screen says
+            // when nothing is filtered.
+            fun countsCar(carId: Long) = !filteringCars || carId in carIds
+            val refills = allRefills.filter { countsCar(it.carId) && it.timestamp in window }
+            val expenses = allExpenses.filter { countsCar(it.carId) && it.timestamp in window }
+            // A trip is dated by when it was made, not by the refills hanging
+            // off it: a trip that started inside the window belongs to it even
+            // if its last fill-up happened after.
+            val allTrips = everyTrip.filter { countsCar(it.carId) && it.createdAt in window }
+
             val refillsCost = refills.sumOf { it.amountPaid }
             val expensesCost = expenses.sumOf { it.amount }
             val totalCost = refillsCost + expensesCost
@@ -62,12 +87,6 @@ class GetGlobalStatisticsUseCase @Inject constructor(
             val otherExpensesCost = otherExpenses.sumOf { it.amount }
             val costPerKm = if (totalDistance > 0) totalCost / totalDistance else 0.0
 
-            // Find most efficient car
-            val mostEfficientCar = cars.minByOrNull { it.averageConsumption }
-
-            // Find most expensive car
-            val mostExpensiveCar = cars.maxByOrNull { it.totalCost }
-
             // Calculate monthly trends
             val monthlyTrends = calculateMonthlyTrends(refills, expenses)
 
@@ -81,9 +100,17 @@ class GetGlobalStatisticsUseCase @Inject constructor(
                 val carTotalCost = carRefills.sumOf { it.amountPaid } + carExpenses.sumOf { it.amount }
                 val carTotalDistance = carRefills.sumOf { it.tripDistance }
 
+                val carLiters = carRefills.sumOf { it.litersAdded }
+
                 CarStatistics(
                     car = car,
-                    averageConsumption = car.averageConsumption,
+                    // Derived here rather than read off the car. Car.averageConsumption
+                    // is a lifetime figure kept on the row, so with a period
+                    // selected it would be the one number on the screen that
+                    // ignored the filter.
+                    averageConsumption = if (carTotalDistance > 0) {
+                        (carLiters / carTotalDistance) * 100.0
+                    } else 0.0,
                     totalCost = carTotalCost,
                     totalDistance = carTotalDistance,
                     totalRefills = carRefills.size,
@@ -101,6 +128,17 @@ class GetGlobalStatisticsUseCase @Inject constructor(
                     costPerKilometer = if (carTotalDistance > 0) carTotalCost / carTotalDistance else 0.0
                 )
             }.sortedBy { it.car.name }
+
+            // Both come from the filtered per-car figures rather than the
+            // lifetime totals on the car rows, so that "most efficient" means
+            // most efficient over the period on screen. A car with no distance
+            // in the window has no consumption to compare, so it is not in the
+            // running rather than being ranked as a perfect 0 l/100km.
+            val mostEfficientCar = perCarStatistics
+                .filter { it.totalDistance > 0 }
+                .minByOrNull { it.averageConsumption }
+                ?.car
+            val mostExpensiveCar = perCarStatistics.maxByOrNull { it.totalCost }?.car
 
             GlobalStatistics(
                 totalCars = cars.size,
