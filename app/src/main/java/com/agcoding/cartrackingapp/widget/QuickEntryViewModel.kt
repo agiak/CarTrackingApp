@@ -43,7 +43,10 @@ class QuickEntryViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    val isVoiceAvailable: Boolean get() = speechRecognitionService.isAvailable()
+    // Asked once, not on every read: this is a PackageManager query and the
+    // screen reads it while composing. Whether a speech recogniser is
+    // installed cannot change while the screen is open.
+    val isVoiceAvailable: Boolean by lazy { speechRecognitionService.isAvailable() }
 
     /**
      * Ends the recording by itself once cost, liters and distance have all been

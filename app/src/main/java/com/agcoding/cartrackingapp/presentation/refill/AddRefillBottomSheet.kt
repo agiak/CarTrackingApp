@@ -26,6 +26,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,8 +67,14 @@ fun AddRefillBottomSheet(
     onSuccess: () -> Unit = {},
     viewModel: AddRefillViewModel = hiltViewModel()
 ) {
-    // Set the carId in the ViewModel
-    viewModel.setCarId(carId)
+    // Once per car, not once per recomposition. Called from the composable body
+    // this was a feedback loop: setCarId writes the odometer into the state and
+    // starts a location lookup, both of which recompose, and each recomposition
+    // called it again — a fresh GPS fix and reverse geocode per frame, which is
+    // what made the sheet stutter while it was open.
+    LaunchedEffect(carId) {
+        viewModel.setCarId(carId)
+    }
 
     val uiState by viewModel.uiState.collectAsState()
     val showDatePicker by viewModel.showDatePicker.collectAsState()
@@ -234,9 +241,17 @@ fun AddRefillBottomSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Date field
-            val dateFormat = SimpleDateFormat(stringResource(R.string.date_format_dd_mmm_yyyy), Locale.getDefault())
-            val dateText = dateFormat.format(Date(uiState.selectedDateMillis))
+            // Date field. Built once rather than on every recomposition: this
+            // form recomposes on each keystroke, and parsing a pattern and
+            // loading the locale's symbols each time is work for a string that
+            // only changes when the date does.
+            val datePattern = stringResource(R.string.date_format_dd_mmm_yyyy)
+            val dateFormat = remember(datePattern) {
+                SimpleDateFormat(datePattern, Locale.getDefault())
+            }
+            val dateText = remember(dateFormat, uiState.selectedDateMillis) {
+                dateFormat.format(Date(uiState.selectedDateMillis))
+            }
 
             AppTextField(
                 value = dateText,

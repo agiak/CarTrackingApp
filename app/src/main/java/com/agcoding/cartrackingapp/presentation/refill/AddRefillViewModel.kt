@@ -45,6 +45,9 @@ class AddRefillViewModel @Inject constructor(
 
     private var carId: Long = 0L
 
+    /** The car the form is currently prepared for; see [setCarId]. */
+    private var preparedCarId: Long? = null
+
     private val _uiState = MutableStateFlow(AddRefillUiState())
     val uiState: StateFlow<AddRefillUiState> = _uiState.asStateFlow()
 
@@ -55,7 +58,11 @@ class AddRefillViewModel @Inject constructor(
     private val _voiceState = MutableStateFlow<VoiceRefillState>(VoiceRefillState.Idle)
     val voiceState: StateFlow<VoiceRefillState> = _voiceState.asStateFlow()
 
-    val isVoiceAvailable: Boolean get() = speechRecognitionService.isAvailable()
+    // Asked once, not on every read: this is a PackageManager query and the
+    // form reads it while composing, so a `get()` here cost a binder call per
+    // recomposition — on every keystroke in the sheet. Whether a speech
+    // recogniser is installed cannot change while the form is open.
+    val isVoiceAvailable: Boolean by lazy { speechRecognitionService.isAvailable() }
 
     /**
      * Ends the recording by itself once cost, liters and distance have all been
@@ -69,7 +76,18 @@ class AddRefillViewModel @Inject constructor(
         speechRecognitionService.stopListeningManually()
     }
 
+    /**
+     * Prepares the form for [id]: fills in the odometer the car is on and, with
+     * permission, starts looking up where the user is.
+     *
+     * Both of those write state, so calling this again for a car the form is
+     * already prepared for would start a second location fix and a second
+     * reverse geocode for nothing. [resetForm] clears the guard, so the next
+     * time the form is opened it is prepared again.
+     */
     fun setCarId(id: Long) {
+        if (preparedCarId == id) return
+        preparedCarId = id
         carId = id
 
         // Load car's current odometer
@@ -435,6 +453,9 @@ class AddRefillViewModel @Inject constructor(
     }
 
     fun resetForm() {
+        // The form is no longer prepared for anything, so the next setCarId has
+        // to do its work again.
+        preparedCarId = null
         _uiState.value = AddRefillUiState()
         _showDatePicker.value = false
         voiceAutoStopDetector.reset()
