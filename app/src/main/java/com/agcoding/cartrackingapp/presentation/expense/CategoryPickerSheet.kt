@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +55,13 @@ private const val MAX_CATEGORY_LENGTH = 30
  *
  * The create row is offered only when nothing matches case-insensitively, so an
  * existing category is always reused rather than duplicated.
+ *
+ * The sheet opens half-height and rises as you scroll the list, rather than
+ * standing still while a boxed-in list scrolls inside it. That is what the
+ * `fillMaxHeight` below and the absence of `skipPartiallyExpanded` are for: the
+ * content is as tall as the screen, so the sheet has a taller state to rise
+ * into, and Material's own nested scrolling spends an upward drag on the sheet
+ * before it spends it on the list.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,7 +71,7 @@ fun CategoryPickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberModalBottomSheetState()
     var query by remember { mutableStateOf("") }
 
     val trimmedQuery = query.trim()
@@ -83,6 +90,7 @@ fun CategoryPickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .fillMaxHeight()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp)
         ) {
@@ -158,6 +166,7 @@ fun CategoryPickerSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f)
                         .padding(vertical = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -171,7 +180,7 @@ fun CategoryPickerSheet(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 360.dp)
+                        .weight(1f)
                 ) {
                     items(visibleCategories, key = { it }) { name ->
                         val isSelected = name == selectedCategory

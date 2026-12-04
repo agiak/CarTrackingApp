@@ -42,7 +42,7 @@ import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 /**
  * Voice entry FAB and state handling
  *
- * Usage in AddRefillBottomSheet:
+ * Usage in AddRefillScreen:
  *
  * ```kotlin
  * val voiceState by viewModel.voiceState.collectAsState()

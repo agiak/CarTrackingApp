@@ -1,17 +1,18 @@
 package com.agcoding.cartrackingapp.presentation.refill
-import androidx.compose.ui.tooling.preview.Preview
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,57 +22,70 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.presentation.components.AmountInputCard
+import com.agcoding.cartrackingapp.presentation.components.AppTextField
 import com.agcoding.cartrackingapp.presentation.components.FailedKind
 import com.agcoding.cartrackingapp.presentation.components.FailureNotice
-import com.agcoding.cartrackingapp.presentation.components.SavedKind
-import com.agcoding.cartrackingapp.presentation.components.SuccessAnimation
-import com.agcoding.cartrackingapp.presentation.components.AmountInputCard
 import com.agcoding.cartrackingapp.presentation.components.Kpi
 import com.agcoding.cartrackingapp.presentation.components.KpiGrid
 import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
+import com.agcoding.cartrackingapp.presentation.components.SavedKind
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
-import com.agcoding.cartrackingapp.presentation.components.SheetHeader
-import com.agcoding.cartrackingapp.presentation.components.AppTextField
+import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
+import com.agcoding.cartrackingapp.presentation.components.SuccessOverlay
 import com.agcoding.cartrackingapp.presentation.components.ThousandsSeparatorTransformation
 import com.agcoding.cartrackingapp.presentation.refill.components.VoiceEntrySection
+import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
 
+/**
+ * Adding a refill: a screen, not a bottom sheet.
+ *
+ * It was a sheet, and the form outgrew it. Seven fields, a voice panel, a
+ * calculated-figures block that appears as you type and a save button do not
+ * fit above the keyboard, so the sheet was a full-height one with its own
+ * scrolling column inside — two things that both want to react to a vertical
+ * drag. The result was a sheet that shifted up and down by a few dozen pixels
+ * while it settled and never quite stopped, which is what the stutter was.
+ *
+ * Add-expense, the form this one is a twin of, has always been a screen. This
+ * is now the same shape: a top bar with Back, one scrolling column, and the
+ * confirmation still arriving in a bottom sheet (see [SuccessOverlay]) because
+ * that is how every other confirmation in the app arrives.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddRefillBottomSheet(
+fun AddRefillScreen(
     carId: Long,
-    onDismiss: () -> Unit,
-    onSuccess: () -> Unit = {},
+    onNavigateBack: () -> Unit,
+    onRefillSaved: () -> Unit = {},
     viewModel: AddRefillViewModel = hiltViewModel()
 ) {
-    // Once per car, not once per recomposition. Called from the composable body
-    // this was a feedback loop: setCarId writes the odometer into the state and
-    // starts a location lookup, both of which recompose, and each recomposition
-    // called it again — a fresh GPS fix and reverse geocode per frame, which is
-    // what made the sheet stutter while it was open.
+    // Once per car. setCarId fills in the odometer and starts a location fix,
+    // both of which write state, so calling it from the composable body would
+    // make every write start the work again.
     LaunchedEffect(carId) {
         viewModel.setCarId(carId)
     }
@@ -80,70 +94,36 @@ fun AddRefillBottomSheet(
     val showDatePicker by viewModel.showDatePicker.collectAsState()
     val voiceState by viewModel.voiceState.collectAsState()
     val scrollState = rememberScrollState()
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
-    )
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
-    // Shows the app-wide success confirmation in place of the form, then closes.
+    // Set once the refill is stored; drives the confirmation sheet below, which
+    // navigates back when its animation settles.
     var showSuccess by remember { mutableStateOf(false) }
 
-    AppBottomSheet(
-        onDismissRequest = {
-            scope.launch {
-                sheetState.hide()
-            }.invokeOnCompletion {
-                if (!sheetState.isVisible) {
-                    viewModel.resetForm()
-                    onDismiss()
-                }
-            }
-        },
-        sheetState = sheetState
-    ) {
-        if (showSuccess) {
-            SuccessAnimation(
-                message = stringResource(R.string.refill_saved),
-                kind = SavedKind.REFILL,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(280.dp),
-                onFinished = {
-                    scope.launch {
-                        sheetState.hide()
-                    }.invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            viewModel.resetForm()
-                            onDismiss()
-                            onSuccess()
-                        }
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            StyledTopAppBar(
+                title = { Text(stringResource(R.string.add_fuel_refill_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
-        } else {
+        }
+    ) { paddingValues ->
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
+                .padding(paddingValues)
+                .imePadding()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp)
         ) {
-            SheetHeader(
-                title = stringResource(R.string.add_fuel_refill_title),
-                onClose = {
-                    scope.launch {
-                        sheetState.hide()
-                    }.invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            viewModel.resetForm()
-                            onDismiss()
-                        }
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
             // Voice Entry Section
             VoiceEntrySection(
                 voiceState = voiceState,
@@ -163,7 +143,7 @@ fun AddRefillBottomSheet(
                 value = uiState.amountPaid,
                 onValueChange = viewModel::updateAmountPaid,
                 label = stringResource(R.string.amount_paid_eur),
-                suffix = "\u20ac",
+                suffix = "€",
                 placeholder = stringResource(R.string.amount_paid_hint),
                 isError = uiState.fieldErrors.containsKey("cost"),
                 errorText = uiState.fieldErrors["cost"],
@@ -340,7 +320,7 @@ fun AddRefillBottomSheet(
                                 Kpi(
                                     label = stringResource(R.string.price_per_liter_label),
                                     value = pricePerLiter.formatNumber(3),
-                                    unit = "\u20ac/L",
+                                    unit = "€/L",
                                 )
                             )
                             if (consumption != null) {
@@ -377,7 +357,19 @@ fun AddRefillBottomSheet(
                 isBusy = uiState.isSaving,
             )
         }
-        }
+
+        // The confirmation still arrives in a bottom sheet, as everywhere else
+        // in the app, and takes us back once it has played.
+        SuccessOverlay(
+            visible = showSuccess,
+            message = stringResource(R.string.refill_saved),
+            kind = SavedKind.REFILL,
+            onFinished = {
+                showSuccess = false
+                onRefillSaved()
+                onNavigateBack()
+            }
+        )
     }
 
     // Date Picker Dialog
@@ -412,8 +404,8 @@ fun AddRefillBottomSheet(
 
 @Preview(showBackground = true)
 @Composable
-private fun AddRefillBottomSheetPreview() {
+private fun AddRefillScreenPreview() {
     CarTrackingAppTheme {
-        AddRefillBottomSheet(carId = 1L, onDismiss = {})
+        AddRefillScreen(carId = 1L, onNavigateBack = {})
     }
 }

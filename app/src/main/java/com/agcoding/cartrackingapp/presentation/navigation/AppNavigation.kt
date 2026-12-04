@@ -24,10 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,7 +70,7 @@ import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingGuideScreen
 import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingScreen
 import com.agcoding.cartrackingapp.presentation.periodcomparison.FleetComparisonScreen
 import com.agcoding.cartrackingapp.presentation.periodcomparison.PeriodComparisonScreen
-import com.agcoding.cartrackingapp.presentation.refill.AddRefillBottomSheet
+import com.agcoding.cartrackingapp.presentation.refill.AddRefillScreen
 import com.agcoding.cartrackingapp.presentation.refilldetails.RefillDetailsScreen
 import com.agcoding.cartrackingapp.presentation.refillhistory.RefillHistoryScreen
 import com.agcoding.cartrackingapp.presentation.settings.SettingsScreen
@@ -204,6 +202,9 @@ sealed class Screen(val route: String) {
     object AddExpense : Screen("add_expense/{carId}") {
         fun createRoute(carId: Long) = "add_expense/$carId"
     }
+    object AddRefill : Screen("add_refill/{carId}") {
+        fun createRoute(carId: Long) = "add_refill/$carId"
+    }
     object Notifications : Screen("notifications")
     object EditReminder : Screen("edit_reminder/{expenseId}") {
         fun createRoute(expenseId: Long) = "edit_reminder/$expenseId"
@@ -262,7 +263,6 @@ fun AppNavigation(
     widgetCarId: Long? = null,
     notificationExpenseId: Long? = null
 ) {
-    var showAddRefillSheet by remember { mutableStateOf<Long?>(null) }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val snackbarHostState = remember { SnackbarHostState() }
@@ -273,7 +273,7 @@ fun AppNavigation(
         when (widgetAction) {
             "add_refill" -> {
                 widgetCarId?.let { carId ->
-                    showAddRefillSheet = carId
+                    navController.navigate(Screen.AddRefill.createRoute(carId))
                 }
             }
             "add_expense" -> {
@@ -308,11 +308,10 @@ fun AppNavigation(
     // start destination is the onboarding gate rather than the home tab, so
     // Navigation-Compose won't treat the home tab as the root that lets Back fall
     // through to the system — leaving Back feeling stuck. Handle it explicitly so
-    // one press always exits from home (issue #18). Disabled while the add-refill
-    // sheet is open so Back dismisses the sheet first.
+    // one press always exits from home (issue #18).
     val context = LocalContext.current
     val onHomeTab = currentDestination?.route == BottomNavItem.Cars.route
-    BackHandler(enabled = onHomeTab && showAddRefillSheet == null) {
+    BackHandler(enabled = onHomeTab) {
         context.findActivity()?.finish()
     }
 
@@ -475,7 +474,7 @@ fun AppNavigation(
                         }
                     },
                     onAddRefillClick = { carId ->
-                        showAddRefillSheet = carId
+                        navController.navigate(Screen.AddRefill.createRoute(carId))
                     },
                     onAddServiceClick = { carId ->
                         navController.navigate(Screen.AddExpense.createRoute(carId))
@@ -504,7 +503,7 @@ fun AppNavigation(
                             }
                         }
                     },
-                    onAddRefill = { carId -> showAddRefillSheet = carId },
+                    onAddRefill = { carId -> navController.navigate(Screen.AddRefill.createRoute(carId)) },
                     onAddExpense = { carId -> navController.navigate(Screen.AddExpense.createRoute(carId)) },
                     onNavigateToProfile = {
                         navController.navigate(Screen.CloudAccountSettings.route)
@@ -812,7 +811,7 @@ fun AppNavigation(
                         navController.popBackStack()
                     },
                     onAddRefillClick = {
-                        showAddRefillSheet = carId
+                        navController.navigate(Screen.AddRefill.createRoute(carId))
                     },
                     onAddExpenseClick = {
                         navController.navigate(Screen.AddExpense.createRoute(carId))
@@ -1192,6 +1191,30 @@ fun AppNavigation(
             }
 
             animatedComposable(
+                route = Screen.AddRefill.route,
+                animationConfig = NavigationAnimations.VerticalSlide,
+                arguments = listOf(
+                    navArgument("carId") { type = NavType.LongType }
+                )
+            ) { backStackEntry ->
+                val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
+                AddRefillScreen(
+                    carId = carId,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onRefillSaved = {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = navController.context.getString(R.string.refill_saved),
+                                duration = androidx.compose.material3.SnackbarDuration.Short
+                            )
+                        }
+                    }
+                )
+            }
+
+            animatedComposable(
                 route = Screen.Notifications.route,
                 animationConfig = NavigationAnimations.HorizontalSlide
             ) {
@@ -1399,25 +1422,6 @@ fun AppNavigation(
                     }
                 )
             }
-        }
-
-        // Add refill bottom sheet
-        showAddRefillSheet?.let { carId ->
-            AddRefillBottomSheet(
-                carId = carId,
-                onDismiss = {
-                    showAddRefillSheet = null
-                },
-                onSuccess = {
-                    // Show snackbar when refill is added successfully
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            message = "Refill added successfully",
-                            duration = androidx.compose.material3.SnackbarDuration.Short
-                        )
-                    }
-                }
-            )
         }
     }
 }
