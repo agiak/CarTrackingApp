@@ -1667,4 +1667,10 @@
 
     <!-- Εικονίδιο εφαρμογής -->
 
+
+    <!-- Σύνοψη πρόσφατης δραστηριότητας στην οθόνη αυτοκινήτου -->
+    <string name="recent_period_title">Τελευταίες %1$d ημέρες</string>
+    <string name="recent_period_no_data">Καμία κίνηση τις τελευταίες %1$d ημέρες</string>
+    <string name="date_format_dd_mmm">dd MMM</string>
+
 </resources>

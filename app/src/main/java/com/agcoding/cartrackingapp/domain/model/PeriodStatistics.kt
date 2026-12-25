@@ -30,11 +30,29 @@ data class PeriodStatistics(
  * The averages mirror [com.agcoding.cartrackingapp.domain.usecase.statistics.GetCarStatisticsUseCase]
  * so a period covering everything reports the same figures as the all-time stats.
  */
-fun List<TransactionWithData>.periodStatistics(filter: DateFilter): PeriodStatistics {
-    val inPeriod = filterByDate(filter) { it.transaction.timestamp }
+fun List<TransactionWithData>.periodStatistics(filter: DateFilter): PeriodStatistics =
+    filterByDate(filter) { it.transaction.timestamp }.totals(filter)
 
-    val refills = inPeriod.filterIsInstance<TransactionWithData.RefillTransaction>().map { it.refill }
-    val expenses = inPeriod.filterIsInstance<TransactionWithData.ExpenseTransaction>().map { it.expense }
+/**
+ * Totals for the entries whose timestamp falls in [range], both ends included.
+ *
+ * For a window a [DateFilter] cannot express — a rolling "last 30 days" rather
+ * than whole years and months. The returned [PeriodStatistics.filter] is
+ * therefore [DateFilter.None]: the window lives in the range, not in a filter,
+ * and nothing should read it back off these figures.
+ */
+fun List<TransactionWithData>.statisticsIn(range: LongRange): PeriodStatistics =
+    filter { it.transaction.timestamp in range }.totals(DateFilter.None)
+
+/**
+ * The totals themselves, over entries that are already known to be in period.
+ *
+ * Shared so that a rolling window and a picked month are added up the same way
+ * and cannot drift apart.
+ */
+private fun List<TransactionWithData>.totals(filter: DateFilter): PeriodStatistics {
+    val refills = filterIsInstance<TransactionWithData.RefillTransaction>().map { it.refill }
+    val expenses = filterIsInstance<TransactionWithData.ExpenseTransaction>().map { it.expense }
 
     val fuelCost = refills.sumOf { it.amountPaid }
     val expensesCost = expenses.sumOf { it.amount }

@@ -1691,4 +1691,10 @@
 
     <!-- Launcher icon -->
 
+
+    <!-- Recent activity summary on the car screen -->
+    <string name="recent_period_title">Last %1$d days</string>
+    <string name="recent_period_no_data">Nothing recorded in the last %1$d days</string>
+    <string name="date_format_dd_mmm">dd MMM</string>
+
 </resources>

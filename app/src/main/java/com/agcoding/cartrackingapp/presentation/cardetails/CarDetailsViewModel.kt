@@ -8,8 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.domain.model.CarAttachment
 import com.agcoding.cartrackingapp.domain.model.DateFilter
 import com.agcoding.cartrackingapp.domain.model.PeriodStatistics
+import com.agcoding.cartrackingapp.domain.model.RecentPeriod
 import com.agcoding.cartrackingapp.domain.model.filterByDate
 import com.agcoding.cartrackingapp.domain.model.periodStatistics
+import com.agcoding.cartrackingapp.domain.model.statisticsIn
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.TripRepository
 import com.agcoding.cartrackingapp.domain.usecase.attachment.AddCarAttachmentUseCase
@@ -128,6 +130,23 @@ class CarDetailsViewModel @Inject constructor(
         combine(allTransactions, _dateFilter) { transactions, dateFilter ->
             transactions.periodStatistics(dateFilter)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PeriodStatistics())
+
+    /**
+     * How the car has been doing lately, over a rolling window of whole days.
+     *
+     * Deliberately not tied to [_dateFilter]: this is the card that answers
+     * without being asked, and it would stop doing so the moment the user
+     * picked a month further down the screen. The window is taken afresh each
+     * time the records change, which is enough — it only moves at midnight,
+     * and a day in which nothing was recorded does not need recomputing.
+     */
+    val recentActivity: StateFlow<RecentActivity> =
+        allTransactions
+            .map { transactions ->
+                val period = RecentPeriod.lastDays()
+                RecentActivity(period, transactions.statisticsIn(period.range))
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecentActivity())
 
     fun setDateFilter(dateFilter: DateFilter) {
         _dateFilter.value = dateFilter.normalized

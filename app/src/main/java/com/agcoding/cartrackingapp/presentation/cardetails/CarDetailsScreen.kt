@@ -84,6 +84,7 @@ import com.agcoding.cartrackingapp.presentation.cardetails.components.Incomplete
 import com.agcoding.cartrackingapp.presentation.cardetails.components.ComparePeriodsCard
 import com.agcoding.cartrackingapp.presentation.cardetails.components.PeriodStatisticsCard
 import com.agcoding.cartrackingapp.presentation.cardetails.components.QuickStatsGrid
+import com.agcoding.cartrackingapp.presentation.cardetails.components.RecentPeriodCard
 import com.agcoding.cartrackingapp.presentation.cardetails.components.TotalSpendingCard
 import com.agcoding.cartrackingapp.presentation.components.DateFilterSheet
 import com.agcoding.cartrackingapp.presentation.components.ExpenseItemCard
@@ -121,6 +122,7 @@ fun CarDetailsScreen(
     val transactions by viewModel.transactions.collectAsState()
     val dateFilter by viewModel.dateFilter.collectAsState()
     val periodStatistics by viewModel.periodStatistics.collectAsState()
+    val recentActivity by viewModel.recentActivity.collectAsState()
     val availableYears by viewModel.availableYears.collectAsState()
 
     var showOverflowMenu by remember { mutableStateOf(false) }
@@ -263,6 +265,10 @@ fun CarDetailsScreen(
 
                             QuickStatsGrid(state.statistics)
                             TotalSpendingCard(state.statistics)
+                            RecentPeriodCard(
+                                period = recentActivity.period,
+                                statistics = recentActivity.statistics,
+                            )
                             PeriodStatisticsCard(
                                 statistics = periodStatistics,
                                 onDateFilterClick = { showDateSheet = true }
@@ -337,6 +343,14 @@ fun CarDetailsScreen(
                         // Total spending card
                         item {
                             TotalSpendingCard(state.statistics)
+                        }
+
+                        // How the car has been doing lately, without being asked
+                        item {
+                            RecentPeriodCard(
+                                period = recentActivity.period,
+                                statistics = recentActivity.statistics,
+                            )
                         }
 
                         // Statistics for the selected year / month
