@@ -250,7 +250,7 @@ class QuickEntryViewModel @Inject constructor(
                     is SpeechRecognitionEvent.Error -> {
                         Timber.e("Error: ${event.message}")
                         voiceAutoStopDetector.reset()
-                        _voiceState.value = VoiceRefillState.Error(event.message)
+                        _voiceState.value = VoiceRefillState.Error()
                     }
                     SpeechRecognitionEvent.ReadyForSpeech -> {
                         Timber.d("Ready for speech")
@@ -299,7 +299,7 @@ class QuickEntryViewModel @Inject constructor(
         Timber.d("Parsing transcript: '$transcript' (${alternatives.size} alternatives)")
 
         if (transcript.isBlank()) {
-            _voiceState.value = VoiceRefillState.Error("No speech detected")
+            _voiceState.value = VoiceRefillState.Error()
             return
         }
 
@@ -333,12 +333,12 @@ class QuickEntryViewModel @Inject constructor(
                     }
                     is VoiceParsingResult.Error -> {
                         Timber.e("Parse ERROR: ${result.message}")
-                        _voiceState.value = VoiceRefillState.Error(result.message)
+                        _voiceState.value = VoiceRefillState.Error(result.transcript)
                     }
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Exception during parsing")
-                _voiceState.value = VoiceRefillState.Error(e.message ?: "Unknown error")
+                _voiceState.value = VoiceRefillState.Error()
             }
         }
     }

@@ -62,6 +62,7 @@ fun StyledDatePickerField(
             label = label,
             placeholder = placeholder,
             readOnly = true,
+            singleLine = true,
             enabled = false, // Disabled to prevent internal click handling
             trailingIcon = {
                 Icon(

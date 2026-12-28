@@ -2,7 +2,6 @@ package com.agcoding.cartrackingapp.domain.validation
 
 import android.content.Context
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
 
 /**
@@ -15,8 +14,6 @@ object RefillValidator {
     private const val MIN_COST = 0.01
     private const val MAX_COST = 10000.0 // Reasonable max
     private const val MAX_DISTANCE = 2000.0 // Warn for very long distances
-    private const val MIN_CONSUMPTION = 0.5 // L/100km
-    private const val MAX_CONSUMPTION = 50.0 // L/100km
     private const val MAX_ODOMETER_VALUE = 9999999.0
 
     fun validateRefill(
@@ -50,18 +47,11 @@ object RefillValidator {
         when {
             distanceValue == null -> errors["distance"] = context.getString(R.string.error_distance_invalid)
             distanceValue <= 0 -> errors["distance"] = context.getString(R.string.error_distance_positive)
-            distanceValue > MAX_DISTANCE -> errors["distance"] = context.getString(R.string.error_distance_too_high, distanceValue.toInt())
+            distanceValue > MAX_DISTANCE -> errors["distance"] = context.getString(R.string.error_distance_too_high)
         }
 
-        // Consumption validation - display as general error, not field error
-        if (litersValue != null && litersValue > 0 && distanceValue != null && distanceValue > 0) {
-            val consumption = (litersValue / distanceValue) * 100
-            if (consumption < MIN_CONSUMPTION) {
-                errors["consumption"] = context.getString(R.string.error_consumption_too_low, consumption.formatNumber(1))
-            } else if (consumption > MAX_CONSUMPTION) {
-                errors["consumption"] = context.getString(R.string.error_consumption_too_high, consumption.formatNumber(1))
-            }
-        }
+        // Consumption is not checked here. Odd is not wrong, and a refill that
+        // really happened must be possible to write; see checkRefill for the hint.
 
         return if (errors.isEmpty()) {
             ValidationResult.success()
@@ -97,7 +87,7 @@ object RefillValidator {
         return when {
             value == null -> context.getString(R.string.error_distance_invalid)
             value <= 0 -> context.getString(R.string.error_distance_positive)
-            value > MAX_DISTANCE -> context.getString(R.string.error_distance_too_high, value.toInt())
+            value > MAX_DISTANCE -> context.getString(R.string.error_distance_too_high)
             else -> null
         }
     }

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refill
 
+import com.agcoding.cartrackingapp.R
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,7 +16,6 @@ import com.agcoding.cartrackingapp.domain.usecase.voice.ParseVoiceRefillUseCase
 import com.agcoding.cartrackingapp.domain.usecase.voice.VoiceAutoStopDetector
 import com.agcoding.cartrackingapp.domain.validation.RefillValidator
 import com.agcoding.cartrackingapp.shared.domain.result.Result
-import com.agcoding.cartrackingapp.shared.ui.utils.simpleMessage
 import com.agcoding.cartrackingapp.util.GeocodingUtil
 import com.agcoding.cartrackingapp.util.formatForDecimalInput
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
@@ -35,6 +35,7 @@ import javax.inject.Inject
 class AddRefillViewModel @Inject constructor(
     private val addFuelRefillUseCase: AddFuelRefillUseCase,
     private val carRepository: com.agcoding.cartrackingapp.domain.repository.CarRepository,
+    private val refillRepository: com.agcoding.cartrackingapp.domain.repository.RefillRepository,
     private val locationProvider: LocationProvider,
     private val speechRecognitionService: SpeechRecognitionService,
     private val parseVoiceRefillUseCase: ParseVoiceRefillUseCase,
@@ -95,9 +96,16 @@ class AddRefillViewModel @Inject constructor(
             try {
                 val car = carRepository.getCarById(carId).first()
                 if (car != null) {
+                    // What this refill is compared with while it is typed.
+                    val before = refillRepository.getRefillsByCarId(carId).first()
+                        .filter { it.tripDistance > 0 && it.litersAdded > 0 }
+                    val km = before.sumOf { it.tripDistance }
                     _uiState.value = _uiState.value.copy(
+                        carName = car.name,
                         previousOdometer = car.currentOdometer,
-                        odometer = car.currentOdometer.toInt().toString()
+                        odometer = car.currentOdometer.toInt().toString(),
+                        averageConsumption = if (km > 0) before.sumOf { it.litersAdded } / km * 100 else null,
+                        previousTrip = before.maxByOrNull { it.timestamp }?.tripDistance,
                     )
                 }
             } catch (e: Exception) {
@@ -112,7 +120,7 @@ class AddRefillViewModel @Inject constructor(
 
     fun updateAmountPaid(value: String) {
         val clean = sanitizeDecimalInput(value)
-        val costError = RefillValidator.validateCost(context, clean)
+        val costError = if (clean.isBlank()) null else RefillValidator.validateCost(context, clean)
         _uiState.value = _uiState.value.copy(
             amountPaid = clean,
             errorMessage = null,
@@ -126,7 +134,7 @@ class AddRefillViewModel @Inject constructor(
 
     fun updateLitersAdded(value: String) {
         val clean = sanitizeDecimalInput(value)
-        val litersError = RefillValidator.validateLiters(context, clean)
+        val litersError = if (clean.isBlank()) null else RefillValidator.validateLiters(context, clean)
         _uiState.value = _uiState.value.copy(
             litersAdded = clean,
             errorMessage = null,
@@ -140,7 +148,7 @@ class AddRefillViewModel @Inject constructor(
 
     fun updateTripDistance(value: String) {
         val clean = sanitizeDecimalInput(value)
-        val distanceError = RefillValidator.validateDistance(context, clean)
+        val distanceError = if (clean.isBlank()) null else RefillValidator.validateDistance(context, clean)
         _uiState.value = _uiState.value.copy(
             tripDistance = clean,
             errorMessage = null,
@@ -223,14 +231,7 @@ class AddRefillViewModel @Inject constructor(
         )
 
         if (!validationResult.isValid) {
-            // Separate consumption error from field errors
-            val consumptionError = validationResult.errors["consumption"]
-            val fieldErrors = validationResult.errors.filterKeys { it != "consumption" }
-
-            _uiState.value = state.copy(
-                fieldErrors = fieldErrors,
-                errorMessage = consumptionError ?: fieldErrors.values.firstOrNull()
-            )
+            _uiState.value = state.copy(fieldErrors = validationResult.errors)
             return
         }
 
@@ -260,7 +261,7 @@ class AddRefillViewModel @Inject constructor(
                 }
                 is Result.Error -> _uiState.value = state.copy(
                     isSaving = false,
-                    errorMessage = result.error.simpleMessage,
+                    errorMessage = context.getString(R.string.entry_failed),
                 )
             }
         }
@@ -274,7 +275,7 @@ class AddRefillViewModel @Inject constructor(
      */
     fun startVoiceEntry() {
         if (!speechRecognitionService.isAvailable()) {
-            _voiceState.value = VoiceRefillState.Error("Speech recognition not available on this device")
+            _voiceState.value = VoiceRefillState.Error()
             return
         }
 
@@ -324,13 +325,8 @@ class AddRefillViewModel @Inject constructor(
             }
             is SpeechRecognitionEvent.Error -> {
                 voiceAutoStopDetector.reset()
-                val errorMsg = when {
-                    event.message.contains("No speech") -> "No speech detected. Please try again."
-                    event.message.contains("permission") -> "Microphone permission required"
-                    event.message.contains("Network") -> "Network error. Using offline parsing."
-                    else -> event.message
-                }
-                _voiceState.value = VoiceRefillState.Error(errorMsg)
+                Timber.w("Voice entry failed: ${event.message}")
+                _voiceState.value = VoiceRefillState.Error()
             }
             else -> { /* Ignore other events */ }
         }
@@ -376,15 +372,12 @@ class AddRefillViewModel @Inject constructor(
                 }
                 is VoiceParsingResult.Error -> {
                     Timber.e( "Parse ERROR: ${result.message}")
-                    _voiceState.value = VoiceRefillState.Error(result.message, result.transcript)
+                    _voiceState.value = VoiceRefillState.Error(result.transcript)
                 }
             }
         } catch (e: Exception) {
             Timber.e(e, "Exception parsing transcript: ${e.message}")
-            _voiceState.value = VoiceRefillState.Error(
-                "Failed to parse voice input: ${e.message}",
-                transcript
-            )
+            _voiceState.value = VoiceRefillState.Error(transcript)
         }
     }
 
@@ -473,6 +466,9 @@ class AddRefillViewModel @Inject constructor(
  * UI State for refill form
  */
 data class AddRefillUiState(
+    val carName: String = "",
+    val averageConsumption: Double? = null,
+    val previousTrip: Double? = null,
     val amountPaid: String = "",
     val litersAdded: String = "",
     val tripDistance: String = "",
@@ -504,6 +500,7 @@ sealed class VoiceRefillState {
     ) : VoiceRefillState()
     data class Processing(val transcript: String) : VoiceRefillState()
     data class Parsed(val data: VoiceRefillData, val lowConfidence: Boolean = false) : VoiceRefillState()
-    data class Error(val message: String, val transcript: String = "") : VoiceRefillState()
+    /** @property transcript what was heard, if anything was. */
+    data class Error(val transcript: String = "") : VoiceRefillState()
 }
 

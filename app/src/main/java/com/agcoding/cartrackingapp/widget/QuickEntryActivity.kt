@@ -1043,7 +1043,7 @@ private fun VoiceSection(
             container = scheme.statusErrorSubtle
         ) {
             Text(
-                text = state.message,
+                text = stringResource(R.string.voice_not_heard),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.contentSecondary
             )
@@ -1300,7 +1300,7 @@ private fun PreviewVoiceError() {
     CarTrackingAppTheme(darkTheme = false) {
         Column(Modifier.padding(18.dp)) {
             VoiceSection(
-                state = VoiceRefillState.Error("No litres or cost found."),
+                state = VoiceRefillState.Error(),
                 justFilled = false,
                 onStart = {},
                 onStop = {},

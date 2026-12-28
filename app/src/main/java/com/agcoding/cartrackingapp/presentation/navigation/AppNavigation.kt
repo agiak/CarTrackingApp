@@ -1,5 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
+import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.platform.LocalView
@@ -60,7 +62,6 @@ import com.agcoding.cartrackingapp.presentation.editcar.EditCarScreen
 import com.agcoding.cartrackingapp.presentation.editexpense.EditExpenseScreen
 import com.agcoding.cartrackingapp.presentation.editrefill.EditRefillScreen
 import com.agcoding.cartrackingapp.presentation.editreminder.EditReminderScreen
-import com.agcoding.cartrackingapp.presentation.expense.AddExpenseScreen
 import com.agcoding.cartrackingapp.presentation.expensecategories.ManageExpenseCategoriesScreen
 import com.agcoding.cartrackingapp.presentation.expensedetails.ExpenseDetailsScreen
 import com.agcoding.cartrackingapp.presentation.expensehistory.ExpenseHistoryScreen
@@ -71,7 +72,6 @@ import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingGuideScreen
 import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingScreen
 import com.agcoding.cartrackingapp.presentation.periodcomparison.FleetComparisonScreen
 import com.agcoding.cartrackingapp.presentation.periodcomparison.PeriodComparisonScreen
-import com.agcoding.cartrackingapp.presentation.refill.AddRefillScreen
 import com.agcoding.cartrackingapp.presentation.refilldetails.RefillDetailsScreen
 import com.agcoding.cartrackingapp.presentation.refillhistory.RefillHistoryScreen
 import com.agcoding.cartrackingapp.presentation.settings.SettingsScreen
@@ -204,6 +204,10 @@ sealed class Screen(val route: String) {
         }
     }
     object ManageExpenseCategories : Screen("manage_expense_categories")
+    /** A refill or an expense, whichever it turns out to be. */
+    object NewEntry : Screen("new_entry/{carId}") {
+        fun createRoute(carId: Long) = "new_entry/$carId"
+    }
     object AddExpense : Screen("add_expense/{carId}") {
         fun createRoute(carId: Long) = "add_expense/$carId"
     }
@@ -1120,50 +1124,44 @@ fun AppNavigation(
             }
 
             animatedComposable(
+                route = Screen.NewEntry.route,
+                animationConfig = NavigationAnimations.VerticalSlide,
+                arguments = listOf(navArgument("carId") { type = NavType.LongType })
+            ) { entry ->
+                EntryScreen(
+                    carId = entry.arguments?.getLong("carId") ?: 0L,
+                    initialKind = EntryKind.REFILL,
+                    canSwitch = true,
+                    // Closing twice must not take the screen underneath with it.
+                    onClose = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
+                )
+            }
+
+            animatedComposable(
                 route = Screen.AddExpense.route,
                 animationConfig = NavigationAnimations.VerticalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) { backStackEntry ->
-                val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
-                AddExpenseScreen(
-                    carId = carId,
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onExpenseSaved = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = navController.context.getString(R.string.expense_saved),
-                                duration = androidx.compose.material3.SnackbarDuration.Short
-                            )
-                        }
-                    }
+                arguments = listOf(navArgument("carId") { type = NavType.LongType })
+            ) { entry ->
+                EntryScreen(
+                    carId = entry.arguments?.getLong("carId") ?: 0L,
+                    initialKind = EntryKind.EXPENSE,
+                    canSwitch = false,
+                    // Closing twice must not take the screen underneath with it.
+                    onClose = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
                 )
             }
 
             animatedComposable(
                 route = Screen.AddRefill.route,
                 animationConfig = NavigationAnimations.VerticalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) { backStackEntry ->
-                val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
-                AddRefillScreen(
-                    carId = carId,
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onRefillSaved = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = navController.context.getString(R.string.refill_saved),
-                                duration = androidx.compose.material3.SnackbarDuration.Short
-                            )
-                        }
-                    }
+                arguments = listOf(navArgument("carId") { type = NavType.LongType })
+            ) { entry ->
+                EntryScreen(
+                    carId = entry.arguments?.getLong("carId") ?: 0L,
+                    initialKind = EntryKind.REFILL,
+                    canSwitch = false,
+                    // Closing twice must not take the screen underneath with it.
+                    onClose = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
                 )
             }
 
@@ -1388,7 +1386,7 @@ fun AppNavigation(
                 alerts = navState.alerts,
                 onSelect = selectTab,
                 onWrite = {
-                    navState.writeCarId?.let { navController.navigate(Screen.AddRefill.createRoute(it)) }
+                    navState.writeCarId?.let { navController.navigate(Screen.NewEntry.createRoute(it)) }
                 },
             )
         }

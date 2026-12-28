@@ -209,7 +209,7 @@ class AddExpenseViewModel @Inject constructor(
         _categoryError.value = null
 
         if (amountValue == null || amountValue <= 0) {
-            onError("Please enter a valid amount")
+            _amountError.value = getApplication<Application>().getString(R.string.error_cost_invalid)
             return
         }
 
@@ -248,8 +248,10 @@ class AddExpenseViewModel @Inject constructor(
                 expenseRepository.insertExpense(expense)
                 QuickAddWidgetReceiver.updateWidgets(getApplication())
                 onSuccess()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                onError(e.message ?: "Failed to save expense")
+                onError(getApplication<Application>().getString(R.string.entry_failed))
             } finally {
                 _isSaving.value = false
             }
