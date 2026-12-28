@@ -1,6 +1,7 @@
 package com.agcoding.cartrackingapp.shared.ui.tokens
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import kotlin.math.abs
 
 /**
@@ -84,3 +85,6 @@ private fun hsvToColor(hue: Float, saturation: Float, value: Float, alpha: Float
     }
     return Color(r + base, g + base, b + base, alpha)
 }
+
+/** The rest of a chart, next to the one mark in the accent. */
+fun AppColorScheme.chartMuted(): Color = actionPrimary.copy(alpha = 0.42f).compositeOver(backgroundCard)

@@ -62,7 +62,7 @@ import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 @Composable
 fun FuelForecastScreen(
     onNavigateBack: () -> Unit,
-    viewModel: StatisticsViewModel = hiltViewModel()
+    viewModel: FuelForecastViewModel = hiltViewModel()
 ) {
     val forecastState by viewModel.forecastUiState.collectAsState()
     val forecastingEnabled by viewModel.forecastingEnabled.collectAsState()

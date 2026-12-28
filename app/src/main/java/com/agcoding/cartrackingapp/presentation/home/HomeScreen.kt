@@ -566,7 +566,7 @@ private fun FirstRun(onAdd: () -> Unit, onSignIn: (() -> Unit)?) {
 }
 
 @Composable
-private fun HeroSkeleton() {
+fun HeroSkeleton() {
     val color = LocalAppColorScheme.current.stageChip
     Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
         SkeletonBlock(Modifier.size(120.dp, 16.dp), color)
@@ -578,7 +578,7 @@ private fun HeroSkeleton() {
 }
 
 @Composable
-private fun ListSkeleton(modifier: Modifier) {
+fun ListSkeleton(modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(2) { SkeletonBlock(Modifier.weight(1f).height(96.dp)) }

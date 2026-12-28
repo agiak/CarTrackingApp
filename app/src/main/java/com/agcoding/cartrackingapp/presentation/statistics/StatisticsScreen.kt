@@ -1,718 +1,352 @@
 package com.agcoding.cartrackingapp.presentation.statistics
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.domain.model.Car
-import com.agcoding.cartrackingapp.domain.model.GlobalStatistics
-import com.agcoding.cartrackingapp.domain.model.MonthlyTrend
+import com.agcoding.cartrackingapp.presentation.components.BarRow
+import com.agcoding.cartrackingapp.presentation.components.CostSegment
+import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.Kpi
 import com.agcoding.cartrackingapp.presentation.components.KpiGrid
-import com.agcoding.cartrackingapp.presentation.components.StyledCard
-import com.agcoding.cartrackingapp.presentation.components.NotificationsAction
-import com.agcoding.cartrackingapp.presentation.components.ProfileNavigationIcon
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
-import com.agcoding.cartrackingapp.presentation.statistics.components.CarsByCostCard
-import com.agcoding.cartrackingapp.presentation.statistics.components.CostDonutCard
-import com.agcoding.cartrackingapp.presentation.statistics.components.StatisticsContent
-import com.agcoding.cartrackingapp.presentation.statistics.components.SummaryCard
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import com.agcoding.cartrackingapp.util.formatMoney
-import com.agcoding.cartrackingapp.util.formatMoneyPer
+import com.agcoding.cartrackingapp.presentation.components.LinkRow
+import com.agcoding.cartrackingapp.presentation.components.SectionCard
+import com.agcoding.cartrackingapp.presentation.components.StackedCostBar
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.labelRes
+import com.agcoding.cartrackingapp.presentation.components.stage.StageAmount
+import com.agcoding.cartrackingapp.presentation.components.stage.StageScreen
+import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
+import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
+import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
+import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
+import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
+import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
+import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHost
+import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheets
+import com.agcoding.cartrackingapp.presentation.statistics.filter.NothingInFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StageFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScope
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
+import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
+import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
+import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
+import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import com.agcoding.cartrackingapp.shared.ui.tokens.chartMuted
+import com.agcoding.cartrackingapp.util.appLocale
 import com.agcoding.cartrackingapp.util.formatNumber
-import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
-import com.agcoding.cartrackingapp.presentation.components.CarFilterSheet
-import com.agcoding.cartrackingapp.presentation.components.DateFilterSheet
-import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
-import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
+import com.agcoding.cartrackingapp.util.nominative
+import java.time.YearMonth
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Where the statistics can send you. */
+data class StatisticsActions(
+    val onSettings: () -> Unit = {},
+    val onAccount: () -> Unit = {},
+    val onWrite: () -> Unit = {},
+    val onTrend: (TrendMetric) -> Unit = {},
+    val onMonth: (YearMonth) -> Unit = {},
+    val onMonths: () -> Unit = {},
+    val onCar: (Long) -> Unit = {},
+    val onCompareCars: () -> Unit = {},
+    val onComparePeriods: () -> Unit = {},
+    val onForecast: () -> Unit = {},
+    val onInsights: () -> Unit = {},
+    val onStations: () -> Unit = {},
+    val onTopRefills: () -> Unit = {},
+    val onTrips: () -> Unit = {},
+)
+
 @Composable
 fun StatisticsScreen(
-    onNavigateBack: (() -> Unit)? = null,
-    onConsumptionGraphClick: () -> Unit = {},
-    onDistanceGraphClick: () -> Unit = {},
-    onCostGraphClick: () -> Unit = {},
-    onRefillsGraphClick: () -> Unit = {},
-    onMonthlyTrendsClick: () -> Unit = {},
-    onPeriodComparisonClick: () -> Unit = {},
-    onCarComparisonClick: () -> Unit = {},
-    onInsightsClick: () -> Unit = {},
-    onFuelForecastClick: () -> Unit = {},
-    /** Both open the same screen; they differ only in which tab it lands on. */
-    onFuelStationsClick: () -> Unit = {},
-    onTopRefillsClick: () -> Unit = {},
-    onTripAnalyticsClick: () -> Unit = {},
-    onMonthClick: (month: Int, year: Int) -> Unit = { _, _ -> },
-    /** Opens the dedicated statistics screen for one car from the per-car breakdown. */
-    onCarStatisticsClick: (carId: Long) -> Unit = {},
-    /** Only wired when this is the tab; as a pushed screen the slot holds Back. */
-    onNavigateToProfile: (() -> Unit)? = null,
-    onNavigateToNotifications: (() -> Unit)? = null,
-    viewModel: StatisticsViewModel = hiltViewModel()
+    actions: StatisticsActions,
+    viewModel: StatsScopeViewModel = hiltViewModel(),
+    forecasts: FuelForecastViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val forecastingEnabled by viewModel.forecastingEnabled.collectAsState()
-    val filter by viewModel.filter.collectAsState()
-    val cars by viewModel.cars.collectAsState()
-    val pendingCarIds by viewModel.pendingCarIds.collectAsState()
-    val showCarFilter by viewModel.showCarFilter.collectAsState()
-    val showDateFilter by viewModel.showDateFilter.collectAsState()
-    val availableYears by viewModel.availableYears.collectAsState()
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            StyledTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                title = { Text(stringResource(R.string.statistics)) },
-                navigationIcon = {
-                    // Back wins the slot when there is somewhere to go back to:
-                    // this screen is both a tab and a pushed destination, and a
-                    // pushed screen without a Back is a trap.
-                    if (onNavigateBack != null) {
-                        IconButton(onClick = onNavigateBack) {
-                            Icon(
-                                imageVector = AppIcons.ArrowLeft,
-                                contentDescription = stringResource(R.string.back)
-                            )
-                        }
-                    } else if (onNavigateToProfile != null) {
-                        ProfileNavigationIcon(onClick = onNavigateToProfile)
-                    }
-                },
-                actions = {
-                    if (onNavigateToNotifications != null) {
-                        NotificationsAction(onClick = onNavigateToNotifications)
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // Pinned above the content rather than scrolling with it: these
-            // numbers only mean something next to what they are counting, and
-            // a filter you have to scroll back up to see is one you forget you
-            // set.
-            FilterChipRow {
-                AppFilterChip(
-                    label = dateFilterLabel(filter.dateFilter),
-                    selected = filter.dateFilter.isActive,
-                    onClick = viewModel::showDateFilter,
-                )
-                AppFilterChip(
-                    label = carFilterLabel(filter, cars),
-                    selected = !filter.isAllCars,
-                    onClick = viewModel::showCarFilter,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            when (val state = uiState) {
-                is StatisticsUiState.Loading -> {
-                    Box(
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-
-                is StatisticsUiState.Success -> {
-                    StatisticsContent(
-                        statistics = state.statistics,
-                        onMonthlyTrendsClick = onMonthlyTrendsClick,
-                        onPeriodComparisonClick = onPeriodComparisonClick,
-                        onCarComparisonClick = onCarComparisonClick,
-                        onFuelForecastClick = onFuelForecastClick,
-                        onInsightsClick = onInsightsClick,
-                        onFuelStationsClick = onFuelStationsClick,
-                        onTopRefillsClick = onTopRefillsClick,
-                        forecastingEnabled = forecastingEnabled,
-                        summarySection = {
-                            SummarySection(
-                                statistics = state.statistics,
-                                onConsumptionGraphClick = onConsumptionGraphClick,
-                                onDistanceGraphClick = onDistanceGraphClick,
-                                onCostGraphClick = onCostGraphClick,
-                                onRefillsGraphClick = onRefillsGraphClick,
-                                onTripAnalyticsClick = onTripAnalyticsClick
-                            )
-                        },
-                        perCarBreakdownCards = {
-                            // One ranked list instead of a card per car. Six
-                            // figures about one car are a summary; the same six
-                            // about four cars are a spreadsheet.
-                            CarsByCostCard(
-                                cars = state.statistics.perCarStatistics,
-                                onCarClick = onCarStatisticsClick,
-                            )
-                        },
-                        monthlyTrendCards = {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                val displayTrends = state.statistics.monthlyTrends.take(5)
-                                displayTrends.forEach { trend ->
-                                    MonthlyTrendCard(
-                                        trend = trend,
-                                        onClick = { onMonthClick(trend.month, trend.year) }
-                                    )
-                                }
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                is StatisticsUiState.Error -> {
-                    Box(
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(state.message)
-                    }
-                }
-                }
-        }
-    }
-
-    if (showDateFilter) {
-        DateFilterSheet(
-            selected = filter.dateFilter,
-            availableYears = availableYears,
-            onFilterChange = viewModel::setDateFilter,
-            onDismiss = viewModel::hideDateFilter,
-        )
-    }
-
-    if (showCarFilter) {
-        CarFilterSheet(
-            cars = cars,
-            selectedCarIds = pendingCarIds,
-            onCarSelectionChanged = viewModel::togglePendingCar,
-            onDismiss = viewModel::hideCarFilter,
-            onApply = viewModel::applyCarFilter,
-            onSelectAll = viewModel::selectAllPendingCars,
-            onClearAll = viewModel::clearPendingCars,
-        )
-    }
-}
-
-/** "All cars", the one car's name, or how many — whichever fits in a chip. */
-@Composable
-private fun carFilterLabel(filter: StatisticsFilter, cars: List<Car>): String = when {
-    filter.isAllCars -> stringResource(R.string.all_cars)
-    filter.carIds.size == 1 ->
-        cars.firstOrNull { it.id == filter.carIds.first() }?.name
-            ?: stringResource(R.string.all_cars)
-    else -> stringResource(R.string.period_comparison_cars_selected, filter.carIds.size)
-}
-
-@Composable
-private fun SummarySection(
-    statistics: GlobalStatistics,
-    onConsumptionGraphClick: () -> Unit,
-    onDistanceGraphClick: () -> Unit,
-    onCostGraphClick: () -> Unit,
-    onRefillsGraphClick: () -> Unit,
-    onTripAnalyticsClick: () -> Unit = {}
-) {
-    // The three cards that used to hold the total, the breakdown and the
-    // expense counts are now one ring: they were three pieces of a single
-    // answer, and keeping them apart made the reader assemble it by scrolling.
-    val fuelCost = (statistics.totalCost - statistics.totalExpensesCost).coerceAtLeast(0.0)
-    val unavailable = stringResource(R.string.not_available)
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        CostDonutCard(
-            totalCost = statistics.totalCost,
-            costPerKilometer = statistics.costPerKilometer,
-            fuel = fuelCost,
-            service = statistics.totalServiceExpenses,
-            other = statistics.totalOtherExpenses,
-            serviceCount = statistics.serviceExpenseCount,
-            otherCount = statistics.otherExpenseCount,
-        )
-
-        // Every cell that has a graph behind it carries a chevron. The four
-        // graph screens had no entry point of their own before this - they
-        // were reached by tapping a summary card that gave no sign it was
-        // tappable.
-        KpiGrid(
-            items = buildList {
-                add(
-                    Kpi(
-                        label = stringResource(R.string.total_distance),
-                        value = statistics.totalDistance.formatNumber(0),
-                        unit = "km",
-                        onClick = onDistanceGraphClick,
-                    )
-                )
-                add(
-                    Kpi(
-                        label = stringResource(R.string.avg_consumption),
-                        value = if (statistics.averageConsumption > 0) {
-                            statistics.averageConsumption.formatNumber(1)
-                        } else {
-                            unavailable
-                        },
-                        unit = if (statistics.averageConsumption > 0) "L/100" else null,
-                        onClick = onConsumptionGraphClick,
-                    )
-                )
-                add(
-                    Kpi(
-                        label = stringResource(R.string.total_refills),
-                        value = statistics.totalRefills.toString(),
-                        onClick = onRefillsGraphClick,
-                    )
-                )
-                add(
-                    Kpi(
-                        label = stringResource(R.string.cost_per_kilometer),
-                        value = if (statistics.costPerKilometer > 0) {
-                            statistics.costPerKilometer.formatNumber(2)
-                        } else {
-                            unavailable
-                        },
-                        unit = if (statistics.costPerKilometer > 0) "\u20ac" else null,
-                        onClick = onCostGraphClick,
-                    )
-                )
-                // Trips are a feature not every user touches; two empty cells
-                // would say the app expected something of them.
-                if (statistics.totalTrips > 0) {
-                    add(
-                        Kpi(
-                            label = stringResource(R.string.total_trips_stat),
-                            value = statistics.totalTrips.toString(),
-                            unit = "${statistics.tripDistance.formatNumber(0)} km",
-                            onClick = onTripAnalyticsClick,
-                        )
-                    )
-                    add(
-                        Kpi(
-                            label = stringResource(R.string.trip_avg_consumption_stat),
-                            value = if (statistics.tripAverageConsumption > 0) {
-                                statistics.tripAverageConsumption.formatNumber(1)
-                            } else {
-                                unavailable
-                            },
-                            unit = if (statistics.tripAverageConsumption > 0) "L/100" else null,
-                            onClick = onTripAnalyticsClick,
-                        )
-                    )
-                }
-            },
-        )
-    }
-}
-
-
-@Composable
-private fun CostBreakdownCard(statistics: GlobalStatistics) {
-    StyledCard(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            val fuelCost = (statistics.totalCost - statistics.totalExpensesCost).coerceAtLeast(0.0)
-
-            // Visual breakdown bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(24.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                if (statistics.totalCost > 0) {
-                    val fuelWeight = (fuelCost / statistics.totalCost).toFloat()
-                    val serviceWeight = (statistics.totalServiceExpenses / statistics.totalCost).toFloat()
-                    val otherWeight = (statistics.totalOtherExpenses / statistics.totalCost).toFloat()
-
-                    if (fuelWeight > 0) {
-                        Box(modifier = Modifier.fillMaxHeight().weight(fuelWeight.coerceAtLeast(0.01f)).background(MaterialTheme.colorScheme.primary))
-                    }
-                    if (serviceWeight > 0) {
-                        Box(modifier = Modifier.fillMaxHeight().weight(serviceWeight.coerceAtLeast(0.01f)).background(MaterialTheme.colorScheme.tertiary))
-                    }
-                    if (otherWeight > 0) {
-                        Box(modifier = Modifier.fillMaxHeight().weight(otherWeight.coerceAtLeast(0.01f)).background(MaterialTheme.colorScheme.secondary))
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val fuelPercentage = if (statistics.totalCost > 0) (fuelCost / statistics.totalCost) * 100 else 0.0
-
-                CostBreakdownItem(
-                    label = stringResource(R.string.fuel_cost),
-                    amount = fuelCost,
-                    percentage = fuelPercentage,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                CostBreakdownItem(
-                    label = stringResource(R.string.service_expenses),
-                    amount = statistics.totalServiceExpenses,
-                    percentage = if (statistics.totalCost > 0) (statistics.totalServiceExpenses / statistics.totalCost) * 100 else 0.0,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
-                CostBreakdownItem(
-                    label = stringResource(R.string.other_expenses),
-                    amount = statistics.totalOtherExpenses,
-                    percentage = if (statistics.totalCost > 0) (statistics.totalOtherExpenses / statistics.totalCost) * 100 else 0.0,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CostBreakdownItem(
-    label: String,
-    amount: Double,
-    percentage: Double,
-    color: androidx.compose.ui.graphics.Color
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(12.dp)
-                    .background(color, shape = RoundedCornerShape(2.dp))
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = label,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Text(
-            text = "${amount.formatMoney()} (${percentage.formatNumber(1)}%)",
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun ExpenseCard(
-    title: String,
-    cost: Double,
-    count: Int,
-    modifier: Modifier = Modifier
-) {
-    StyledCard(
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-        ) {
-            Text(
-                text = title,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = cost.formatMoney(),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = pluralStringResource(R.plurals.expense_lowercase_count, count, count),
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun TripStatsCard(
-    title: String,
-    value: String,
-    subtitle: String,
-    modifier: Modifier = Modifier
-) {
-    StyledCard(
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-        ) {
-            Text(
-                text = title,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = value,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun MonthlyTrendCard(
-    trend: MonthlyTrend,
-    onClick: () -> Unit = {}
-) {
-    StyledCard(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = onClick
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${trend.monthName} ${trend.year}",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = trend.totalCombinedCost.formatMoney(),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-
-            // Show fuel vs expense breakdown if there are expenses
-            if (trend.expenseCost > 0) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.fuel_label_format,
-                            trend.totalCost.formatNumber(2)
-                        ),
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.expenses_label_format,
-                            trend.expenseCost.formatNumber(2)
-                        ),
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.refills_count,
-                        trend.refillCount,
-                        trend.refillCount
-                    ),
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "${trend.totalLiters.formatNumber(1)} L",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "${trend.totalDistance.formatNumber(0)} km",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (trend.averageConsumption > 0) {
-                    Text(
-                        text = "${trend.averageConsumption.formatNumber(1)} L/100km",
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            if (trend.expenseCount > 0) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.expense_lowercase_count,
-                        trend.expenseCount,
-                        trend.expenseCount
-                    ),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-
-@Composable
-private fun PreviewStatisticsScreen() {
-    val mockStats = GlobalStatistics(
-        totalCars = 2,
-        totalRefills = 25,
-        totalCost = 1250.50,
-        totalDistance = 12500.0,
-        totalLiters = 950.5,
-        averageConsumption = 7.6,
-        averagePricePerLiter = 1.58,
-        mostEfficientCar = Car(1, "Toyota Corolla", "ABC-1234", 0.0, 12500.0),
-        mostExpensiveCar = Car(2, "Honda Civic", "XYZ-5678", 0.0, 8000.0),
-        monthlyTrends = listOf(
-            MonthlyTrend(1, 2026, "January", 320.50, 200.0, 2500.0, 8.0, 6, 2, 80.0),
-            MonthlyTrend(12, 2025, "December", 280.00, 180.0, 2200.0, 8.2, 5, 1, 50.0)
-        ),
-        perCarStatistics = emptyList(),
-        totalServiceExpenses = 150.0,
-        totalOtherExpenses = 80.0,
-        costPerKilometer = 0.10,
-        totalExpensesCost = 230.0,
-        totalExpenseCount = 3,
-        serviceExpenseCount = 1,
-        otherExpenseCount = 2,
-        totalTrips = 5,
-        tripRefillCount = 3,
-        tripDistance = 1200.0,
-        tripAverageConsumption = 8.2
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val forecasting by forecasts.forecastingEnabled.collectAsStateWithLifecycle()
+    StatisticsContent(
+        state = state,
+        actions = actions,
+        filters = remember(viewModel) { viewModel.filterActions() },
+        sync = rememberStageSync(actions.onAccount),
+        forecasting = forecasting,
+        onRetry = viewModel::retry,
     )
+}
 
-    CarTrackingAppTheme(darkTheme = false) {
-        Scaffold(
-            topBar = {
-                StyledTopAppBar(
-                    title = { Text(stringResource(R.string.statistics)) }
+@Composable
+fun StatisticsContent(
+    state: StatsState,
+    actions: StatisticsActions = StatisticsActions(),
+    filters: FilterActions = FilterActions(),
+    sheets: FilterSheets = rememberFilterSheets(),
+    sync: StageSync? = null,
+    forecasting: Boolean = true,
+    onRetry: () -> Unit = {},
+) {
+    val topBar = @Composable {
+        StageTopBar(actions.onSettings, sync) { StageTitle(stringResource(R.string.stats_title)) }
+    }
+    val scope = when (state) {
+        StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
+            item { ListSkeleton(Modifier.padding(horizontal = margin)) }
+        }
+        StatsState.Error -> return StageScreen(topBar = topBar) {
+            item {
+                EmptyMessage(
+                    icon = AppIcons.WarningCircle,
+                    title = stringResource(R.string.stats_error_title),
+                    body = stringResource(R.string.home_error_body),
+                    actionLabel = stringResource(R.string.home_retry),
+                    onAction = onRetry,
                 )
             }
-        ) { paddingValues ->
-            StatisticsContent(
-                statistics = mockStats,
-                onMonthlyTrendsClick = {},
-                forecastingEnabled = true,
-                summarySection = {
-                    SummarySection(
-                        statistics = mockStats,
-                        onConsumptionGraphClick = {},
-                        onDistanceGraphClick = {},
-                        onCostGraphClick = {},
-                        onRefillsGraphClick = {}
+        }
+        is StatsState.Ready -> state.scope
+    }
+    val totals = remember(scope) { scope.entries.totals() }
+    val months = remember(scope) { scope.entries.byMonth() }
+
+    StageScreen(
+        topBar = topBar,
+        hero = {
+            StageAmount(
+                label = stringResource(R.string.stats_cost),
+                amount = totals.cost,
+                chip = totals.costPerKm?.let { stringResource(R.string.stats_per_km, it.formatNumber(2)) },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            )
+        },
+        filters = { if (scope.everything.isNotEmpty()) StageFilter(scope, filters, sheets) },
+    ) { margin ->
+        fun section(key: String, content: @Composable () -> Unit) = item(key = key) {
+            Column(Modifier.padding(horizontal = margin).padding(bottom = 8.dp)) { content() }
+        }
+
+        if (scope.everything.isEmpty()) {
+            item {
+                EmptyMessage(
+                    icon = AppIcons.ChartBar,
+                    title = stringResource(R.string.entries_none),
+                    body = stringResource(R.string.entries_none_body),
+                    actionLabel = stringResource(R.string.entries_none_action).takeIf { scope.cars.isNotEmpty() },
+                    onAction = actions.onWrite,
+                )
+            }
+            return@StageScreen
+        }
+        if (scope.entries.isEmpty()) {
+            item { NothingInFilter(scope, filters.onReset) }
+            return@StageScreen
+        }
+
+        section("where") { SplitCard(totals, title = stringResource(R.string.stats_where)) }
+        section("figures") { Figures(scope, totals, actions) }
+        if (scope.countedCars.size > 1) section("cars") { ByCar(scope, actions.onCar) }
+        section("months") { MonthsCard(months, actions) }
+        section("deeper") { Deeper(scope, forecasting, actions) }
+    }
+
+    FilterSheetHost(scope, filters, sheets)
+}
+
+/** One bar for the whole, then each category against the largest. */
+@Composable
+fun SplitCard(totals: Totals, title: String, modifier: Modifier = Modifier) {
+    val percent = remember(totals) { shares(totals.groups.map { it.amount }) }
+    val largest = totals.groups.maxOf { it.amount }.coerceAtLeast(0.01)
+    SectionCard(modifier, title = title) {
+        StackedCostBar(
+            segments = totals.groups.map { CostSegment(it.amount, it.group.color(), stringResource(it.group.labelRes)) },
+            height = 20.dp,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        totals.groups.forEachIndexed { index, group ->
+            if (group.count > 0) {
+                BarRow(
+                    icon = group.group.icon,
+                    label = stringResource(group.group.labelRes),
+                    value = stringResource(R.string.currency_eur_format, group.amount.formatNumber(2)),
+                    fraction = (group.amount / largest).toFloat(),
+                    color = group.group.color(),
+                    detail = stringResource(
+                        R.string.stats_share,
+                        if (percent[index] == 0) "<1" else percent[index].toString(),
+                        pluralStringResource(R.plurals.entries_count, group.count, group.count),
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Figures(scope: StatsScope, totals: Totals, actions: StatisticsActions) {
+    val trips = scope.trips
+    val tripRefills = trips.flatMap { it.refills }.filter { it.tripDistance > 0 && it.litersAdded > 0 }
+    KpiGrid(
+        buildList {
+            add(
+                Kpi(
+                    label = stringResource(R.string.stats_consumption),
+                    value = totals.consumption?.formatNumber(1) ?: "–",
+                    unit = "L/100",
+                    icon = AppIcons.Drop,
+                    onClick = { actions.onTrend(TrendMetric.CONSUMPTION) },
+                )
+            )
+            add(
+                Kpi(
+                    label = stringResource(R.string.stats_distance),
+                    value = totals.distance.formatNumber(0),
+                    unit = "km",
+                    icon = AppIcons.RoadHorizon,
+                    onClick = { actions.onTrend(TrendMetric.DISTANCE) },
+                )
+            )
+            add(
+                Kpi(
+                    label = stringResource(R.string.stats_refills),
+                    value = totals.refills.toString(),
+                    icon = AppIcons.GasPump,
+                    onClick = { actions.onTrend(TrendMetric.REFILLS) },
+                )
+            )
+            add(
+                Kpi(
+                    label = stringResource(R.string.stats_month_cost),
+                    value = (totals.cost / scope.entries.byMonth().size.coerceAtLeast(1)).formatNumber(0),
+                    unit = "€",
+                    icon = AppIcons.CurrencyEur,
+                    onClick = { actions.onTrend(TrendMetric.COST) },
+                )
+            )
+            // Not everyone keeps trips. Two empty cells would say they should.
+            if (trips.isNotEmpty()) {
+                add(
+                    Kpi(
+                        label = stringResource(R.string.stats_trips),
+                        value = trips.size.toString(),
+                        unit = "${trips.sumOf { t -> t.refills.sumOf { it.tripDistance } }.formatNumber(0)} km",
+                        icon = AppIcons.MapTrifold,
+                        onClick = actions.onTrips,
                     )
-                },
-                perCarBreakdownCards = {},
-                monthlyTrendCards = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        mockStats.monthlyTrends.forEach { trend ->
-                            MonthlyTrendCard(trend = trend)
-                        }
-                    }
-                },
-                modifier = Modifier.padding(paddingValues)
+                )
+                add(
+                    Kpi(
+                        label = stringResource(R.string.stats_trips_consumption),
+                        value = if (tripRefills.isEmpty()) "–" else
+                            (tripRefills.sumOf { it.litersAdded } / tripRefills.sumOf { it.tripDistance } * 100)
+                                .formatNumber(1),
+                        unit = "L/100",
+                        icon = AppIcons.Path,
+                        onClick = actions.onTrips,
+                    )
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun ByCar(scope: StatsScope, onCar: (Long) -> Unit) {
+    val scheme = LocalAppColorScheme.current
+    // By what a kilometre costs, which is the only fair measure between a car
+    // that did 20.000 km and one that did 2.000.
+    val rows = remember(scope) {
+        scope.countedCars
+            .map { car -> car to scope.entries.filter { it.transaction.carId == car.id }.totals() }
+            .filter { it.second.count > 0 }
+            .sortedBy { it.second.costPerKm ?: Double.MAX_VALUE }
+    }
+    if (rows.size < 2) return
+    val most = rows.mapNotNull { it.second.costPerKm }.maxOrNull() ?: 1.0
+    SectionCard(title = stringResource(R.string.stats_by_car)) {
+        rows.forEachIndexed { index, (car, totals) ->
+            val perKm = totals.costPerKm
+            BarRow(
+                label = car.name,
+                value = if (perKm != null) "${perKm.formatNumber(2)} €/km" else "–",
+                fraction = ((perKm ?: 0.0) / most).toFloat(),
+                color = if (index == 0) scheme.actionPrimary else scheme.chartMuted(),
+                detail = stringResource(R.string.currency_eur_format, totals.cost.formatNumber(2)) + " · " +
+                    stringResource(R.string.kilometers_format, totals.distance.formatNumber(0)),
+                remark = stringResource(R.string.stats_cheapest).takeIf { index == 0 && perKm != null },
+                onClick = { onCar(car.id) },
             )
         }
     }
 }
 
 @Composable
-private fun StatItem(label: String, value: String) {
-    Column {
-        Text(
-            text = label,
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+private fun MonthsCard(months: List<MonthTotals>, actions: StatisticsActions) {
+    SectionCard(
+        title = stringResource(R.string.stats_months),
+        action = stringResource(R.string.stats_months_all, months.size).takeIf { months.size > 5 },
+        onAction = actions.onMonths,
+    ) {
+        val most = months.maxOf { it.totals.cost }
+        months.take(5).forEach { MonthRow(it, most, actions.onMonth) }
+    }
+}
+
+@Composable
+fun MonthRow(month: MonthTotals, most: Double, onMonth: (YearMonth) -> Unit) {
+    val totals = month.totals
+    BarRow(
+        label = "${month.month.nominative(appLocale())} ${month.month.year}",
+        value = stringResource(R.string.currency_eur_format, totals.cost.formatNumber(2)),
+        fraction = (totals.cost / most.coerceAtLeast(0.01)).toFloat(),
+        color = LocalAppColorScheme.current.actionPrimary,
+        detail = buildList {
+            add(pluralStringResource(R.plurals.entries_count, totals.count, totals.count))
+            if (totals.distance > 0) add(stringResource(R.string.kilometers_format, totals.distance.formatNumber(0)))
+            totals.consumption?.let { add("${it.formatNumber(1)} L/100") }
+        }.joinToString(" · "),
+        onClick = { onMonth(month.month) },
+    )
+}
+
+/** A door is missing, not locked, when there is nothing behind it. */
+@Composable
+private fun Deeper(scope: StatsScope, forecasting: Boolean, actions: StatisticsActions) {
+    val hasRefills = scope.everything.any { it is TransactionWithData.RefillTransaction }
+    SectionCard(title = stringResource(R.string.stats_deeper)) {
+        if (scope.cars.size > 1) {
+            LinkRow(AppIcons.Scales, stringResource(R.string.stats_deeper_cars), actions.onCompareCars,
+                detail = stringResource(R.string.stats_deeper_cars_body))
+        }
+        LinkRow(AppIcons.CalendarBlank, stringResource(R.string.stats_deeper_periods), actions.onComparePeriods,
+            detail = stringResource(R.string.stats_deeper_periods_body))
+        if (forecasting) {
+            LinkRow(AppIcons.ChartLineUp, stringResource(R.string.stats_deeper_forecast), actions.onForecast,
+                detail = stringResource(R.string.stats_deeper_forecast_body))
+        }
+        LinkRow(AppIcons.Lightbulb, stringResource(R.string.stats_deeper_insights), actions.onInsights,
+            detail = stringResource(R.string.stats_deeper_insights_body))
+        if (hasRefills) {
+            LinkRow(AppIcons.GasPump, stringResource(R.string.stats_deeper_stations), actions.onStations,
+                detail = stringResource(R.string.stats_deeper_stations_body))
+            LinkRow(AppIcons.Receipt, stringResource(R.string.stats_deeper_top), actions.onTopRefills,
+                detail = stringResource(R.string.stats_deeper_top_body))
+        }
+        LinkRow(AppIcons.MapTrifold, stringResource(R.string.stats_trips), actions.onTrips,
+            detail = stringResource(R.string.stats_deeper_trips_body))
     }
 }

@@ -1,492 +1,268 @@
 package com.agcoding.cartrackingapp.presentation.transactions
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.domain.model.Car
-import com.agcoding.cartrackingapp.domain.model.DateFilter
-import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
+import com.agcoding.cartrackingapp.domain.model.CostGroup
+import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
-import com.agcoding.cartrackingapp.presentation.components.DateFilterSheet
+import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
 import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
-import com.agcoding.cartrackingapp.presentation.components.ScreenHeader
-import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import com.agcoding.cartrackingapp.presentation.transactions.components.MonthSummaryCard
-import com.agcoding.cartrackingapp.presentation.transactions.components.TransactionCard
-import com.agcoding.cartrackingapp.presentation.transactions.model.Transaction
-import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionType
+import com.agcoding.cartrackingapp.presentation.components.TransactionRow
+import com.agcoding.cartrackingapp.presentation.components.group
+import com.agcoding.cartrackingapp.presentation.components.labelRes
+import com.agcoding.cartrackingapp.presentation.components.stage.StageAmount
+import com.agcoding.cartrackingapp.presentation.components.stage.StageScreen
+import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
+import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
+import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
+import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
+import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
+import com.agcoding.cartrackingapp.presentation.statistics.byMonth
+import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
+import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHost
+import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheets
+import com.agcoding.cartrackingapp.presentation.statistics.filter.NothingInFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StageFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
+import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
+import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
-import com.agcoding.cartrackingapp.shared.ui.tokens.categoryFuel
-import com.agcoding.cartrackingapp.shared.ui.tokens.categoryOther
-import com.agcoding.cartrackingapp.shared.ui.tokens.categoryService
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import com.agcoding.cartrackingapp.util.appLocale
 import com.agcoding.cartrackingapp.util.formatNumber
-import java.time.Instant
+import com.agcoding.cartrackingapp.util.nominative
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
-import java.util.Locale
 
+enum class SortOption(val labelRes: Int) {
+    DATE_NEWEST(R.string.sort_newest),
+    DATE_OLDEST(R.string.sort_oldest),
+    COST_HIGHEST(R.string.sort_most),
+    COST_LOWEST(R.string.sort_least);
+
+    val byDate: Boolean get() = this == DATE_NEWEST || this == DATE_OLDEST
+}
+
+fun List<TransactionWithData>.sorted(by: SortOption): List<TransactionWithData> = when (by) {
+    SortOption.DATE_NEWEST -> sortedByDescending { it.transaction.timestamp }
+    SortOption.DATE_OLDEST -> sortedBy { it.transaction.timestamp }
+    SortOption.COST_HIGHEST -> sortedByDescending { it.transaction.amount }
+    SortOption.COST_LOWEST -> sortedBy { it.transaction.amount }
+}
+
+/** Everything written down, month by month. */
 @Composable
 fun TransactionsScreen(
-    onTransactionClick: (Transaction) -> Unit,
-    onAddRefill: (carId: Long) -> Unit = {},
-    onAddExpense: (carId: Long) -> Unit = {},
-    onNavigateToProfile: () -> Unit = {},
-    viewModel: TransactionsViewModel = hiltViewModel()
+    onEntry: (TransactionWithData) -> Unit,
+    onWrite: () -> Unit,
+    onSettings: () -> Unit,
+    onAccount: () -> Unit,
+    viewModel: StatsScopeViewModel = hiltViewModel(),
 ) {
-    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
-    val filter by viewModel.filter.collectAsStateWithLifecycle()
-    val sortOption by viewModel.sortOption.collectAsStateWithLifecycle()
-    val cars by viewModel.cars.collectAsStateWithLifecycle()
-    val hasAnyTransactions by viewModel.hasAnyTransactions.collectAsStateWithLifecycle()
-    val defaultCarId by viewModel.defaultCarId.collectAsStateWithLifecycle()
-    val availableYears by viewModel.availableYears.collectAsStateWithLifecycle()
-
-    var showFilterSheet by remember { mutableStateOf(false) }
-    var showSortSheet by remember { mutableStateOf(false) }
-    var showDateSheet by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var group by rememberSaveable { mutableStateOf<CostGroup?>(null) }
+    var sort by rememberSaveable { mutableStateOf(SortOption.DATE_NEWEST) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
 
     TransactionsContent(
-        transactions = transactions,
-        filter = filter,
-        cars = cars,
-        hasAnyTransactions = hasAnyTransactions,
-        defaultCarId = defaultCarId,
-        onTransactionClick = onTransactionClick,
-        onAddRefill = onAddRefill,
-        onAddExpense = onAddExpense,
-        onOpenDateSheet = { showDateSheet = true },
-        onOpenSortSheet = { showSortSheet = true },
-        onOpenFilterSheet = { showFilterSheet = true },
-        onSelectAllCars = viewModel::clearCarFilter,
-        onToggleCar = viewModel::toggleCarSelection,
-        onDateFilterChange = viewModel::setDateFilter,
+        state = state,
+        group = group,
+        sort = sort,
+        filters = remember(viewModel) { viewModel.filterActions() },
+        sync = rememberStageSync(onAccount),
+        onGroup = { group = it },
+        onSort = { sorting = true },
+        onEntry = onEntry,
+        onWrite = onWrite,
+        onSettings = onSettings,
+        onRetry = viewModel::retry,
     )
 
-    if (showSortSheet) {
+    if (sorting) {
         SortBottomSheet(
-            currentSort = sortOption,
-            onSortSelected = {
-                viewModel.setSortOption(it)
-                showSortSheet = false
-            },
-            onDismiss = { showSortSheet = false }
-        )
-    }
-
-    if (showFilterSheet) {
-        FilterBottomSheet(
-            filter = filter,
-            cars = cars,
-            onToggleRefills = viewModel::toggleRefillFilter,
-            onToggleExpenses = viewModel::toggleExpenseFilter,
-            onToggleCarSelection = viewModel::toggleCarSelection,
-            onClearCarFilter = viewModel::clearCarFilter,
-            onDismiss = { showFilterSheet = false }
-        )
-    }
-
-    if (showDateSheet) {
-        DateFilterSheet(
-            selected = filter.dateFilter,
-            availableYears = availableYears,
-            onFilterChange = viewModel::setDateFilter,
-            onDismiss = { showDateSheet = false }
+            currentSort = sort,
+            onSortSelected = { sort = it },
+            onDismiss = { sorting = false },
         )
     }
 }
 
-/**
- * The screen, with no ViewModel in it.
- *
- * The three filter surfaces that used to be cards down the left of a tablet
- * layout are gone. Everything they held is now either a chip on this screen or
- * a sheet reachable from the header, on every screen size — which is both less
- * code and the same features in the same place whatever you are holding.
- */
 @Composable
-private fun TransactionsContent(
-    transactions: List<TransactionWithData>,
-    filter: TransactionFilter,
-    cars: List<Car>,
-    hasAnyTransactions: Boolean,
-    defaultCarId: Long?,
-    onTransactionClick: (Transaction) -> Unit,
-    onAddRefill: (carId: Long) -> Unit,
-    onAddExpense: (carId: Long) -> Unit,
-    onOpenDateSheet: () -> Unit,
-    onOpenSortSheet: () -> Unit,
-    onOpenFilterSheet: () -> Unit,
-    onSelectAllCars: () -> Unit,
-    onToggleCar: (Long) -> Unit,
-    onDateFilterChange: (DateFilter) -> Unit,
+fun TransactionsContent(
+    state: StatsState,
+    group: CostGroup?,
+    sort: SortOption,
+    filters: FilterActions = FilterActions(),
+    sheets: FilterSheets = rememberFilterSheets(),
+    sync: StageSync? = null,
+    onGroup: (CostGroup?) -> Unit = {},
+    onSort: () -> Unit = {},
+    onEntry: (TransactionWithData) -> Unit = {},
+    onWrite: () -> Unit = {},
+    onSettings: () -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
-    val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
-    val margin = dimens.spacing.screenHorizontal
-
-    // The card's figures are summed from the list below it rather than queried
-    // separately, so the headline total can never disagree with the records
-    // the user can see — whatever combination of filters produced them.
-    val fuelTotal = transactions.filter { it.transaction.type == TransactionType.REFILL }
-        .sumOf { it.transaction.amount }
-    val serviceTotal = transactions
-        .filterIsInstance<TransactionWithData.ExpenseTransaction>()
-        .filter { ExpenseCategories.isServiceCategory(it.expense.category) }
-        .sumOf { it.transaction.amount }
-    val otherTotal = transactions
-        .filterIsInstance<TransactionWithData.ExpenseTransaction>()
-        .filterNot { ExpenseCategories.isServiceCategory(it.expense.category) }
-        .sumOf { it.transaction.amount }
-    val grandTotal = fuelTotal + serviceTotal + otherTotal
-
-    val shownMonth = filter.dateFilter.singleMonthOrNull()
-    // dateFilterLabel already answers "All time" for an inactive filter, so a
-    // month name is the only case it cannot phrase on its own.
-    val periodLabel = shownMonth?.displayName() ?: dateFilterLabel(filter.dateFilter)
-
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                item {
-                    ScreenHeader(
-                        title = stringResource(R.string.nav_transactions),
-                        actions = {
-                            HeaderIconButton(
-                                icon = AppIcons.CalendarBlank,
-                                contentDescription = stringResource(R.string.date_filter_title),
-                                onClick = onOpenDateSheet,
-                                showDot = filter.dateFilter.isActive,
-                            )
-                            HeaderIconButton(
-                                icon = AppIcons.SortAscending,
-                                contentDescription = stringResource(R.string.sort),
-                                onClick = onOpenSortSheet,
-                            )
-                            HeaderIconButton(
-                                icon = AppIcons.Funnel,
-                                contentDescription = stringResource(R.string.filter),
-                                onClick = onOpenFilterSheet,
-                                showDot = !filter.showRefills || !filter.showExpenses ||
-                                    filter.selectedCarIds.isNotEmpty(),
-                            )
-                        },
-                    )
-                }
-
-                item {
-                    MonthSummaryCard(
-                        periodLabel = periodLabel,
-                        total = stringResource(
-                            R.string.car_card_currency_eur_format,
-                            grandTotal.formatNumber(2),
-                        ),
-                        fuel = fuelTotal,
-                        service = serviceTotal,
-                        other = otherTotal,
-                        fuelLabel = legend(R.string.fuel, fuelTotal),
-                        serviceLabel = legend(R.string.service, serviceTotal),
-                        otherLabel = legend(R.string.other, otherTotal),
-                        onPrevious = shownMonth?.let {
-                            { onDateFilterChange(it.minusMonths(1).toFilter()) }
-                        },
-                        onNext = shownMonth?.let {
-                            { onDateFilterChange(it.plusMonths(1).toFilter()) }
-                        },
-                        nextEnabled = shownMonth != null && shownMonth < YearMonth.now(),
-                        modifier = Modifier.padding(horizontal = margin),
-                    )
-                }
-
-                if (cars.size > 1) {
-                    item {
-                        FilterChipRow {
-                            AppFilterChip(
-                                label = stringResource(R.string.all_cars),
-                                selected = filter.selectedCarIds.isEmpty(),
-                                onClick = onSelectAllCars,
-                            )
-                            cars.forEach { car ->
-                                AppFilterChip(
-                                    label = car.name,
-                                    selected = car.id in filter.selectedCarIds,
-                                    onClick = { onToggleCar(car.id) },
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (transactions.isEmpty()) {
-                    item {
-                        EmptyTransactions(
-                            hasAnyTransactions = hasAnyTransactions,
-                            defaultCarId = defaultCarId,
-                            onAddRefill = onAddRefill,
-                            onAddExpense = onAddExpense,
-                            modifier = Modifier.padding(horizontal = margin, vertical = 40.dp),
-                        )
-                    }
-                } else {
-                    items(
-                        items = transactions,
-                        key = { "${it.transaction.type.name}_${it.transaction.id}" }
-                    ) { data ->
-                        // Fuel, service and other: the same three the cost bar
-                        // and the details screens are coloured by, so a row's
-                        // tile means the same thing wherever it is met.
-                        val isService = data is TransactionWithData.ExpenseTransaction &&
-                            ExpenseCategories.isServiceCategory(data.expense.category)
-                        val accent = when {
-                            data is TransactionWithData.RefillTransaction -> scheme.categoryFuel
-                            isService -> scheme.categoryService
-                            else -> scheme.categoryOther
-                        }
-                        val icon = when {
-                            data is TransactionWithData.RefillTransaction ->
-                                AppIcons.GasPump
-                            isService -> AppIcons.Wrench
-                            else -> AppIcons.Receipt
-                        }
-                        val stamp = data.transaction.timestamp.toStamp()
-
-                        TransactionCard(
-                            icon = icon,
-                            title = when (data) {
-                                is TransactionWithData.RefillTransaction ->
-                                    stringResource(R.string.add_refill)
-                                is TransactionWithData.ExpenseTransaction -> data.expense.category
-                            },
-                            // The date left the tile, so it joins the line that
-                            // already says which car and at what time.
-                            subtitle = "${stamp.date} · ${data.transaction.carName} · ${stamp.time}",
-                            amount = stringResource(
-                                R.string.car_card_currency_eur_format,
-                                data.transaction.amount.formatNumber(2),
-                            ),
-                            accent = accent,
-                            tags = when (data) {
-                                is TransactionWithData.RefillTransaction -> refillTags(data)
-                                is TransactionWithData.ExpenseTransaction -> emptyList()
-                            },
-                            onClick = { onTransactionClick(data.transaction) },
-                            modifier = Modifier.padding(horizontal = margin),
-                        )
-                    }
-                }
+    val topBar = @Composable { StageTopBar(onSettings, sync) { StageTitle(stringResource(R.string.entries_title)) } }
+    val scope = when (state) {
+        StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
+            item { ListSkeleton(Modifier.padding(horizontal = margin)) }
+        }
+        StatsState.Error -> return StageScreen(topBar = topBar) {
+            item {
+                EmptyMessage(
+                    icon = AppIcons.WarningCircle,
+                    title = stringResource(R.string.home_error_title),
+                    body = stringResource(R.string.home_error_body),
+                    actionLabel = stringResource(R.string.home_retry),
+                    onAction = onRetry,
+                )
             }
         }
+        is StatsState.Ready -> state.scope
+    }
+
+    val shown = remember(scope, group, sort) {
+        scope.entries.filter { group == null || it.group == group }.sorted(sort)
+    }
+    val showCar = scope.countedCars.size > 1
+    val locale = appLocale()
+
+    StageScreen(
+        topBar = topBar,
+        hero = {
+            // Summed from the list below it, so the two can never disagree.
+            StageAmount(
+                label = stringResource(R.string.stats_cost),
+                amount = shown.sumOf { it.transaction.amount },
+                chip = pluralStringResource(R.plurals.entries_count, shown.size, shown.size),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            )
+        },
+        filters = { if (scope.everything.isNotEmpty()) StageFilter(scope, filters, sheets) },
+    ) { margin ->
+        if (scope.everything.isEmpty()) {
+            item {
+                EmptyMessage(
+                    icon = AppIcons.Receipt,
+                    title = stringResource(R.string.entries_none),
+                    body = stringResource(R.string.entries_none_body),
+                    actionLabel = stringResource(R.string.entries_none_action).takeIf { scope.cars.isNotEmpty() },
+                    onAction = onWrite,
+                )
+            }
+            return@StageScreen
+        }
+        if (scope.entries.isEmpty()) {
+            item { NothingInFilter(scope, filters.onReset) }
+            return@StageScreen
+        }
+
+        item(key = "groups") { GroupChips(group, onGroup, onSort) }
+
+        if (shown.isEmpty() && group != null) {
+            item {
+                EmptyMessage(
+                    icon = AppIcons.Funnel,
+                    title = stringResource(R.string.entries_none_group, stringResource(group.labelRes)),
+                    body = pluralStringResource(
+                        R.plurals.entries_none_group_body, scope.entries.size, scope.entries.size,
+                    ),
+                    actionLabel = stringResource(R.string.entries_show_all),
+                    onAction = { onGroup(null) },
+                )
+            }
+        } else if (sort.byDate) {
+            val months = shown.byMonth().let { if (sort == SortOption.DATE_OLDEST) it.reversed() else it }
+            months.forEach { (month, entries) ->
+                item(key = "month-$month", contentType = "month") {
+                    MonthHeader(
+                        // The year only once it is not the obvious one.
+                        label = month.nominative(locale) +
+                            if (month.year != LocalDate.now().year) " ${month.year}" else "",
+                        total = entries.sumOf { it.transaction.amount },
+                        margin = margin,
+                    )
+                }
+                rows(entries, showCar, margin, onEntry)
+            }
+        } else {
+            rows(shown, showCar, margin, onEntry)
+        }
+    }
+
+    FilterSheetHost(scope, filters, sheets)
+}
+
+@Composable
+private fun GroupChips(selected: CostGroup?, onSelect: (CostGroup?) -> Unit, onSort: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
+        FilterChipRow(Modifier.weight(1f)) {
+            AppFilterChip(stringResource(R.string.group_all), selected == null, { onSelect(null) })
+            CostGroup.entries.forEach { group ->
+                AppFilterChip(stringResource(group.labelRes), selected == group, { onSelect(group) })
+            }
+        }
+        HeaderIconButton(AppIcons.SortAscending, stringResource(R.string.sort_title), onSort)
     }
 }
 
-/** "Fuel 463 €" — the legend carries its own figure, so the bar needs no axis. */
 @Composable
-private fun legend(labelRes: Int, amount: Double): String {
-    val name = stringResource(labelRes)
-    val value = stringResource(R.string.car_card_currency_eur_format, amount.formatNumber(0))
-    return "$name $value"
-}
-
-/** The three figures a refill is actually judged by, in the order they are read. */
-@Composable
-private fun refillTags(data: TransactionWithData.RefillTransaction): List<String> {
-    val tags = mutableListOf<String>()
-    val refill = data.refill
-    if (refill.litersAdded > 0) {
-        tags += stringResource(R.string.liters_format, refill.litersAdded.formatNumber(1))
-    }
-    if (refill.tripDistance > 0) {
-        tags += stringResource(R.string.car_card_km_format, refill.tripDistance.formatNumber(0))
-    }
-    if (refill.fuelConsumption > 0) {
-        tags += stringResource(
-            R.string.consumption_l_per_100km_format,
-            refill.fuelConsumption.formatNumber(1),
-        )
-    }
-    return tags
-}
-
-@Composable
-private fun EmptyTransactions(
-    hasAnyTransactions: Boolean,
-    defaultCarId: Long?,
-    onAddRefill: (Long) -> Unit,
-    onAddExpense: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Icon(
-            imageVector = AppIcons.Receipt,
-            contentDescription = null,
-            modifier = Modifier.size(56.dp),
-            tint = LocalAppColorScheme.current.contentDisabled,
+fun MonthHeader(label: String, total: Double, margin: Dp) {
+    val scheme = LocalAppColorScheme.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = margin).padding(top = 16.dp, bottom = 4.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = scheme.contentSecondary,
+            modifier = Modifier.weight(1f),
         )
         Text(
-            text = stringResource(
-                if (!hasAnyTransactions) R.string.no_transactions_yet
-                else R.string.no_transactions_found
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = LocalAppColorScheme.current.contentSecondary,
+            stringResource(R.string.currency_eur_format, total.formatNumber(2)),
+            style = MaterialTheme.typography.labelLarge,
+            color = scheme.contentSecondary,
         )
-        // Offered only when the phone holds nothing at all. With records that
-        // a filter is hiding, the useful action is changing the filter, and
-        // "add a refill" would be answering a question nobody asked.
-        if (!hasAnyTransactions && defaultCarId != null) {
-            Spacer(Modifier.height(4.dp))
-            Button(onClick = { defaultCarId.let(onAddRefill) }) {
-                Icon(
-                    imageVector = AppIcons.GasPump,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.refill_widget_label))
-            }
-            OutlinedButton(onClick = { defaultCarId.let(onAddExpense) }) {
-                Icon(
-                    imageVector = AppIcons.Receipt,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.expense_widget_label))
-            }
-        }
     }
 }
 
-// ── dates ────────────────────────────────────────────────────────────────
-
-private data class Stamp(val date: String, val time: String)
-
-/**
- * "4 Oct" and "17:17".
- *
- * The day and weekday the date tile used are gone with it; a row's subtitle
- * wants a date somebody would say out loud, and the weekday was only ever
- * there because the tile had a second line to fill.
- */
-private fun Long.toStamp(zone: ZoneId = ZoneId.systemDefault()): Stamp {
-    val at = Instant.ofEpochMilli(this).atZone(zone)
-    val locale = Locale.getDefault()
-    val month = at.month.getDisplayName(java.time.format.TextStyle.SHORT, locale)
-    return Stamp(
-        date = "${at.dayOfMonth} $month",
-        time = "%02d:%02d".format(locale, at.hour, at.minute),
+private fun LazyListScope.rows(
+    entries: List<TransactionWithData>,
+    showCar: Boolean,
+    margin: Dp,
+    onEntry: (TransactionWithData) -> Unit,
+) = items(
+    items = entries,
+    key = { "${it.transaction.type}-${it.transaction.id}" },
+    contentType = { "entry" },
+) { entry ->
+    TransactionRow(
+        entry = entry,
+        showCar = showCar,
+        horizontalPadding = margin,
+        modifier = Modifier.clickable { onEntry(entry) },
     )
-}
-
-/**
- * The month this filter is showing, or null if it is showing anything else.
- *
- * The filter is a set of years crossed with a set of months, so most of what
- * it can express is not a month at all. Only the exact single-year,
- * single-month case can be stepped through with arrows; everything else keeps
- * its label and loses them.
- */
-private fun DateFilter.singleMonthOrNull(): YearMonth? {
-    val year = years.singleOrNull() ?: return null
-    val month = months.singleOrNull() ?: return null
-    return YearMonth.of(year, month)
-}
-
-private fun YearMonth.toFilter() = DateFilter.of(year, monthValue)
-
-private fun YearMonth.displayName(): String {
-    val locale = Locale.getDefault()
-    // STANDALONE because Greek inflects month names when they follow a day
-    // ("4 Οκτωβρίου"); on its own above a total it must read "Οκτώβριος".
-    val name = month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
-        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
-    return "$name $year"
-}
-
-// ── previews ─────────────────────────────────────────────────────────────
-
-@Preview(name = "Transactions — dark", showBackground = true, showSystemUi = true)
-@Composable
-private fun TransactionsPreviewDark() {
-    CarTrackingAppTheme(darkTheme = true) {
-        TransactionsContent(
-            transactions = emptyList(),
-            filter = TransactionFilter(
-                dateFilter = DateFilter.of(LocalDate.now().year, LocalDate.now().monthValue),
-            ),
-            cars = listOf(
-                Car(id = 1, name = "Corolla", licensePlate = "ΙΖΧ-4821",
-                    currentOdometer = 1.0, initialOdometer = 0.0),
-                Car(id = 2, name = "Golf", licensePlate = "ΑΒΕ-1190",
-                    currentOdometer = 1.0, initialOdometer = 0.0),
-            ),
-            hasAnyTransactions = true,
-            defaultCarId = 1L,
-            onTransactionClick = {}, onAddRefill = {}, onAddExpense = {},
-            onOpenDateSheet = {}, onOpenSortSheet = {}, onOpenFilterSheet = {},
-            onSelectAllCars = {}, onToggleCar = {}, onDateFilterChange = {},
-        )
-    }
-}
-
-@Preview(name = "Transactions — nothing yet", showBackground = true, showSystemUi = true)
-@Composable
-private fun TransactionsPreviewEmpty() {
-    CarTrackingAppTheme(darkTheme = false) {
-        TransactionsContent(
-            transactions = emptyList(),
-            filter = TransactionFilter(),
-            cars = emptyList(),
-            hasAnyTransactions = false,
-            defaultCarId = 1L,
-            onTransactionClick = {}, onAddRefill = {}, onAddExpense = {},
-            onOpenDateSheet = {}, onOpenSortSheet = {}, onOpenFilterSheet = {},
-            onSelectAllCars = {}, onToggleCar = {}, onDateFilterChange = {},
-        )
-    }
 }

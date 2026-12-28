@@ -107,7 +107,9 @@ object ExpenseCategories {
         // Tyre change — "Tire change" / "Αλλαγή ελαστικών" (and colloquial λάστιχα)
         Regex("\\bt[iy]res?\\b|ελαστικ|λαστιχ"),
         // Repairs — "Repairs" / "Επισκευές"
-        Regex("\\brepair|επισκευ")
+        Regex("\\brepair|επισκευ"),
+        // Brakes, a common category people add themselves
+        Regex("\\bbrakes?\\b|φρεν")
     )
 
     /** Same form as [SERVICE_PATTERNS]: stems in Greek, whole words in English. */

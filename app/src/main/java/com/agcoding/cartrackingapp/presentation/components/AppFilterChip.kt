@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -170,13 +171,22 @@ fun FilterChipRow(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val dimens = LocalAppDimens.current
+    ScrollingChips(modifier, LocalAppDimens.current.spacing.screenHorizontal, content)
+}
+
+/** The same run inside something that already has its margins. */
+@Composable
+fun ScrollingChips(
+    modifier: Modifier = Modifier,
+    margin: Dp = 0.dp,
+    content: @Composable () -> Unit,
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = dimens.spacing.screenHorizontal),
+            .padding(horizontal = margin),
     ) {
         content()
     }

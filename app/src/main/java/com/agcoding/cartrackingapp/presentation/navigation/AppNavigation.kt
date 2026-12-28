@@ -1,5 +1,11 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
+import java.time.YearMonth
+import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
+import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendScreen
+import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
+import com.agcoding.cartrackingapp.presentation.statistics.StatisticsActions
+import com.agcoding.cartrackingapp.presentation.statistics.MonthsScreen
 import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -56,8 +62,6 @@ import com.agcoding.cartrackingapp.presentation.cloud.auth.CloudAuthScreen
 import com.agcoding.cartrackingapp.presentation.cloud.password.ChangePasswordScreen
 import com.agcoding.cartrackingapp.presentation.cloud.sync.CloudSyncDirection
 import com.agcoding.cartrackingapp.presentation.cloud.sync.CloudSyncProgressScreen
-import com.agcoding.cartrackingapp.presentation.consumptiongraph.ConsumptionGraphScreen
-import com.agcoding.cartrackingapp.presentation.distancegraph.DistanceGraphScreen
 import com.agcoding.cartrackingapp.presentation.editcar.EditCarScreen
 import com.agcoding.cartrackingapp.presentation.editexpense.EditExpenseScreen
 import com.agcoding.cartrackingapp.presentation.editrefill.EditRefillScreen
@@ -88,7 +92,6 @@ import com.agcoding.cartrackingapp.presentation.statistics.FuelStationsScreen
 import com.agcoding.cartrackingapp.presentation.statistics.FUEL_STATIONS_TAB_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.FuelStationsTab
 import com.agcoding.cartrackingapp.presentation.statistics.MonthDetailsScreen
-import com.agcoding.cartrackingapp.presentation.statistics.MonthlyTrendsScreen
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_CARS_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_KEY_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_KEY_UNKNOWN
@@ -144,17 +147,10 @@ sealed class Screen(val route: String) {
     }
     object Statistics : Screen("statistics")
     object Settings : Screen("settings")
-    object ConsumptionGraph : Screen("consumption_graph?carId={carId}") {
-        fun createRoute(carId: Long? = null) = if (carId != null) "consumption_graph?carId=$carId" else "consumption_graph"
-    }
-    object DistanceGraph : Screen("distance_graph?carId={carId}") {
-        fun createRoute(carId: Long? = null) = if (carId != null) "distance_graph?carId=$carId" else "distance_graph"
-    }
-    object CostGraph : Screen("cost_graph?carId={carId}") {
-        fun createRoute(carId: Long? = null) = if (carId != null) "cost_graph?carId=$carId" else "cost_graph"
-    }
-    object RefillsGraph : Screen("refills_graph?carId={carId}") {
-        fun createRoute(carId: Long? = null) = if (carId != null) "refills_graph?carId=$carId" else "refills_graph"
+    /** One figure through the months, for every car or starting on one. */
+    object Trend : Screen("trend/{metric}?carId={carId}") {
+        fun createRoute(metric: TrendMetric, carId: Long? = null) =
+            "trend/${metric.name}" + if (carId != null) "?carId=$carId" else ""
     }
     object RefillDetails : Screen("refill_details/{refillId}") {
         fun createRoute(refillId: Long) = "refill_details/$refillId"
@@ -170,7 +166,7 @@ sealed class Screen(val route: String) {
     }
     object MonthlyTrends : Screen("monthly_trends")
     object MonthDetails : Screen("month_details/{month}/{year}") {
-        fun createRoute(month: Int, year: Int) = "month_details/$month/$year"
+        fun createRoute(month: YearMonth) = "month_details/${month.monthValue}/${month.year}"
     }
     /** Two periods compared across the fleet, or a subset of it (from Statistics). */
     object FleetComparison : Screen("fleet_comparison")
@@ -331,6 +327,19 @@ fun AppNavigation(
         }
     }
 
+    val openEntry: (TransactionWithData) -> Unit = { entry ->
+        val id = entry.transaction.id
+        navController.navigate(
+            when (entry.transaction.type) {
+                TransactionType.REFILL -> Screen.RefillDetails.createRoute(id)
+                TransactionType.EXPENSE -> Screen.ExpenseDetails.createRoute(id)
+            }
+        )
+    }
+    val onWrite: () -> Unit = {
+        navState.writeCarId?.let { navController.navigate(Screen.NewEntry.createRoute(it)) }
+    }
+
     TabStatusBarIcons(onTab = currentTab != null)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -417,18 +426,10 @@ fun AppNavigation(
                         onCarDetails = { navController.navigate(Screen.CarDetails.createRoute(it)) },
                         onPapers = { navController.navigate(Screen.Papers.createRoute(it)) },
                         onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
-                        onEntry = { entry ->
-                            val id = entry.transaction.id
-                            navController.navigate(
-                                when (entry.transaction.type) {
-                                    TransactionType.REFILL -> Screen.RefillDetails.createRoute(id)
-                                    TransactionType.EXPENSE -> Screen.ExpenseDetails.createRoute(id)
-                                }
-                            )
-                        },
+                        onEntry = openEntry,
                         onAllEntries = { navController.navigate(Screen.CarTransactions.createRoute(it)) },
-                        onConsumption = { navController.navigate(Screen.ConsumptionGraph.createRoute(it)) },
-                        onCost = { navController.navigate(Screen.CostGraph.createRoute(it)) },
+                        onConsumption = { navController.navigate(Screen.Trend.createRoute(TrendMetric.CONSUMPTION, it)) },
+                        onCost = { navController.navigate(Screen.Trend.createRoute(TrendMetric.COST, it)) },
                     )
                 )
             }
@@ -446,79 +447,35 @@ fun AppNavigation(
 
             composable(BottomNavItem.Transactions.route) {
                 TransactionsScreen(
-                    onTransactionClick = { transaction ->
-                        when (transaction.type) {
-                            TransactionType.REFILL -> {
-                                navController.navigate(Screen.RefillDetails.createRoute(transaction.id))
-                            }
-                            TransactionType.EXPENSE -> {
-                                navController.navigate(Screen.ExpenseDetails.createRoute(transaction.id))
-                            }
-                        }
-                    },
-                    onAddRefill = { carId -> navController.navigate(Screen.AddRefill.createRoute(carId)) },
-                    onAddExpense = { carId -> navController.navigate(Screen.AddExpense.createRoute(carId)) },
-                    onNavigateToProfile = {
-                        navController.navigate(Screen.CloudAccountSettings.route)
-                    }
+                    onEntry = openEntry,
+                    onWrite = onWrite,
+                    onSettings = { navController.navigate(Screen.Settings.route) },
+                    onAccount = { navController.navigate(Screen.CloudAccountSettings.route) },
                 )
             }
 
             composable(BottomNavItem.Statistics.route) {
                 StatisticsScreen(
-                    onNavigateBack = null, // No back button when in bottom nav
-                    onConsumptionGraphClick = {
-                        navController.navigate(Screen.ConsumptionGraph.createRoute())
-                    },
-                    onDistanceGraphClick = {
-                        navController.navigate(Screen.DistanceGraph.createRoute())
-                    },
-                    onCostGraphClick = {
-                        navController.navigate(Screen.CostGraph.createRoute())
-                    },
-                    onRefillsGraphClick = {
-                        navController.navigate(Screen.RefillsGraph.createRoute())
-                    },
-                    onMonthlyTrendsClick = {
-                        navController.navigate(Screen.MonthlyTrends.route)
-                    },
-                    onPeriodComparisonClick = {
-                        navController.navigate(Screen.FleetComparison.route)
-                    },
-                    onCarComparisonClick = {
-                        navController.navigate(Screen.CarComparison.route)
-                    },
-                    onInsightsClick = {
-                        navController.navigate(Screen.Insights.route)
-                    },
-                    onFuelForecastClick = {
-                        navController.navigate(Screen.FuelForecast.route)
-                    },
-                    onFuelStationsClick = {
-                        navController.navigate(
-                            Screen.FuelStations.createRoute(FuelStationsTab.STATIONS)
-                        )
-                    },
-                    onTopRefillsClick = {
-                        navController.navigate(
-                            Screen.FuelStations.createRoute(FuelStationsTab.TOP_REFILLS)
-                        )
-                    },
-                    onTripAnalyticsClick = {
-                        navController.navigate(Screen.TripAnalytics.route)
-                    },
-                    onMonthClick = { month, year ->
-                        navController.navigate(Screen.MonthDetails.createRoute(month, year))
-                    },
-                    onCarStatisticsClick = { carId ->
-                        navController.navigate(Screen.CarStatistics.createRoute(carId))
-                    },
-                    onNavigateToProfile = {
-                        navController.navigate(Screen.CloudAccountSettings.route)
-                    },
-                    onNavigateToNotifications = {
-                        navController.navigate(Screen.Notifications.route)
-                    }
+                    StatisticsActions(
+                        onSettings = { navController.navigate(Screen.Settings.route) },
+                        onAccount = { navController.navigate(Screen.CloudAccountSettings.route) },
+                        onWrite = onWrite,
+                        onTrend = { navController.navigate(Screen.Trend.createRoute(it)) },
+                        onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it)) },
+                        onMonths = { navController.navigate(Screen.MonthlyTrends.route) },
+                        onCar = { navController.navigate(Screen.CarStatistics.createRoute(it)) },
+                        onCompareCars = { navController.navigate(Screen.CarComparison.route) },
+                        onComparePeriods = { navController.navigate(Screen.FleetComparison.route) },
+                        onForecast = { navController.navigate(Screen.FuelForecast.route) },
+                        onInsights = { navController.navigate(Screen.Insights.route) },
+                        onStations = {
+                            navController.navigate(Screen.FuelStations.createRoute(FuelStationsTab.STATIONS))
+                        },
+                        onTopRefills = {
+                            navController.navigate(Screen.FuelStations.createRoute(FuelStationsTab.TOP_REFILLS))
+                        },
+                        onTrips = { navController.navigate(Screen.TripAnalytics.route) },
+                    )
                 )
             }
 
@@ -953,77 +910,21 @@ fun AppNavigation(
             }
 
             animatedComposable(
-                route = Screen.ConsumptionGraph.route,
+                route = Screen.Trend.route,
                 animationConfig = NavigationAnimations.HorizontalSlide,
                 arguments = listOf(
+                    navArgument("metric") { type = NavType.StringType },
                     navArgument("carId") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
-                    }
-                )
-            ) {
-                ConsumptionGraphScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
-                )
-            }
-
-            animatedComposable(
-                route = Screen.DistanceGraph.route,
-                animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    }
-                )
-            ) {
-                DistanceGraphScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
                     },
-                    viewModel = hiltViewModel()
                 )
-            }
-
-            animatedComposable(
-                route = Screen.CostGraph.route,
-                animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    }
-                )
-            ) {
-                com.agcoding.cartrackingapp.presentation.costgraph.CostGraphScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    viewModel = hiltViewModel()
-                )
-            }
-
-            animatedComposable(
-                route = Screen.RefillsGraph.route,
-                animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    }
-                )
-            ) {
-                com.agcoding.cartrackingapp.presentation.refillsgraph.RefillsGraphScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    viewModel = hiltViewModel()
+            ) { entry ->
+                TrendScreen(
+                    metric = TrendMetric.valueOf(entry.arguments?.getString("metric") ?: TrendMetric.COST.name),
+                    onBack = { navController.popBackStack() },
+                    onEntry = openEntry,
                 )
             }
 
@@ -1077,13 +978,9 @@ fun AppNavigation(
                 route = Screen.MonthlyTrends.route,
                 animationConfig = NavigationAnimations.HorizontalSlide
             ) {
-                MonthlyTrendsScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onMonthClick = { month, year ->
-                        navController.navigate(Screen.MonthDetails.createRoute(month, year))
-                    }
+                MonthsScreen(
+                    onBack = { navController.popBackStack() },
+                    onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it)) },
                 )
             }
 
@@ -1094,21 +991,15 @@ fun AppNavigation(
                     navArgument("month") { type = NavType.IntType },
                     navArgument("year") { type = NavType.IntType }
                 )
-            ) { backStackEntry ->
-                val month = backStackEntry.arguments?.getInt("month") ?: 0
-                val year = backStackEntry.arguments?.getInt("year") ?: 2024
+            ) { entry ->
+                val now = YearMonth.now()
                 MonthDetailsScreen(
-                    month = month,
-                    year = year,
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onRefillClick = { refillId ->
-                        navController.navigate(Screen.RefillDetails.createRoute(refillId))
-                    },
-                    onExpenseClick = { expenseId ->
-                        navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
-                    }
+                    month = YearMonth.of(
+                        entry.arguments?.getInt("year") ?: now.year,
+                        entry.arguments?.getInt("month") ?: now.monthValue,
+                    ),
+                    onBack = { navController.popBackStack() },
+                    onEntry = openEntry,
                 )
             }
 

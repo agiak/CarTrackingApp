@@ -141,7 +141,7 @@ fun StagePill(
             color = scheme.onStage,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false).widthIn(max = 180.dp),
+            modifier = Modifier.widthIn(max = 180.dp),
         )
         Spacer(Modifier.width(6.dp))
         Icon(AppIcons.CaretDown, null, tint = scheme.onStage, modifier = Modifier.size(16.dp))
