@@ -48,11 +48,6 @@ fun StyledCard(
         containerColor = containerColor ?: MaterialTheme.colorScheme.surface,
     )
     val elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    val resolvedBorder = border ?: if (containerColor == null) {
-        BorderStroke(1.dp, LocalAppColorScheme.current.borderDefault)
-    } else {
-        null
-    }
 
     if (onClick != null) {
         Card(
@@ -61,7 +56,7 @@ fun StyledCard(
             shape = shape,
             colors = colors,
             elevation = elevation,
-            border = resolvedBorder,
+            border = border,
             content = content
         )
     } else {
@@ -70,7 +65,7 @@ fun StyledCard(
             shape = shape,
             colors = colors,
             elevation = elevation,
-            border = resolvedBorder,
+            border = border,
             content = content
         )
     }

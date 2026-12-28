@@ -75,7 +75,7 @@ fun AmountInputCard(
         targetValue = when {
             isError -> scheme.statusError
             focused -> scheme.actionPrimary
-            else -> scheme.borderDefault
+            else -> scheme.borderStrong
         },
         animationSpec = tween(150),
         label = "amountBorder",
@@ -85,11 +85,11 @@ fun AmountInputCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(dimens.radius.card))
-                .background(scheme.backgroundSecondary)
+                .clip(RoundedCornerShape(dimens.radius.button))
+                .background(scheme.backgroundCard)
                 .border(
-                    BorderStroke(1.5.dp, borderColor),
-                    RoundedCornerShape(dimens.radius.card),
+                    BorderStroke(1.dp, borderColor),
+                    RoundedCornerShape(dimens.radius.button),
                 )
                 .padding(horizontal = 18.dp, vertical = 16.dp),
         ) {

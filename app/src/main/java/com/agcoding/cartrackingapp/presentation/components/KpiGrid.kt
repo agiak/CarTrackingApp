@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,32 +59,20 @@ fun KpiGrid(
 ) {
     if (items.isEmpty()) return
 
-    val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
-
     Column(
-        verticalArrangement = Arrangement.spacedBy(dimens.size.divider),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(dimens.radius.groupedList))
-            .border(1.dp, scheme.borderDefault, RoundedCornerShape(dimens.radius.groupedList))
-            .background(scheme.borderDefault),
+            .fillMaxWidth(),
     ) {
         items.chunked(columns).forEach { rowItems ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(dimens.size.divider),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 rowItems.forEach { kpi -> KpiCell(kpi) }
                 // Pad the final row so its cells keep the width of the ones
                 // above instead of spreading to fill the gap.
-                repeat(columns - rowItems.size) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .background(scheme.backgroundCard),
-                    )
-                }
+                repeat(columns - rowItems.size) { Box(modifier = Modifier.weight(1f)) }
             }
         }
     }
@@ -99,6 +86,7 @@ private fun RowScope.KpiCell(kpi: Kpi) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .weight(1f)
+            .clip(RoundedCornerShape(LocalAppDimens.current.radius.card))
             .background(scheme.backgroundCard)
             .then(if (kpi.onClick != null) Modifier.clickable(onClick = kpi.onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -117,7 +105,7 @@ private fun RowScope.KpiCell(kpi: Kpi) {
             if (kpi.onClick != null) {
                 Spacer(Modifier.width(2.dp))
                 Icon(
-                    imageVector = Icons.Default.ChevronRight,
+                    imageVector = AppIcons.CaretRight,
                     contentDescription = null,
                     tint = scheme.contentDisabled,
                     modifier = Modifier.size(15.dp),

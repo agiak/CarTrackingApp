@@ -1,12 +1,9 @@
 package com.agcoding.cartrackingapp.presentation.expensedetails
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,7 +60,7 @@ fun ExpenseDetailsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -71,13 +68,13 @@ fun ExpenseDetailsScreen(
                 actions = {
                     IconButton(onClick = onEditExpense) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
+                            imageVector = AppIcons.PencilSimple,
                             contentDescription = stringResource(R.string.edit)
                         )
                     }
                     IconButton(onClick = { viewModel.showDeleteDialog() }) {
                         Icon(
-                            imageVector = Icons.Default.Delete,
+                            imageVector = AppIcons.Trash,
                             contentDescription = stringResource(R.string.delete),
                             tint = MaterialTheme.colorScheme.error
                         )
@@ -149,7 +146,7 @@ fun ExpenseDetailsScreen(
             message = stringResource(R.string.delete_expense_confirm),
             confirmLabel = stringResource(R.string.delete),
             dismissLabel = stringResource(R.string.cancel),
-            icon = Icons.Default.Delete,
+            icon = AppIcons.Trash,
             destructive = true,
             // See RefillDetailsScreen: the delete used to wait on an undo
             // snackbar awaited in this screen's own scope, so leaving the

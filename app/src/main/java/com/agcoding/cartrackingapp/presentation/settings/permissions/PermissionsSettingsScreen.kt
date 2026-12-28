@@ -1,4 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.settings.permissions
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.presentation.theme.AppSuccess
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,9 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -129,7 +127,7 @@ fun PermissionsSettingsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -188,7 +186,7 @@ fun PermissionsSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = AppIcons.Check,
                         contentDescription = null,
                         tint = AppSuccess.color,
                         modifier = Modifier.size(20.dp)

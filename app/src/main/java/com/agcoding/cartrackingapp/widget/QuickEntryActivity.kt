@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.widget
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -30,16 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -345,7 +336,7 @@ private fun QuickRefillDialog(
 
     QuickEntryCard(
         title = stringResource(R.string.quick_entry_refill_title),
-        icon = Icons.Default.LocalGasStation,
+        icon = AppIcons.GasPump,
         onDismiss = onDismiss,
         successMessage = if (saved != null) stringResource(R.string.refill_saved) else null,
         successKind = SavedKind.REFILL,
@@ -549,7 +540,7 @@ private fun QuickExpenseDialog(
 
     QuickEntryCard(
         title = stringResource(R.string.quick_entry_expense_title),
-        icon = Icons.Default.Receipt,
+        icon = AppIcons.Receipt,
         onDismiss = onDismiss,
         successMessage = if (saved != null) stringResource(R.string.expense_saved) else null,
         successKind = SavedKind.EXPENSE,
@@ -857,7 +848,7 @@ private fun CarPicker(
                 .padding(horizontal = 12.dp, vertical = 11.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.DirectionsCar,
+                imageVector = AppIcons.CarProfile,
                 contentDescription = null,
                 tint = scheme.actionPrimary,
                 modifier = Modifier.size(20.dp)
@@ -878,7 +869,7 @@ private fun CarPicker(
             if (choosable) {
                 Spacer(Modifier.width(6.dp))
                 Icon(
-                    imageVector = Icons.Default.ExpandMore,
+                    imageVector = AppIcons.CaretDown,
                     contentDescription = null,
                     tint = scheme.contentSecondary,
                     modifier = Modifier.size(20.dp)
@@ -931,7 +922,7 @@ private fun DateField(timestamp: Long, enabled: Boolean, onClick: () -> Unit) {
             singleLine = true,
             trailingIcon = {
                 Icon(
-                    imageVector = Icons.Default.DateRange,
+                    imageVector = AppIcons.CalendarBlank,
                     contentDescription = stringResource(R.string.select_date)
                 )
             },
@@ -975,7 +966,7 @@ private fun VoiceSection(
             TonalButton(
                 label = stringResource(R.string.quick_entry_voice_prompt),
                 onClick = onStart,
-                icon = Icons.Default.Mic,
+                icon = AppIcons.Microphone,
                 enabled = enabled,
                 contentColor = scheme.actionPrimary,
                 modifier = Modifier.fillMaxWidth()
@@ -984,7 +975,7 @@ private fun VoiceSection(
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = AppIcons.Check,
                         contentDescription = null,
                         tint = scheme.statusSuccess,
                         modifier = Modifier.size(16.dp)
@@ -1000,7 +991,7 @@ private fun VoiceSection(
         }
 
         is VoiceRefillState.Listening -> VoicePanel(
-            icon = Icons.Default.Mic,
+            icon = AppIcons.Microphone,
             title = stringResource(R.string.voice_listening),
             tint = scheme.actionPrimary,
             container = scheme.actionSecondary
@@ -1046,7 +1037,7 @@ private fun VoiceSection(
         }
 
         is VoiceRefillState.Error -> VoicePanel(
-            icon = Icons.Default.MicOff,
+            icon = AppIcons.MicrophoneSlash,
             title = stringResource(R.string.voice_error),
             tint = scheme.statusError,
             container = scheme.statusErrorSubtle
@@ -1155,7 +1146,7 @@ private fun ErrorNotice(message: String?) {
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.ErrorOutline,
+            imageVector = AppIcons.WarningCircle,
             contentDescription = null,
             tint = scheme.statusError,
             modifier = Modifier.size(18.dp)

@@ -1,9 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -38,7 +37,7 @@ fun AutoBackupCard(
     StyledCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsRow(
-                icon = Icons.Default.Download,
+                icon = AppIcons.DownloadSimple,
                 iconBackgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.primary,
                 title = stringResource(R.string.auto_backup_downloads),

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refill.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,9 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -66,7 +64,7 @@ fun VoiceConfirmationDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = if (lowConfidence) Icons.Default.Warning else Icons.Default.CheckCircle,
+                        imageVector = if (lowConfidence) AppIcons.Warning else AppIcons.CheckCircle,
                         contentDescription = null,
                         tint = if (lowConfidence) MaterialTheme.colorScheme.error
                                else MaterialTheme.colorScheme.primary,
@@ -195,7 +193,7 @@ private fun ParsedValueRow(
 
         if (isPresent) {
             Icon(
-                imageVector = Icons.Default.CheckCircle,
+                imageVector = AppIcons.CheckCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
@@ -222,7 +220,7 @@ fun VoiceErrorState(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
-            imageVector = Icons.Default.Warning,
+            imageVector = AppIcons.Warning,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier.size(60.dp)

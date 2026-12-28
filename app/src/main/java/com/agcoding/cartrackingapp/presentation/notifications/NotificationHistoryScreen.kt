@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.notifications
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,9 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -75,7 +73,7 @@ fun NotificationHistoryScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -84,7 +82,7 @@ fun NotificationHistoryScreen(
                     if (uiState is NotificationHistoryUiState.Success) {
                         IconButton(onClick = { showClearDialog = true }) {
                             Icon(
-                                imageVector = Icons.Default.DeleteSweep,
+                                imageVector = AppIcons.Broom,
                                 contentDescription = stringResource(R.string.notification_history_clear_title)
                             )
                         }

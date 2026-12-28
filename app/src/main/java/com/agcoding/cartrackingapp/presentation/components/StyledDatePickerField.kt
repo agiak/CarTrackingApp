@@ -1,12 +1,11 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,7 +65,7 @@ fun StyledDatePickerField(
             enabled = false, // Disabled to prevent internal click handling
             trailingIcon = {
                 Icon(
-                    imageVector = Icons.Default.CalendarToday,
+                    imageVector = AppIcons.CalendarBlank,
                     contentDescription = stringResource(R.string.edit_car_cd_select_date)
                 )
             },

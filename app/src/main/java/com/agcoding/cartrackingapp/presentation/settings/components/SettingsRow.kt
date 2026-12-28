@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -117,7 +115,7 @@ private fun SettingsRowPreview() {
         Column(Modifier.padding(18.dp)) {
             GroupedListContainer {
                 SettingsRow(
-                    icon = Icons.Default.Notifications,
+                    icon = AppIcons.Bell,
                     iconBackgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                     iconTint = MaterialTheme.colorScheme.primary,
                     title = "Service reminders",
@@ -126,7 +124,7 @@ private fun SettingsRowPreview() {
                 )
                 GroupedDivider()
                 SettingsRow(
-                    icon = Icons.Default.Info,
+                    icon = AppIcons.Info,
                     iconBackgroundColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
                     iconTint = MaterialTheme.colorScheme.tertiary,
                     title = "Version",

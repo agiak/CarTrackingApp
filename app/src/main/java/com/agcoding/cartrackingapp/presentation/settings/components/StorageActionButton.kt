@@ -1,8 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,6 +64,6 @@ fun StorageActionButton(
 @Composable
 private fun StorageActionButtonPreview() {
     CarTrackingAppTheme {
-        StorageActionButton(icon = Icons.Default.Info, text = "Action", onClick = {})
+        StorageActionButton(icon = AppIcons.Info, text = "Action", onClick = {})
     }
 }

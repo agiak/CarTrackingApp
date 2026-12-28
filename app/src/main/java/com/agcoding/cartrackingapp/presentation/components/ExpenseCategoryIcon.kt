@@ -1,8 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Receipt
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -23,7 +21,7 @@ import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
  * the "Services" total left out.
  */
 fun expenseCategoryIcon(category: String): ImageVector =
-    if (ExpenseCategories.isServiceCategory(category)) Icons.Default.Build else Icons.Default.Receipt
+    if (ExpenseCategories.isServiceCategory(category)) AppIcons.Wrench else AppIcons.Receipt
 
 /**
  * Container and glyph colours matching [expenseCategoryIcon], so the two kinds

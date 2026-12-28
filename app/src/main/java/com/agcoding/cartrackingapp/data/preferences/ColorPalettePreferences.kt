@@ -72,11 +72,11 @@ class ColorPalettePreferences @Inject constructor(
 
     val selectedPaletteFlow: Flow<ColorPalette> = context.colorPaletteDataStore.data
         .map { preferences ->
-            val paletteString = preferences[PreferencesKeys.SELECTED_PALETTE] ?: ColorPalette.SYSTEM.name
+            val paletteString = preferences[PreferencesKeys.SELECTED_PALETTE] ?: ColorPalette.OCEAN_TEAL.name
             try {
                 ColorPalette.valueOf(paletteString)
             } catch (e: IllegalArgumentException) {
-                ColorPalette.SYSTEM
+                ColorPalette.OCEAN_TEAL
             }
         }
 

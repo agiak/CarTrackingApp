@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carcomparison
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -60,7 +57,7 @@ fun CarComparisonScreen(
                 title = { Text(stringResource(R.string.car_comparison_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(AppIcons.ArrowLeft, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -214,7 +211,7 @@ private fun InsufficientCarsContent() {
     ComparisonNotice(
         title = stringResource(R.string.car_comparison_insufficient_cars_title),
         message = stringResource(R.string.car_comparison_insufficient_cars_message),
-        icon = Icons.Default.CompareArrows,
+        icon = AppIcons.ArrowsLeftRight,
         tint = LocalAppColorScheme.current.actionPrimary
     )
 }
@@ -224,7 +221,7 @@ private fun InsufficientDataContent() {
     ComparisonNotice(
         title = stringResource(R.string.car_comparison_insufficient_data_title),
         message = stringResource(R.string.car_comparison_insufficient_data_message),
-        icon = Icons.Default.CompareArrows,
+        icon = AppIcons.ArrowsLeftRight,
         tint = LocalAppColorScheme.current.actionPrimary
     )
 }
@@ -234,7 +231,7 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
     ComparisonNotice(
         title = stringResource(R.string.error_title),
         message = message,
-        icon = Icons.Default.ErrorOutline,
+        icon = AppIcons.WarningCircle,
         tint = LocalAppColorScheme.current.statusError,
         action = {
             TonalButton(

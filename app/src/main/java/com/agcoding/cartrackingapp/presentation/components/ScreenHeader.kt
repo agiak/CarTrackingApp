@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -84,7 +82,7 @@ fun ScreenHeader(
             }
         }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             actions()
@@ -119,14 +117,13 @@ fun HeaderIconButton(
         modifier = modifier
             .size(dimens.size.headerAction)
             .clip(CircleShape)
-            .background(scheme.backgroundCard)
             .clickable(onClick = onClick),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = scheme.contentPrimary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(24.dp),
         )
         if (showDot) {
             Box(
@@ -151,13 +148,13 @@ private fun ScreenHeaderPreview() {
                 meta = "3 vehicles · 388.964 km tracked",
                 actions = {
                     HeaderIconButton(
-                        icon = Icons.Default.Notifications,
+                        icon = AppIcons.Bell,
                         contentDescription = null,
                         onClick = {},
                         showDot = true,
                     )
                     HeaderIconButton(
-                        icon = Icons.Default.AccountCircle,
+                        icon = AppIcons.UserCircle,
                         contentDescription = null,
                         onClick = {},
                     )

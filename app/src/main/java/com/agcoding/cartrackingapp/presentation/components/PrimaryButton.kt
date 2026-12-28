@@ -1,5 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.CircleShape
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,9 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,11 +30,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.readableContent
 
 /** How tall every full-width action in the redesign is. */
-private val ButtonHeight = 52.dp
+private val ButtonHeight = 56.dp
 
 /**
  * The action a screen is for: Save, Add car, Continue, Sign in.
@@ -63,19 +62,18 @@ fun PrimaryButton(
     icon: ImageVector? = null,
 ) {
     val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
     // A busy button is not a disabled one, but it must not be pressed twice.
     val clickable = enabled && !isBusy
-    val shape = RoundedCornerShape(dimens.radius.button + 2.dp)
+    val shape = CircleShape
 
     val accent = if (destructive) scheme.statusError else scheme.actionPrimary
     // Disabled is a pair of colours, not a `Modifier.alpha` over the finished
     // button. The alpha layer sat after `background` in the chain, so it faded
     // the label and left the fill at full strength — a disabled button came
     // out louder than an enabled one, with ghost text on it.
-    val container = if (enabled) accent else accent.copy(alpha = 0.30f)
+    val container = if (enabled) accent else scheme.surfaceTrack
     val content = when {
-        !enabled -> scheme.contentSecondary.copy(alpha = 0.7f)
+        !enabled -> scheme.contentSecondary
         // Worked out from the red rather than borrowed from the accent: in
         // dark mode statusError is a pale pink (#F09595), on which the white
         // this used to hardcode scores 2.2:1.
@@ -99,7 +97,7 @@ fun PrimaryButton(
             CircularProgressIndicator(
                 strokeWidth = 2.dp,
                 color = content,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -108,13 +106,13 @@ fun PrimaryButton(
                         imageVector = icon,
                         contentDescription = null,
                         tint = content,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                 }
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -144,14 +142,17 @@ fun TonalButton(
     contentColor: Color? = null,
 ) {
     val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
-    val shape = RoundedCornerShape(dimens.radius.button + 2.dp)
-    val ink = contentColor ?: scheme.contentPrimary
+    val shape = CircleShape
+    val ink = contentColor ?: scheme.onSelected
     // See [PrimaryButton]: the state is in the colours, not in a layer over
     // the top of them.
     val container =
-        if (enabled) scheme.backgroundSecondary else scheme.backgroundSecondary.copy(alpha = 0.5f)
-    val content = if (enabled) ink else scheme.contentSecondary.copy(alpha = 0.7f)
+        when {
+            !enabled -> scheme.surfaceTrack
+            contentColor != null -> scheme.backgroundSecondary
+            else -> scheme.selected
+        }
+    val content = if (enabled) ink else scheme.contentSecondary
 
     Box(
         contentAlignment = Alignment.Center,
@@ -168,13 +169,13 @@ fun TonalButton(
                     imageVector = icon,
                     contentDescription = null,
                     tint = content,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(8.dp))
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = content,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -198,9 +199,11 @@ fun AppTextButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            
+            .defaultMinSize(minHeight = 48.dp)
+            .clip(CircleShape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(
             text = label,
@@ -220,7 +223,7 @@ private fun PrimaryButtonPreview() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.padding(18.dp),
         ) {
-            PrimaryButton(label = "Save refill", onClick = {}, icon = Icons.Default.Save)
+            PrimaryButton(label = "Save refill", onClick = {}, icon = AppIcons.Check)
             PrimaryButton(label = "Saving", onClick = {}, isBusy = true)
             PrimaryButton(label = "Add car", onClick = {}, enabled = false)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

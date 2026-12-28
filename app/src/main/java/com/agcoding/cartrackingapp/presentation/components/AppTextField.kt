@@ -1,13 +1,12 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -67,7 +66,7 @@ fun AppTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    shape: Shape = RoundedCornerShape(14.dp),
+    shape: Shape = RoundedCornerShape(12.dp),
     colors: TextFieldColors = appTextFieldColors()
 ) {
     OutlinedTextField(
@@ -112,14 +111,14 @@ fun AppTextField(
 fun appTextFieldColors(disabledLooksEnabled: Boolean = false): TextFieldColors {
     val scheme = LocalAppColorScheme.current
     return OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = scheme.backgroundSecondary,
-        unfocusedContainerColor = scheme.backgroundSecondary,
+        focusedContainerColor = scheme.backgroundCard,
+        unfocusedContainerColor = scheme.backgroundCard,
         disabledContainerColor = if (disabledLooksEnabled) {
-            scheme.backgroundSecondary
+            scheme.backgroundCard
         } else {
-            scheme.backgroundSecondary.copy(alpha = 0.5f)
+            scheme.surfaceInset
         },
-        errorContainerColor = scheme.backgroundSecondary,
+        errorContainerColor = scheme.backgroundCard,
 
         focusedTextColor = scheme.contentPrimary,
         unfocusedTextColor = scheme.contentPrimary,
@@ -134,11 +133,11 @@ fun appTextFieldColors(disabledLooksEnabled: Boolean = false): TextFieldColors {
         // read as a slot before it is focused; that is the whole job of the
         // resting state.
         focusedBorderColor = scheme.actionPrimary,
-        unfocusedBorderColor = scheme.borderDefault,
+        unfocusedBorderColor = scheme.borderStrong,
         disabledBorderColor = if (disabledLooksEnabled) {
-            scheme.borderDefault
+            scheme.borderStrong
         } else {
-            scheme.borderDefault.copy(alpha = 0.5f)
+            scheme.borderStrong.copy(alpha = 0.5f)
         },
         errorBorderColor = scheme.statusError,
 
@@ -197,7 +196,7 @@ private fun PreviewAppTextFieldDark() {
                 value = "Corolla",
                 onValueChange = {},
                 label = { Text("Car name") },
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                leadingIcon = { Icon(AppIcons.EnvelopeSimple, contentDescription = null) },
                 singleLine = true
             )
             AppTextField(

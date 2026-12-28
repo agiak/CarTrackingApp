@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,15 +63,14 @@ fun AppConfirmDialog(
 ) {
     val scheme = LocalAppColorScheme.current
     val dimens = LocalAppDimens.current
-    val accent = if (destructive) scheme.statusError else scheme.actionPrimary
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(dimens.radius.card))
-                .background(scheme.backgroundCard)
+                .clip(RoundedCornerShape(dimens.radius.hero))
+                .background(scheme.backgroundPrimary)
                 .padding(horizontal = 22.dp, vertical = 24.dp)
         ) {
             if (icon != null) {
@@ -82,12 +79,12 @@ fun AppConfirmDialog(
                     modifier = Modifier
                         .size(52.dp)
                         .clip(RoundedCornerShape(dimens.radius.tile))
-                        .background(accent.copy(alpha = 0.14f))
+                        .background(if (destructive) scheme.statusErrorSubtle else scheme.backgroundSecondary)
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = accent,
+                        tint = if (destructive) scheme.onErrorContainer else scheme.contentPrimary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -96,7 +93,7 @@ fun AppConfirmDialog(
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = scheme.contentPrimary,
                 textAlign = TextAlign.Center
             )
@@ -147,7 +144,7 @@ private fun PreviewImportDialog() {
                     "This action cannot be undone.",
                 confirmLabel = "Import",
                 dismissLabel = "Cancel",
-                icon = Icons.Default.Upload,
+                icon = AppIcons.UploadSimple,
                 onConfirm = {},
                 onDismiss = {}
             )
@@ -168,7 +165,7 @@ private fun PreviewDestructiveDialog() {
                 message = "Every car, refill and expense will be deleted.",
                 confirmLabel = "Clear",
                 dismissLabel = "Cancel",
-                icon = Icons.Default.DeleteForever,
+                icon = AppIcons.Trash,
                 destructive = true,
                 onConfirm = {},
                 onDismiss = {}

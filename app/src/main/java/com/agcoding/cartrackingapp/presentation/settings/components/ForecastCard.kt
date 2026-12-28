@@ -1,12 +1,11 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -39,7 +38,7 @@ fun ForecastCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             // Forecasting Toggle Row
             SettingsRow(
-                icon = Icons.Default.AutoGraph,
+                icon = AppIcons.ChartLine,
                 iconBackgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.secondary,
                 title = stringResource(R.string.forecasting_enabled),

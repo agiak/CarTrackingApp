@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cloud.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,15 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.CloudQueue
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -211,7 +203,7 @@ private fun AccountStatusPill(mode: CloudMode, accountOnly: Boolean, accent: Col
             )
         } else {
             Icon(
-                imageVector = if (accountOnly) Icons.Default.CloudQueue else mode.icon(),
+                imageVector = if (accountOnly) AppIcons.Cloud else mode.icon(),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = accent
@@ -256,7 +248,7 @@ fun AccountSignedOutHero(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.PhoneAndroid,
+                imageVector = AppIcons.DeviceMobile,
                 contentDescription = null,
                 modifier = Modifier.size(38.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -302,7 +294,7 @@ fun AccountSignedOutHero(
                 .height(52.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
-            Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(AppIcons.UserPlus, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.cloud_sign_up_action),
@@ -315,7 +307,7 @@ fun AccountSignedOutHero(
 
         TextButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) {
             Icon(
-                Icons.AutoMirrored.Filled.Login,
+                AppIcons.SignIn,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )
@@ -341,11 +333,11 @@ private fun syncDetail(
 }
 
 private fun CloudMode.icon(): ImageVector = when (this) {
-    CloudMode.OFFLINE_MODE -> Icons.Default.PhoneAndroid
-    CloudMode.ONLINE -> Icons.Default.CloudDone
-    CloudMode.SYNCING -> Icons.Default.CloudSync
-    CloudMode.NO_INTERNET -> Icons.Default.CloudOff
-    CloudMode.SYNC_ERROR -> Icons.Default.ErrorOutline
+    CloudMode.OFFLINE_MODE -> AppIcons.DeviceMobile
+    CloudMode.ONLINE -> AppIcons.CloudCheck
+    CloudMode.SYNCING -> AppIcons.CloudArrowUp
+    CloudMode.NO_INTERNET -> AppIcons.CloudSlash
+    CloudMode.SYNC_ERROR -> AppIcons.WarningCircle
 }
 
 private fun CloudMode.titleRes(): Int = when (this) {

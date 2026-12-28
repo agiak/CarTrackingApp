@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.refilldetails.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,10 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -82,7 +79,7 @@ fun TripPickerSheet(
             TripRow(
                 icon = { tint ->
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = AppIcons.Plus,
                         contentDescription = null,
                         tint = tint,
                         modifier = Modifier.size(20.dp)
@@ -118,7 +115,7 @@ fun TripPickerSheet(
                         TripRow(
                             icon = { tint ->
                                 Icon(
-                                    imageVector = Icons.Default.Flag,
+                                    imageVector = AppIcons.Flag,
                                     contentDescription = null,
                                     tint = tint,
                                     modifier = Modifier.size(20.dp)
@@ -192,7 +189,7 @@ private fun TripRow(
         }
         if (selected) {
             Icon(
-                imageVector = Icons.Default.Check,
+                imageVector = AppIcons.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
@@ -212,7 +209,7 @@ private fun PreviewTripRows() {
         Column(modifier = Modifier.padding(16.dp)) {
             TripRow(
                 icon = { tint ->
-                    Icon(Icons.Default.Add, null, tint = tint, modifier = Modifier.size(20.dp))
+                    Icon(AppIcons.Plus, null, tint = tint, modifier = Modifier.size(20.dp))
                 },
                 title = "New trip",
                 subtitle = null,
@@ -222,7 +219,7 @@ private fun PreviewTripRows() {
             )
             TripRow(
                 icon = { tint ->
-                    Icon(Icons.Default.Flag, null, tint = tint, modifier = Modifier.size(20.dp))
+                    Icon(AppIcons.Flag, null, tint = tint, modifier = Modifier.size(20.dp))
                 },
                 title = "Summer Vacation 2026",
                 subtitle = "6 refills",
@@ -232,7 +229,7 @@ private fun PreviewTripRows() {
             )
             TripRow(
                 icon = { tint ->
-                    Icon(Icons.Default.Flag, null, tint = tint, modifier = Modifier.size(20.dp))
+                    Icon(AppIcons.Flag, null, tint = tint, modifier = Modifier.size(20.dp))
                 },
                 title = "Weekend in the mountains",
                 subtitle = "2 refills",

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,12 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.GridOn
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -141,7 +136,7 @@ fun StorageCard(
         // read as a fourth way to move data out of the app.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ActionTile(
-                icon = Icons.Default.Upload,
+                icon = AppIcons.UploadSimple,
                 label = stringResource(R.string.export_json),
                 busyLabel = stringResource(R.string.settings_exporting),
                 isBusy = isExporting,
@@ -149,7 +144,7 @@ fun StorageCard(
                 onClick = onExport,
             )
             ActionTile(
-                icon = Icons.Default.GridOn,
+                icon = AppIcons.SquaresFour,
                 label = stringResource(R.string.export_excel),
                 busyLabel = stringResource(R.string.settings_exporting),
                 isBusy = isExportingExcel,
@@ -157,7 +152,7 @@ fun StorageCard(
                 onClick = onExportExcel,
             )
             ActionTile(
-                icon = Icons.Default.Download,
+                icon = AppIcons.DownloadSimple,
                 label = stringResource(R.string.import_action),
                 busyLabel = stringResource(R.string.settings_importing),
                 isBusy = isImporting || isSpreadsheetImporting,
@@ -187,7 +182,7 @@ fun StorageCard(
         if (isSignedIn) {
             Row(verticalAlignment = Alignment.Top) {
                 Icon(
-                    imageVector = Icons.Default.CloudDone,
+                    imageVector = AppIcons.CloudCheck,
                     contentDescription = null,
                     tint = scheme.contentDisabled,
                     modifier = Modifier
@@ -221,7 +216,7 @@ fun StorageCard(
                 .alpha(if (anyBusy) 0.5f else 1f),
         ) {
             Icon(
-                imageVector = Icons.Default.Delete,
+                imageVector = AppIcons.Trash,
                 contentDescription = null,
                 tint = scheme.statusError,
                 modifier = Modifier.size(18.dp),
@@ -327,7 +322,6 @@ private fun RowScope.ActionTile(
             .weight(1f)
             .height(78.dp)
             .clip(RoundedCornerShape(dimens.radius.tile))
-            .border(1.dp, scheme.borderDefault, RoundedCornerShape(dimens.radius.tile))
             .background(scheme.backgroundCard)
             .clickable(enabled = enabled, onClick = onClick)
             .alpha(if (enabled || isBusy) 1f else 0.4f)

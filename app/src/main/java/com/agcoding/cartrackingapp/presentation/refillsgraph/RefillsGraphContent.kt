@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refillsgraph
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -132,7 +131,7 @@ internal fun RefillsGraphContent(
                                         formattedValue = stringResource(R.string.refills_format, monthData.refillCount)
                                     )
                                 },
-                                tooltipIcon = Icons.Default.LocalGasStation,
+                                tooltipIcon = AppIcons.GasPump,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -160,7 +159,7 @@ internal fun RefillsGraphContent(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.LocalGasStation,
+                    imageVector = AppIcons.GasPump,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -203,7 +202,7 @@ internal fun RefillsGraphContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.LocalGasStation,
+                        imageVector = AppIcons.GasPump,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -286,7 +285,7 @@ internal fun RefillsGraphContent(
                                 formattedValue = stringResource(R.string.refills_format, monthData.refillCount)
                             )
                         },
-                        tooltipIcon = Icons.Default.LocalGasStation,
+                        tooltipIcon = AppIcons.GasPump,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

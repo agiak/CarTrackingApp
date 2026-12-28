@@ -1673,4 +1673,6 @@
     <string name="recent_period_no_data">Καμία κίνηση τις τελευταίες %1$d ημέρες</string>
     <string name="date_format_dd_mmm">dd MMM</string>
 
+    <!-- Redesign -->
+    <string name="car_no_plate">Χωρίς πινακίδα</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.expensedetails.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,20 +108,20 @@ internal fun ExpenseDetailsContent(
             Spacer(Modifier.height(10.dp))
             GroupedListContainer {
                 DetailRow(
-                    icon = Icons.Default.DirectionsCar,
+                    icon = AppIcons.CarProfile,
                     label = stringResource(R.string.expense_details_car),
                     value = if (carPlate.isNullOrBlank()) carName else "$carName · $carPlate"
                 )
                 GroupedDivider()
                 DetailRow(
-                    icon = Icons.Default.Category,
+                    icon = AppIcons.Tag,
                     label = stringResource(R.string.expense_category),
                     value = expense.category,
                     valueTint = accent
                 )
                 GroupedDivider()
                 DetailRow(
-                    icon = Icons.Default.CalendarToday,
+                    icon = AppIcons.CalendarBlank,
                     label = stringResource(R.string.date_time),
                     value = dateFormat.format(Date(expense.timestamp))
                 )
@@ -155,7 +150,7 @@ internal fun ExpenseDetailsContent(
                         TonalButton(
                             label = stringResource(R.string.edit),
                             onClick = onEdit,
-                            icon = Icons.Default.Edit,
+                            icon = AppIcons.PencilSimple,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -166,7 +161,7 @@ internal fun ExpenseDetailsContent(
                         TonalButton(
                             label = stringResource(R.string.delete),
                             onClick = onDelete,
-                            icon = Icons.Default.Delete,
+                            icon = AppIcons.Trash,
                             contentColor = scheme.statusError,
                             modifier = Modifier.weight(1f)
                         )

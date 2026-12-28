@@ -1697,4 +1697,6 @@
     <string name="recent_period_no_data">Nothing recorded in the last %1$d days</string>
     <string name="date_format_dd_mmm">dd MMM</string>
 
+    <!-- Redesign -->
+    <string name="car_no_plate">No plate</string>
 </resources>

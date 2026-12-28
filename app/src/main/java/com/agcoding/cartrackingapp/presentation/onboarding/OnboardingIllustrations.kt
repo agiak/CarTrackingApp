@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -7,8 +8,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.graphicsLayer
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -183,7 +181,7 @@ private fun TripMeterIllustration(accent: Color) {
                     .background(accent.copy(alpha = 0.18f)),
             ) {
                 Icon(
-                    imageVector = Icons.Default.RestartAlt,
+                    imageVector = AppIcons.ArrowCounterClockwise,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(19.dp),
@@ -235,7 +233,7 @@ private fun ReminderPill(label: String, accent: Color) {
             .padding(horizontal = 12.dp, vertical = 7.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.Notifications,
+            imageVector = AppIcons.Bell,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size(13.dp),

@@ -47,7 +47,7 @@ fun AppErrorState(
             .padding(dimens.spacing.xl),
     ) {
         Icon(
-            imageVector        = AppIcons.Error,
+            imageVector        = AppIcons.WarningCircle,
             contentDescription = null,
             tint               = colors.statusError,
             modifier           = Modifier.size(48.dp),

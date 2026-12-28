@@ -1,11 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.Manifest
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.agcoding.cartrackingapp.R
 
@@ -33,7 +30,7 @@ object AppPermissions {
             permission = Manifest.permission.ACCESS_FINE_LOCATION,
             titleRes = R.string.permission_location_title,
             descriptionRes = R.string.permission_location_desc,
-            icon = Icons.Default.LocationOn,
+            icon = AppIcons.MapPin,
             isRequired = false,
             featureRes = listOf(
                 R.string.permission_location_feature_refill_location,
@@ -44,7 +41,7 @@ object AppPermissions {
             permission = Manifest.permission.POST_NOTIFICATIONS,
             titleRes = R.string.permission_notifications_title,
             descriptionRes = R.string.permission_notifications_desc,
-            icon = Icons.Default.Notifications,
+            icon = AppIcons.Bell,
             isRequired = false,
             featureRes = listOf(
                 R.string.permission_notifications_feature_service,
@@ -55,7 +52,7 @@ object AppPermissions {
             permission = Manifest.permission.RECORD_AUDIO,
             titleRes = R.string.permission_microphone_title,
             descriptionRes = R.string.permission_microphone_desc,
-            icon = Icons.Default.Mic,
+            icon = AppIcons.Microphone,
             isRequired = false,
             featureRes = listOf(
                 R.string.permission_microphone_feature_voice_entry

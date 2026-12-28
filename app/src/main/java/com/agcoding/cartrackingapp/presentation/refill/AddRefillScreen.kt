@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refill
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,10 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -107,7 +104,7 @@ fun AddRefillScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -241,7 +238,7 @@ fun AddRefillScreen(
                 trailingIcon = {
                     IconButton(onClick = { viewModel.showDatePicker() }) {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarBlank,
                             contentDescription = stringResource(R.string.select_date)
                         )
                     }
@@ -276,7 +273,7 @@ fun AddRefillScreen(
                     enabled = !uiState.isLoadingLocation && !uiState.isLoadingLocationName,
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.LocationOn,
+                            imageVector = AppIcons.MapPin,
                             contentDescription = stringResource(R.string.location),
                             tint = MaterialTheme.colorScheme.primary
                         )

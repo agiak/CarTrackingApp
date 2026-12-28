@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.statistics
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.OnlinePrediction
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,7 +83,7 @@ fun FuelForecastScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -107,12 +104,12 @@ fun FuelForecastScreen(
         ) {
             when {
                 !forecastingEnabled -> ForecastNotice(
-                    icon = Icons.Default.OnlinePrediction,
+                    icon = AppIcons.ChartLineUp,
                     message = stringResource(R.string.forecasting_disabled_message)
                 )
 
                 selected == null -> ForecastNotice(
-                    icon = Icons.Default.Info,
+                    icon = AppIcons.Info,
                     message = stringResource(R.string.forecast_no_data_message)
                 )
 
@@ -202,7 +199,7 @@ private fun PreviewForecastNotice() {
     CarTrackingAppTheme(darkTheme = true) {
         Row(modifier = Modifier.width(390.dp)) {
             ForecastNotice(
-                icon = Icons.Default.Info,
+                icon = AppIcons.Info,
                 message = "No forecast data available.\n\n" +
                     "Add at least 3 months of fuel refills to see predictions."
             )

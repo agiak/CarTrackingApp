@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -56,9 +57,9 @@ fun SegmentedControl(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(scheme.backgroundCard)
+            .height(48.dp)
+            .clip(CircleShape)
+            .background(scheme.surfaceInset)
             .padding(4.dp),
     ) {
         options.forEachIndexed { index, label ->
@@ -76,12 +77,12 @@ private fun RowScope.Segment(label: String, selected: Boolean, onClick: () -> Un
     val scheme = LocalAppColorScheme.current
 
     val container by animateColorAsState(
-        targetValue = if (selected) scheme.actionPrimary else scheme.backgroundCard,
+        targetValue = if (selected) scheme.selected else scheme.surfaceInset,
         animationSpec = tween(150),
         label = "segmentContainer",
     )
     val content by animateColorAsState(
-        targetValue = if (selected) scheme.actionContent else scheme.contentSecondary,
+        targetValue = if (selected) scheme.onSelected else scheme.contentSecondary,
         animationSpec = tween(150),
         label = "segmentContent",
     )
@@ -94,14 +95,14 @@ private fun RowScope.Segment(label: String, selected: Boolean, onClick: () -> Un
             // its label, so the selected pill floats at the top of the track
             // and leaves an empty band under it.
             .fillMaxHeight()
-            .clip(RoundedCornerShape(11.dp))
+            .clip(CircleShape)
             .background(container)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             color = content,
             textAlign = TextAlign.Center,
             maxLines = 1,

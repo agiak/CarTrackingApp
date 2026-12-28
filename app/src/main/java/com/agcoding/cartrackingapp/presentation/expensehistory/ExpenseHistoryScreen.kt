@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.expensehistory
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
@@ -7,11 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
@@ -96,7 +92,7 @@ fun ExpenseHistoryScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -115,7 +111,7 @@ fun ExpenseHistoryScreen(
                     ) {
                         IconButton(onClick = { showDateRangePicker = true }) {
                             Icon(
-                                imageVector = Icons.Default.DateRange,
+                                imageVector = AppIcons.CalendarBlank,
                                 contentDescription = stringResource(R.string.filter_by_date_cd),
                                 tint = if (hasDateFilter) MaterialTheme.colorScheme.secondary
                                        else MaterialTheme.colorScheme.onSurface
@@ -135,7 +131,7 @@ fun ExpenseHistoryScreen(
                     ) {
                         IconButton(onClick = { showSortMenu = true }) {
                             Icon(
-                                imageVector = Icons.Default.FilterList,
+                                imageVector = AppIcons.Funnel,
                                 contentDescription = stringResource(R.string.sort),
                                 tint = if (hasNonDefaultSort) {
                                     MaterialTheme.colorScheme.secondary
@@ -157,7 +153,7 @@ fun ExpenseHistoryScreen(
                                     showSortMenu = false
                                 },
                                 trailingIcon = if (sortOption == option) {
-                                    { Icon(Icons.Default.Check, contentDescription = null) }
+                                    { Icon(AppIcons.Check, contentDescription = null) }
                                 } else null
                             )
                         }

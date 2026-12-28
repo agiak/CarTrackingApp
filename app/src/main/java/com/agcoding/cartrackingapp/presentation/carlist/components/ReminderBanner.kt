@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carlist.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -147,7 +145,7 @@ fun ReminderBanner(
                     // Only show icon when actively swiping
                     if (isActive) {
                         Icon(
-                            imageVector = Icons.Default.Close,
+                            imageVector = AppIcons.X,
                             contentDescription = stringResource(R.string.dismiss),
                             tint = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.size(24.dp)
@@ -183,7 +181,7 @@ fun ReminderBanner(
                             .background(scheme.actionPrimary)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Notifications,
+                            imageVector = AppIcons.Bell,
                             contentDescription = null,
                             tint = scheme.actionContent,
                             modifier = Modifier.size(19.dp)
@@ -219,7 +217,7 @@ fun ReminderBanner(
                         modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Close,
+                            imageVector = AppIcons.X,
                             contentDescription = stringResource(R.string.dismiss),
                             tint = scheme.contentSecondary,
                             modifier = Modifier.size(18.dp)

@@ -1,16 +1,12 @@
 package com.agcoding.cartrackingapp.presentation.refillhistory.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.EuroSymbol
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -82,31 +78,31 @@ fun RefillHistorySummaryCard(
                     )
 
                     SummaryItem(
-                        icon = Icons.Default.LocalGasStation,
+                        icon = AppIcons.GasPump,
                         label = stringResource(R.string.total_refills),
                         value = "$refillCount"
                     )
 
                     SummaryItem(
-                        icon = Icons.Default.EuroSymbol,
+                        icon = AppIcons.CurrencyEur,
                         label = stringResource(R.string.total_cost),
                         value = totalCost.formatMoney()
                     )
 
                     SummaryItem(
-                        icon = Icons.Default.LocalGasStation,
+                        icon = AppIcons.GasPump,
                         label = stringResource(R.string.total_liters_label),
                         value = "${totalLiters.formatNumber(1)} L"
                     )
 
                     SummaryItem(
-                        icon = Icons.Default.Route,
+                        icon = AppIcons.Path,
                         label = stringResource(R.string.total_distance),
                         value = "${totalDistance.formatNumber(0)} km"
                     )
 
                     SummaryItem(
-                        icon = Icons.AutoMirrored.Filled.TrendingUp,
+                        icon = AppIcons.TrendUp,
                         label = stringResource(R.string.avg_consumption),
                         value = if (avgConsumption > 0) "${avgConsumption.formatNumber(1)} L/100km" else "-"
                     )

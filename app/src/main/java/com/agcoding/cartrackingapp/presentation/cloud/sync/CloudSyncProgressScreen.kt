@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cloud.sync
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -12,17 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CloudOff
 import com.agcoding.cartrackingapp.presentation.components.AppTextButton
 import com.agcoding.cartrackingapp.shared.ui.tokens.categoryService
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Route
-import androidx.compose.material.icons.filled.Sell
 import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
 import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
 import com.agcoding.cartrackingapp.presentation.components.GroupedRow
@@ -279,7 +271,7 @@ private fun StageRow(label: String, state: StageState) {
         ) {
             when (state) {
                 StageState.Done -> Icon(
-                    imageVector = Icons.Default.CheckCircle,
+                    imageVector = AppIcons.CheckCircle,
                     contentDescription = null,
                     tint = scheme.statusSuccess,
                     modifier = Modifier.size(18.dp),
@@ -365,12 +357,12 @@ private fun SuccessPage(
             // drawing styles in one card.
             GroupedListContainer {
                 val lines = listOf(
-                    Triple(Icons.Default.DirectionsCar, R.string.cloud_summary_cars, summary.cars),
-                    Triple(Icons.Default.Route, R.string.cloud_summary_trips, summary.trips),
-                    Triple(Icons.Default.LocalGasStation, R.string.cloud_summary_refills, summary.refills),
-                    Triple(Icons.Default.Receipt, R.string.cloud_summary_expenses, summary.expenses),
-                    Triple(Icons.Default.Sell, R.string.cloud_summary_categories, summary.categories),
-                    Triple(Icons.Default.Download, R.string.cloud_summary_received, summary.received),
+                    Triple(AppIcons.CarProfile, R.string.cloud_summary_cars, summary.cars),
+                    Triple(AppIcons.Path, R.string.cloud_summary_trips, summary.trips),
+                    Triple(AppIcons.GasPump, R.string.cloud_summary_refills, summary.refills),
+                    Triple(AppIcons.Receipt, R.string.cloud_summary_expenses, summary.expenses),
+                    Triple(AppIcons.Tag, R.string.cloud_summary_categories, summary.categories),
+                    Triple(AppIcons.DownloadSimple, R.string.cloud_summary_received, summary.received),
                 ).filter { it.third > 0 }
 
                 lines.forEachIndexed { index, (icon, labelRes, count) ->
@@ -428,7 +420,7 @@ private fun FailedPage(
                 .background(scheme.categoryService.copy(alpha = 0.16f)),
         ) {
             Icon(
-                imageVector = Icons.Default.CloudOff,
+                imageVector = AppIcons.CloudSlash,
                 contentDescription = null,
                 tint = scheme.categoryService,
                 modifier = Modifier.size(44.dp),

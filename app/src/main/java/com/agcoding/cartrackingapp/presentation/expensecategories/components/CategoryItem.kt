@@ -1,13 +1,10 @@
 package com.agcoding.cartrackingapp.presentation.expensecategories.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +47,7 @@ fun CategoryItem(
 
             IconButton(onClick = onToggleQuickPick) {
                 Icon(
-                    imageVector = if (isQuickPick) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                    imageVector = if (isQuickPick) AppIcons.StarFill else AppIcons.Star,
                     contentDescription = stringResource(R.string.toggle_quick_pick),
                     tint = if (isQuickPick) MaterialTheme.colorScheme.primary
                            else MaterialTheme.colorScheme.onSurfaceVariant
@@ -60,7 +57,7 @@ fun CategoryItem(
             if (isCustom && onDelete != null) {
                 IconButton(onClick = onDelete) {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = AppIcons.Trash,
                         contentDescription = stringResource(R.string.delete_category),
                         tint = MaterialTheme.colorScheme.error
                     )

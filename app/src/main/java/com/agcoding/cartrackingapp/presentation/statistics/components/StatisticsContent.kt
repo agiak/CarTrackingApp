@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,14 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.AutoGraph
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +91,7 @@ fun StatisticsContent(
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.QueryStats,
+                    imageVector = AppIcons.ChartBar,
                     contentDescription = null,
                     modifier = Modifier.size(120.dp),
                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
@@ -138,14 +131,14 @@ fun StatisticsContent(
             ) {
                 SectionHeader(
                     title = stringResource(R.string.overall_summary),
-                    icon = Icons.Default.QueryStats
+                    icon = AppIcons.ChartBar
                 )
 
                 summarySection()
 
                 SectionHeader(
                     title = stringResource(R.string.cost_analysis),
-                    icon = Icons.Default.AutoGraph
+                    icon = AppIcons.ChartLine
                 )
 
                 // Analysis shortcuts – compact grid after summary
@@ -172,7 +165,7 @@ fun StatisticsContent(
                     item {
                         SectionHeader(
                             title = stringResource(R.string.per_car_breakdown),
-                            icon = Icons.Default.DirectionsCar
+                            icon = AppIcons.CarProfile
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         perCarBreakdownCards()
@@ -205,7 +198,7 @@ fun StatisticsContent(
             item {
                 SectionHeader(
                     title = stringResource(R.string.overall_summary),
-                    icon = Icons.Default.QueryStats
+                    icon = AppIcons.ChartBar
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 summarySection()
@@ -215,7 +208,7 @@ fun StatisticsContent(
             item {
                 SectionHeader(
                     title = stringResource(R.string.cost_analysis),
-                    icon = Icons.Default.AutoGraph
+                    icon = AppIcons.ChartLine
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 AnalysisButtonsGrid(
@@ -233,7 +226,7 @@ fun StatisticsContent(
                 item {
                     SectionHeader(
                         title = stringResource(R.string.per_car_breakdown),
-                        icon = Icons.Default.DirectionsCar
+                        icon = AppIcons.CarProfile
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     perCarBreakdownCards()
@@ -333,7 +326,7 @@ private fun AnalysisButtonsGrid(
         onPeriodComparisonClick?.let {
             add(
                 ExploreTile(
-                    icon = Icons.AutoMirrored.Filled.CompareArrows,
+                    icon = AppIcons.ArrowsLeftRight,
                     title = stringResource(R.string.period_comparison_title),
                     subtitle = stringResource(R.string.cost_analysis),
                     accent = RowAccent.Primary,
@@ -344,7 +337,7 @@ private fun AnalysisButtonsGrid(
         onCarComparisonClick?.let {
             add(
                 ExploreTile(
-                    icon = Icons.Default.DirectionsCar,
+                    icon = AppIcons.CarProfile,
                     title = stringResource(R.string.car_comparison_title),
                     subtitle = stringResource(R.string.per_car_breakdown),
                     accent = RowAccent.Other,
@@ -355,7 +348,7 @@ private fun AnalysisButtonsGrid(
         onFuelForecastClick?.let {
             add(
                 ExploreTile(
-                    icon = Icons.Default.AutoGraph,
+                    icon = AppIcons.ChartLine,
                     title = stringResource(R.string.fuel_forecast_title),
                     subtitle = stringResource(R.string.avg_consumption),
                     accent = RowAccent.Success,
@@ -366,7 +359,7 @@ private fun AnalysisButtonsGrid(
         onInsightsClick?.let {
             add(
                 ExploreTile(
-                    icon = Icons.Default.Insights,
+                    icon = AppIcons.Lightbulb,
                     title = stringResource(R.string.insights_title),
                     subtitle = stringResource(R.string.overall_summary),
                     accent = RowAccent.Service,
@@ -380,7 +373,7 @@ private fun AnalysisButtonsGrid(
         onFuelStationsClick?.let {
             add(
                 ExploreTile(
-                    icon = Icons.Default.LocationOn,
+                    icon = AppIcons.MapPin,
                     title = stringResource(R.string.fuel_stations_title),
                     subtitle = stringResource(R.string.fuel_stations_subtitle),
                     accent = RowAccent.Primary,
@@ -391,7 +384,7 @@ private fun AnalysisButtonsGrid(
         onTopRefillsClick?.let {
             add(
                 ExploreTile(
-                    icon = Icons.Default.ArrowUpward,
+                    icon = AppIcons.ArrowUp,
                     title = stringResource(R.string.top_refills_title),
                     subtitle = stringResource(R.string.top_refills_subtitle),
                     accent = RowAccent.Other,
@@ -433,7 +426,6 @@ private fun RowScope.ExploreTileCard(tile: ExploreTile) {
             .weight(1f)
             .heightIn(min = 118.dp)
             .clip(RoundedCornerShape(20.dp))
-            .border(1.dp, scheme.borderDefault, RoundedCornerShape(20.dp))
             .background(scheme.backgroundCard)
             .clickable(onClick = tile.onClick)
             .padding(14.dp),

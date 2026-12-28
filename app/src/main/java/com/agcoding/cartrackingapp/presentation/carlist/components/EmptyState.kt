@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carlist.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,9 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +34,7 @@ fun EmptyState(
     ) {
         // Large icon for visual appeal
         Icon(
-            imageVector = Icons.Default.DirectionsCar,
+            imageVector = AppIcons.CarProfile,
             contentDescription = null,
             modifier = Modifier.size(120.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
@@ -57,7 +55,7 @@ fun EmptyState(
         Spacer(modifier = Modifier.height(24.dp))
         Button(onClick = onAddCarClick) {
             Icon(
-                imageVector = Icons.Default.Add,
+                imageVector = AppIcons.Plus,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp)
             )

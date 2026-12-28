@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.editrefill.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +68,7 @@ fun RefillLocationCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.LocationOn,
+                    imageVector = AppIcons.MapPin,
                     contentDescription = stringResource(R.string.location),
                     tint = scheme.categoryOther,
                     modifier = Modifier.size(19.dp)
@@ -97,7 +95,7 @@ fun RefillLocationCard(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.MyLocation,
+                        imageVector = AppIcons.Crosshair,
                         contentDescription = null,
                         tint = scheme.actionPrimary,
                         modifier = Modifier.size(17.dp)

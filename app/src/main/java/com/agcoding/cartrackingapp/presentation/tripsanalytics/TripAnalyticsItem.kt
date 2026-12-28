@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.tripsanalytics
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,10 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Route
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -87,17 +84,17 @@ internal fun TripAnalyticsItem(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 TripMetricChip(
-                    icon = Icons.Default.Route,
+                    icon = AppIcons.Path,
                     value = "${tripStats.totalDistance.formatNumber(0)} km"
                 )
                 TripMetricChip(
-                    icon = Icons.Default.LocalGasStation,
+                    icon = AppIcons.GasPump,
                     value = if (tripStats.averageConsumption > 0)
                         "${tripStats.averageConsumption.formatNumber(2)} L/100km"
                     else "—"
                 )
                 TripMetricChip(
-                    icon = Icons.Default.Star,
+                    icon = AppIcons.Star,
                     value = "${tripStats.refillCount} refills"
                 )
             }

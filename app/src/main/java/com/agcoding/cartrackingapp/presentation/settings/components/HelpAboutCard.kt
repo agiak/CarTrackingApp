@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,11 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Help
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,7 +47,7 @@ fun HelpAboutCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             // View App Guide
             SettingsRow(
-                icon = Icons.AutoMirrored.Filled.Help,
+                icon = AppIcons.Question,
                 iconBackgroundColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.tertiary,
                 title = stringResource(R.string.settings_view_app_guide),
@@ -59,7 +55,7 @@ fun HelpAboutCard(
                 onClick = onViewGuide,
                 trailing = {
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = AppIcons.CaretRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -77,7 +73,7 @@ fun HelpAboutCard(
 
             // About
             SettingsRow(
-                icon = Icons.Default.Info,
+                icon = AppIcons.Info,
                 iconBackgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.primary,
                 title = stringResource(R.string.settings_about),
@@ -123,7 +119,7 @@ fun HelpAboutCard(
                 SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(it))
             } ?: stringResource(R.string.never)
             SettingsRow(
-                icon = Icons.Default.Update,
+                icon = AppIcons.ClockCounterClockwise,
                 iconBackgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.secondary,
                 title = stringResource(R.string.settings_last_data_modification),

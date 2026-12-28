@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -34,16 +35,16 @@ import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
 fun LicensePlateBadge(
     plate: String,
     modifier: Modifier = Modifier,
+    color: Color = LocalAppColorScheme.current.contentPrimary,
 ) {
     if (plate.isBlank()) return
 
-    val scheme = LocalAppColorScheme.current
     val dimens = LocalAppDimens.current
 
     Box(
         modifier = modifier
             .border(
-                BorderStroke(dimens.size.divider, scheme.borderDefault),
+                BorderStroke(dimens.size.divider, color),
                 RoundedCornerShape(dimens.radius.plate),
             )
             .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -51,7 +52,7 @@ fun LicensePlateBadge(
         Text(
             text = plate.uppercase(),
             style = AppNumbers.plate,
-            color = scheme.contentSecondary,
+            color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

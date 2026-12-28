@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cloud.account
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,14 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -133,7 +126,7 @@ fun CloudAccountScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -272,7 +265,7 @@ private fun SignedInSection(
 
     GroupedListContainer {
         SettingsRow(
-            icon = Icons.Default.Sync,
+            icon = AppIcons.ArrowsClockwise,
             iconBackgroundColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
             iconTint = MaterialTheme.colorScheme.primary,
             title = stringResource(R.string.cloud_sync_now),
@@ -287,7 +280,7 @@ private fun SignedInSection(
                     )
                 } else {
                     Icon(
-                        Icons.Default.ChevronRight,
+                        AppIcons.CaretRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -301,7 +294,7 @@ private fun SignedInSection(
 
     GroupedListContainer {
         SettingsRow(
-            icon = Icons.Default.Lock,
+            icon = AppIcons.LockSimple,
             iconBackgroundColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
             iconTint = MaterialTheme.colorScheme.primary,
             title = stringResource(R.string.cloud_change_password_title),
@@ -310,7 +303,7 @@ private fun SignedInSection(
             enabled = !isBusy,
             trailing = {
                 Icon(
-                    Icons.Default.ChevronRight,
+                    AppIcons.CaretRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -318,7 +311,7 @@ private fun SignedInSection(
         )
         GroupedDivider()
         SettingsRow(
-            icon = Icons.AutoMirrored.Filled.Logout,
+            icon = AppIcons.SignOut,
             iconBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
             iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
             title = stringResource(R.string.cloud_sign_out),
@@ -340,7 +333,7 @@ private fun SignedInSection(
         containerColor = rose.copy(alpha = 0.12f)
     ) {
         SettingsRow(
-            icon = Icons.Default.DeleteForever,
+            icon = AppIcons.Trash,
             iconBackgroundColor = rose.copy(alpha = 0.18f),
             iconTint = rose,
             title = stringResource(R.string.cloud_delete_account),
@@ -360,7 +353,7 @@ private fun NoticeCard(title: String, body: String) {
     ) {
         Row(modifier = Modifier.padding(16.dp)) {
             Icon(
-                imageVector = Icons.Default.Info,
+                imageVector = AppIcons.Info,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant

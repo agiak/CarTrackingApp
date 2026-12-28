@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,12 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -98,7 +93,7 @@ fun RefillItemCard(
                 // Selection checkbox (in selection mode)
                 if (isSelectionMode) {
                     Icon(
-                        imageVector = if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                        imageVector = if (isSelected) AppIcons.CheckCircle else AppIcons.Circle,
                         contentDescription = if (isSelected) "Selected" else "Not selected",
                         tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
@@ -118,7 +113,7 @@ fun RefillItemCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.LocalGasStation,
+                        imageVector = AppIcons.GasPump,
                         contentDescription = null,
                         tint = if (isSelected) MaterialTheme.colorScheme.onPrimary
                         else MaterialTheme.colorScheme.primary,
@@ -146,7 +141,7 @@ fun RefillItemCard(
                             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Flag,
+                                imageVector = AppIcons.Flag,
                                 contentDescription = "Trip",
                                 tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(14.dp)
@@ -177,7 +172,7 @@ fun RefillItemCard(
                             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.LocationOn,
+                                imageVector = AppIcons.MapPin,
                                 contentDescription = stringResource(R.string.location),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(12.dp)

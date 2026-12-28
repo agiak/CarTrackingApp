@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.notifications.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -94,7 +90,7 @@ fun ReminderCard(
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.material3.Icon(
-                        imageVector = Icons.Default.Build,
+                        imageVector = AppIcons.Wrench,
                         contentDescription = null,
                         tint = if (isCloseToReached) {
                             MaterialTheme.colorScheme.tertiary
@@ -134,7 +130,7 @@ fun ReminderCard(
             // Reminder details
             reminder.expense.reminderDate?.let { dateMillis ->
                 ReminderDetailRow(
-                    icon = Icons.Default.CalendarToday,
+                    icon = AppIcons.CalendarBlank,
                     label = stringResource(R.string.notifications_reminder_date),
                     value = dateFormat.format(Date(dateMillis)),
                     additionalInfo = getDaysUntilText(dateMillis),
@@ -148,7 +144,7 @@ fun ReminderCard(
 
             reminder.expense.reminderMileage?.let { targetMileage ->
                 ReminderDetailRow(
-                    icon = Icons.Default.Speed,
+                    icon = AppIcons.Gauge,
                     label = stringResource(R.string.notifications_reminder_mileage),
                     value = stringResource(R.string.notifications_mileage_value, targetMileage),
                     additionalInfo = reminder.remainingKm?.let {
@@ -178,7 +174,7 @@ fun ReminderCard(
 
                 TextButton(onClick = onEdit) {
                     androidx.compose.material3.Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = AppIcons.PencilSimple,
                         contentDescription = stringResource(R.string.edit),
                         modifier = Modifier.size(18.dp)
                     )

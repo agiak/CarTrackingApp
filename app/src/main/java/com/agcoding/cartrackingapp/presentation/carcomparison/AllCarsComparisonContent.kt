@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carcomparison
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -189,7 +188,7 @@ private fun VerdictBanner(result: MultiCarComparisonResult) {
                     .background(scheme.statusSuccess.copy(alpha = 0.18f))
             ) {
                 Icon(
-                    imageVector = Icons.Default.EmojiEvents,
+                    imageVector = AppIcons.Trophy,
                     contentDescription = null,
                     tint = scheme.statusSuccess,
                     modifier = Modifier.size(20.dp)

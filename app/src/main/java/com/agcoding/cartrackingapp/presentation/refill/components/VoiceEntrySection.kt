@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refill.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -104,7 +102,7 @@ fun VoiceEntrySection(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    imageVector = Icons.Default.Mic,
+                    imageVector = AppIcons.Microphone,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
@@ -146,7 +144,7 @@ fun VoiceEntrySection(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Close,
+                            imageVector = AppIcons.X,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

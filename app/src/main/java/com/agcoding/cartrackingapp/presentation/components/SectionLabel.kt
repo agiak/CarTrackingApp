@@ -35,9 +35,9 @@ fun SectionLabel(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = text.uppercase(),
+        text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = LocalAppColorScheme.current.contentDisabled,
+        color = LocalAppColorScheme.current.contentSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,

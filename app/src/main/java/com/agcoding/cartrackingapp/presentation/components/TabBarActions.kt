@@ -1,8 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Notifications
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -23,7 +21,7 @@ import com.agcoding.cartrackingapp.R
 fun ProfileNavigationIcon(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
-            imageVector = Icons.Default.AccountCircle,
+            imageVector = AppIcons.UserCircle,
             contentDescription = stringResource(R.string.tab_profile_cd),
         )
     }
@@ -34,7 +32,7 @@ fun ProfileNavigationIcon(onClick: () -> Unit) {
 fun NotificationsAction(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
-            imageVector = Icons.Default.Notifications,
+            imageVector = AppIcons.Bell,
             contentDescription = stringResource(R.string.tab_notifications_cd),
         )
     }

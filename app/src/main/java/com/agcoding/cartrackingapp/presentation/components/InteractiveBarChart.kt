@@ -1,8 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.components
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -58,7 +57,7 @@ fun InteractiveBarChart(
 ) {
     if (dataPoints.isEmpty()) return
 
-    var selectedIndex by remember { mutableStateOf<Int?>(null) }
+    var selectedIndex by remember(dataPoints) { mutableStateOf<Int?>(null) }
     var animationProgress by remember { mutableStateOf(0f) }
     val animatedProgress by animateFloatAsState(
         targetValue = animationProgress,
@@ -71,8 +70,8 @@ fun InteractiveBarChart(
         animationProgress = 1f
     }
 
-    val barColor = MaterialTheme.colorScheme.primary
-    val selectedBarColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+    val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+    val selectedBarColor = MaterialTheme.colorScheme.primary
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val maxValue = (dataPoints.maxOfOrNull { it.value } ?: 1.0).coerceAtLeast(1.0)
@@ -94,7 +93,7 @@ fun InteractiveBarChart(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     border = null
                 ) {
                     Row(
@@ -198,7 +197,7 @@ fun InteractiveBarChart(
 
                 // Bars
                 dataPoints.forEachIndexed { index, dataPoint ->
-                    val isSelected = index == selectedIndex
+                    val isSelected = index == (selectedIndex ?: dataPoints.lastIndex)
                     val normalizedHeight = (dataPoint.value / maxValue).toFloat()
                     val height = normalizedHeight * maxBarHeight * animatedProgress
                     val x = index * barWidthTotal + barSpacing / 2
@@ -287,6 +286,6 @@ private fun AxisLabel(
 @Composable
 private fun InteractiveBarChartPreview() {
     CarTrackingAppTheme {
-        InteractiveBarChart(dataPoints = emptyList(), tooltipIcon = Icons.Default.Info)
+        InteractiveBarChart(dataPoints = emptyList(), tooltipIcon = AppIcons.Info)
     }
 }

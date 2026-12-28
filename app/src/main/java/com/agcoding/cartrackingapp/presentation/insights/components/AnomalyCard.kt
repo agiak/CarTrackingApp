@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.insights.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,15 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -151,7 +143,7 @@ fun AnomalyCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
-                            imageVector = Icons.Default.AddCircle,
+                            imageVector = AppIcons.PlusCircle,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -166,7 +158,7 @@ fun AnomalyCard(
             // Arrow indicator for clickable cards
             if (isClickable) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    imageVector = AppIcons.ArrowRight,
                     contentDescription = stringResource(R.string.view_details),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.tripsanalytics
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EuroSymbol
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -125,7 +124,7 @@ private fun HighlightCardPreview() {
                 endDate = 0L
             ),
             metricValue = "$68.00",
-            icon = Icons.Default.EuroSymbol
+            icon = AppIcons.CurrencyEur
         )
     }
 }

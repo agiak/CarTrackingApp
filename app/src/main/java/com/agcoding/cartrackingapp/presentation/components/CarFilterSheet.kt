@@ -2,11 +2,14 @@
 
 package com.agcoding.cartrackingapp.presentation.components
 
+import androidx.compose.foundation.layout.Arrangement
+import com.agcoding.cartrackingapp.util.formatNumber
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,13 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -129,21 +127,22 @@ fun CarFilterSheet(
             // Apply off the bottom of the sheet, which is the one control that
             // must always be reachable.
             Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .heightIn(max = 360.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                GroupedListContainer {
-                    cars.forEachIndexed { index, car ->
-                        if (index > 0) GroupedDivider(startInset = false)
-                        CarFilterRow(
-                            car = car,
-                            selected = car.id in selectedCarIds,
-                            onToggle = {
-                                onCarSelectionChanged(car.id, car.id !in selectedCarIds)
-                            }
+                cars.forEach { car ->
+                    val selected = car.id in selectedCarIds
+                    CarChoiceRow(
+                        car = car,
+                        selected = selected,
+                        modifier = Modifier.toggleable(
+                            value = selected,
+                            role = Role.Checkbox,
+                            onValueChange = { onCarSelectionChanged(car.id, it) }
                         )
-                    }
+                    )
                 }
             }
 
@@ -151,7 +150,7 @@ fun CarFilterSheet(
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Default.ErrorOutline,
+                        imageVector = AppIcons.WarningCircle,
                         contentDescription = null,
                         tint = scheme.statusError,
                         modifier = Modifier.size(16.dp)
@@ -177,82 +176,86 @@ fun CarFilterSheet(
     }
 }
 
+/**
+ * One car to pick from, here and in the car switcher.
+ *
+ * Chosen is said by colour alone — no box, no tick. The caller adds the
+ * clickable, because one list toggles and the other picks; that modifier's
+ * role and state are what a screen reader announces.
+ */
 @Composable
-private fun CarFilterRow(car: Car, selected: Boolean, onToggle: () -> Unit) {
+fun CarChoiceRow(
+    car: Car,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    note: String? = null,
+) {
     val scheme = LocalAppColorScheme.current
     val dimens = LocalAppDimens.current
-
-    val box by animateColorAsState(
-        targetValue = if (selected) scheme.actionPrimary else scheme.backgroundSecondary,
+    val container by animateColorAsState(
+        targetValue = if (selected) scheme.selected else scheme.backgroundCard,
         animationSpec = tween(140),
-        label = "carFilterBox"
+        label = "carChoice"
     )
+    val ink = if (selected) scheme.onSelected else scheme.contentPrimary
+    val soft = if (selected) scheme.onSelected else scheme.contentSecondary
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(horizontal = 16.dp, vertical = 13.dp)
+            .clip(RoundedCornerShape(dimens.radius.card))
+            .background(container)
+            .then(modifier)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(dimens.size.iconTile)
                 .clip(RoundedCornerShape(dimens.radius.iconTile))
-                .background(
-                    if (selected) {
-                        scheme.actionPrimary.copy(alpha = 0.16f)
-                    } else {
-                        scheme.backgroundSecondary
-                    }
-                )
+                .background(if (selected) scheme.backgroundCard else scheme.backgroundSecondary)
         ) {
             Icon(
-                imageVector = Icons.Default.DirectionsCar,
+                imageVector = AppIcons.CarProfile,
                 contentDescription = null,
-                tint = if (selected) scheme.actionPrimary else scheme.contentSecondary,
-                modifier = Modifier.size(19.dp)
+                tint = scheme.contentPrimary,
+                modifier = Modifier.size(24.dp)
             )
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = car.name,
-                style = MaterialTheme.typography.titleSmall,
-                color = scheme.contentPrimary,
+                style = MaterialTheme.typography.titleMedium,
+                color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (car.licensePlate.isNotBlank()) {
-                Spacer(Modifier.height(5.dp))
-                LicensePlateBadge(plate = car.licensePlate)
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(23.dp)
-                .clip(CircleShape)
-                .background(box)
-                .then(
-                    if (selected) {
-                        Modifier
-                    } else {
-                        Modifier.border(
-                            BorderStroke(dimens.size.divider, scheme.borderDefault),
-                            CircleShape
-                        )
-                    }
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (car.licensePlate.isNotBlank()) {
+                    LicensePlateBadge(plate = car.licensePlate, color = ink)
+                } else {
+                    Text(
+                        text = stringResource(R.string.car_no_plate),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = soft
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.kilometers_format, car.currentOdometer.formatNumber(0)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = soft
                 )
-        ) {
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = scheme.actionContent,
-                    modifier = Modifier.size(15.dp)
+            }
+            if (note != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selected) scheme.onSelected else scheme.statusWarning
                 )
             }
         }

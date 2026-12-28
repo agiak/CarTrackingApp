@@ -1,11 +1,10 @@
 package com.agcoding.cartrackingapp.presentation.refillhistory.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EuroSymbol
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,7 +64,7 @@ fun SummaryItem(
 private fun PreviewSummaryItem() {
     CarTrackingAppTheme(darkTheme = false) {
         SummaryItem(
-            icon = Icons.Default.EuroSymbol,
+            icon = AppIcons.CurrencyEur,
             label = "Total Cost",
             value = "€1,250.50"
         )
@@ -77,7 +76,7 @@ private fun PreviewSummaryItem() {
 private fun PreviewSummaryItemDark() {
     CarTrackingAppTheme(darkTheme = true) {
         SummaryItem(
-            icon = Icons.Default.EuroSymbol,
+            icon = AppIcons.CurrencyEur,
             label = "Total Spending",
             value = "€2,840.75"
         )

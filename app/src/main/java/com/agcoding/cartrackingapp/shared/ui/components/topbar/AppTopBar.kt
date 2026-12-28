@@ -49,7 +49,7 @@ fun AppTopBar(
             onNavigateUp?.let {
                 IconButton(onClick = it) {
                     Icon(
-                        imageVector        = AppIcons.ArrowBack,
+                        imageVector        = AppIcons.ArrowLeft,
                         contentDescription = stringResource(R.string.cd_navigate_up),
                         tint               = colors.contentPrimary,
                     )

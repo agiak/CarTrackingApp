@@ -1,7 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import androidx.compose.material.icons.filled.Info
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,7 +75,7 @@ fun SettingsGroupNavigationCard(
 
             // Arrow Icon
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                imageVector = AppIcons.CaretRight,
                 contentDescription = "Navigate",
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -90,6 +88,6 @@ fun SettingsGroupNavigationCard(
 @Composable
 private fun SettingsGroupNavigationCardPreview() {
     CarTrackingAppTheme {
-        SettingsGroupNavigationCard(title = "Title", subtitle = "Subtitle", icon = Icons.Default.Info, onClick = {})
+        SettingsGroupNavigationCard(title = "Title", subtitle = "Subtitle", icon = AppIcons.Info, onClick = {})
     }
 }

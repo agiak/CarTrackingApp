@@ -1,12 +1,9 @@
 package com.agcoding.cartrackingapp.presentation.cloud.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -49,11 +46,11 @@ fun PasswordField(
         modifier = modifier,
         enabled = enabled,
         label = { Text(label) },
-        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+        leadingIcon = { Icon(AppIcons.LockSimple, contentDescription = null) },
         trailingIcon = {
             IconButton(onClick = onToggleVisibility, enabled = enabled) {
                 Icon(
-                    imageVector = if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    imageVector = if (visible) AppIcons.EyeSlash else AppIcons.Eye,
                     contentDescription = stringResource(
                         if (visible) R.string.cloud_hide_password else R.string.cloud_show_password
                     )

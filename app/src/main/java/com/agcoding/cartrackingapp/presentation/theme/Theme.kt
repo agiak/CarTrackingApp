@@ -2425,7 +2425,7 @@ private val LightColorScheme = DefaultBlueLightColorScheme
 @Composable
 fun CarTrackingAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    colorPalette: ColorPalette = ColorPalette.SYSTEM,
+    colorPalette: ColorPalette = ColorPalette.OCEAN_TEAL,
     content: @Composable () -> Unit
 ) {
     // Previews only. The app itself calls AppTheme from MainActivity; this

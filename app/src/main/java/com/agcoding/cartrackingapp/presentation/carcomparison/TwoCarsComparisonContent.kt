@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carcomparison
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,10 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -369,7 +366,7 @@ private fun InsightsCard(result: CarComparisonResult) {
                     .background(scheme.statusSuccess.copy(alpha = 0.18f))
             ) {
                 Icon(
-                    imageVector = Icons.Default.EmojiEvents,
+                    imageVector = AppIcons.Trophy,
                     contentDescription = null,
                     tint = scheme.statusSuccess,
                     modifier = Modifier.size(20.dp)
@@ -492,7 +489,7 @@ private fun CarSelectorRow(
         }
 
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.CompareArrows,
+            imageVector = AppIcons.ArrowsLeftRight,
             contentDescription = null,
             tint = scheme.contentDisabled,
             modifier = Modifier
@@ -567,7 +564,7 @@ private fun CarSelectorBox(
                 overflow = TextOverflow.Ellipsis
             )
             Icon(
-                imageVector = Icons.Default.ArrowDropDown,
+                imageVector = AppIcons.CaretDown,
                 contentDescription = null,
                 tint = scheme.contentSecondary,
                 modifier = Modifier.size(18.dp)

@@ -5,7 +5,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.agcoding.cartrackingapp.shared.ui.tokens.brand.BrandTokens
 
 data class AppColorScheme(
     val backgroundPrimary: Color,
@@ -29,243 +28,236 @@ data class AppColorScheme(
     val statusErrorSubtle: Color,
     val statusWarning: Color,
     val statusWarningSubtle: Color,
-)
 
-// ── BrandTokens → AppColorScheme ─────────────────────────────────────────────
+    // ── The stage: the coloured header the three tabs open with ──────────────
+    val stage: Color,
+    val onStage: Color,
+    val stageMuted: Color,
+    /** Pills and buttons that sit on the stage. */
+    val stageChip: Color,
+    val stageBar: Color,
 
-fun buildColorScheme(brand: BrandTokens, isDark: Boolean): AppColorScheme =
-    if (isDark) darkScheme(brand) else lightScheme(brand)
+    // ── Chosen, or the next thing to do. Nothing else uses these two ─────────
+    val selected: Color,
+    val onSelected: Color,
+
+    /** An idle segmented control, or a group inside a card. */
+    val surfaceInset: Color,
+    /** Skeletons, the empty part of a progress bar, a disabled button. */
+    val surfaceTrack: Color,
+
+    val onErrorContainer: Color,
+    val onWarningContainer: Color,
+
+    val inverseSurface: Color,
+    val inverseContent: Color,
+    val inverseAccent: Color,
+) {
+    val isDark: Boolean get() = backgroundPrimary.luminance() < 0.5f
+}
+
+// ── One accent → every role ──────────────────────────────────────────────────
 
 /**
- * The surfaces are tinted with the brand's own primary, on the same ladder as
- * every other palette, rather than taken from the neutral ramp.
+ * Cariboo's own teal, written out role by role as the design system has it.
  *
- * The neutrals are near-grey by design — #F9F9FB over #F0EFF3 — so a brand
- * palette built from them had a grey background and a white card, and looked
- * identical whichever of the two brands was chosen. Every other palette in the
- * app tints its surfaces with the colour the user picked; these two are not a
- * special case.
+ * It is also what [buildAppColorSchemeFromPrimary] is modelled on: the forty
+ * other palettes hand over one colour each and the same relationships are
+ * applied to it.
  */
-private fun lightScheme(b: BrandTokens) = AppColorScheme(
-    backgroundPrimary      = b.primary400.tintWithWhite(LIGHT_BG_TINT),
-    backgroundSecondary    = b.primary400.tintWithWhite(LIGHT_SEC_TINT),
-    backgroundCard         = b.primary400.tintWithWhite(LIGHT_CARD_TINT),
-    backgroundOverlay      = Color.Black.copy(alpha = 0.4f),
-    contentPrimary         = b.neutral900,
-    contentSecondary       = b.neutral600,
-    contentDisabled        = b.neutral400,
-    actionPrimary          = b.primary400,
-    actionPrimaryHover     = b.primary600,
-    actionContent          = b.primary400.readableContent(),
-    actionSecondary        = b.primary50,
-    actionSecondaryContent = b.primary600,
-    // From the primary, like the surfaces it outlines. The neutral ramp is
-    // warm (#D3D1C7), which on a tinted card reads as a muddy edge rather
-    // than a hairline — and since every card carries one now, that edge is
-    // everywhere.
-    borderDefault          = b.primary400.copy(alpha = 0.12f),
-    borderFocused          = b.primary400,
-    borderStrong           = b.neutral600,
-    statusSuccess          = b.success400,
-    statusSuccessSubtle    = b.success400.copy(alpha = 0.12f),
-    statusError            = b.error400,
-    statusErrorSubtle      = b.error400.copy(alpha = 0.12f),
-    statusWarning          = b.warning400,
-    statusWarningSubtle    = b.warning400.copy(alpha = 0.12f),
-)
-
-/** See [lightScheme]: the same ladder, mixed towards black instead of white. */
-private fun darkScheme(b: BrandTokens) = AppColorScheme(
-    backgroundPrimary      = b.primary400.tintWithBlack(DARK_BG_TINT),
-    backgroundSecondary    = b.primary400.tintWithBlack(DARK_SEC_TINT),
-    backgroundCard         = b.primary400.tintWithBlack(DARK_CARD_TINT),
-    backgroundOverlay      = Color.Black.copy(alpha = 0.6f),
-    contentPrimary         = b.neutral50,
-    contentSecondary       = b.neutral200,
-    contentDisabled        = b.neutral400,
-    actionPrimary          = b.primary400,
-    actionPrimaryHover     = b.primary200,
-    actionContent          = b.primary400.readableContent(),
-    actionSecondary        = b.primary800,
-    actionSecondaryContent = b.primary200,
-    // Lighter than in light mode: a 12% line disappears against a dark
-    // surface, where the eye has far less contrast to work with.
-    borderDefault          = b.primary200.copy(alpha = 0.22f),
-    borderFocused          = b.primary400,
-    borderStrong           = b.neutral400,
-    statusSuccess          = b.success300,
-    statusSuccessSubtle    = b.success300.copy(alpha = 0.15f),
-    statusError            = b.error300,
-    statusErrorSubtle      = b.error300.copy(alpha = 0.15f),
-    statusWarning          = b.warning300,
-    statusWarningSubtle    = b.warning300.copy(alpha = 0.15f),
-)
-
-// ── Primary-only → AppColorScheme (for existing 40 palettes) ─────────────────
-// Preserves the "tinted background" look from the original Theme.kt.
-
-private const val LIGHT_BG_TINT     = 0.20f
-private const val LIGHT_CARD_TINT   = LIGHT_BG_TINT * 0.40f   // 0.08f
-private const val LIGHT_SEC_TINT    = LIGHT_BG_TINT * 1.20f   // 0.24f
-
-// tintWithBlack mixes the primary with black, so a SMALLER number is darker.
-// The dark card used to be 0.12 against a 0.20 background — that is a card
-// darker than the surface it sits on, an inverted ladder. It survived while
-// cards carried a blended tint and a visible border; now that fields, tiles
-// and grouped lists are all flat fills, a card that is darker than its
-// background is a card nobody can see. The three steps go up, not down.
-private const val DARK_BG_TINT      = 0.16f
-private const val DARK_CARD_TINT    = 0.30f
-private const val DARK_SEC_TINT     = 0.44f
-
-private val LIGHT_CONTENT_PRIMARY   = Color(0xFF1A1C1E)
-private val LIGHT_CONTENT_SECONDARY = Color(0xFF44474F)
-private val LIGHT_CONTENT_DISABLED  = Color(0xFF888888)
-
-private val DARK_CONTENT_PRIMARY    = Color(0xFFE2E2E9)
-private val DARK_CONTENT_SECONDARY  = Color(0xFFC5C6D0)
-private val DARK_CONTENT_DISABLED   = Color(0xFF666870)
-
-private val STATUS_SUCCESS_LIGHT    = Color(0xFF1D9E75)
-private val STATUS_SUCCESS_DARK     = Color(0xFF5DCAA5)
-private val STATUS_ERROR_LIGHT      = Color(0xFFE24B4A)
-private val STATUS_ERROR_DARK       = Color(0xFFF09595)
-private val STATUS_WARNING_LIGHT    = Color(0xFFEF9F27)
-private val STATUS_WARNING_DARK     = Color(0xFFFAC775)
-
-fun buildAppColorSchemeFromPrimary(primary: Color, isDark: Boolean): AppColorScheme =
+fun caribooScheme(isDark: Boolean): AppColorScheme =
     if (isDark) {
-        AppColorScheme(
-            backgroundPrimary      = primary.tintWithBlack(DARK_BG_TINT),
-            backgroundSecondary    = primary.tintWithBlack(DARK_SEC_TINT),
-            backgroundCard         = primary.tintWithBlack(DARK_CARD_TINT),
-            backgroundOverlay      = Color.Black.copy(alpha = 0.6f),
-            contentPrimary         = DARK_CONTENT_PRIMARY,
-            contentSecondary       = DARK_CONTENT_SECONDARY,
-            contentDisabled        = DARK_CONTENT_DISABLED,
-            actionPrimary          = primary,
-            actionPrimaryHover     = primary.copy(alpha = 0.75f),
-            actionContent          = primary.readableContent(),
-            actionSecondary        = primary.copy(alpha = 0.15f),
-            actionSecondaryContent = primary,
-            borderDefault          = primary.copy(alpha = 0.15f),
-            borderFocused          = primary,
-            borderStrong           = DARK_CONTENT_SECONDARY,
-            statusSuccess          = STATUS_SUCCESS_DARK,
-            statusSuccessSubtle    = STATUS_SUCCESS_DARK.copy(alpha = 0.15f),
-            statusError            = STATUS_ERROR_DARK,
-            statusErrorSubtle      = STATUS_ERROR_DARK.copy(alpha = 0.15f),
-            statusWarning          = STATUS_WARNING_DARK,
-            statusWarningSubtle    = STATUS_WARNING_DARK.copy(alpha = 0.15f),
+        scheme(
+            surface = Color(0xFF101715), card = Color(0xFF17211F), inset = Color(0xFF1C2725),
+            high = Color(0xFF25322F), track = Color(0xFF30403C),
+            ink = Color(0xFFDFE9E6), inkSoft = Color(0xFFB3C3BE),
+            outline = Color(0xFF84968F), hairline = Color(0xFF3A4A46),
+            primary = Color(0xFF80CBC4), onPrimary = Color(0xFF00332C),
+            stage = Color(0xFF0B4A42), onStage = Color(0xFFE6F6F3), stageMuted = Color(0xFFB5DCD5),
+            stageChip = Color(0xFF17594F), stageBar = Color(0xFF4F9087),
+            selected = Color(0xFF80CBC4), onSelected = Color(0xFF00332C),
+            inverseSurface = Color(0xFFDFE9E6), inverseContent = Color(0xFF1C2927),
+            inverseAccent = Color(0xFF00695C), isDark = true,
         )
     } else {
-        AppColorScheme(
-            backgroundPrimary      = primary.tintWithWhite(LIGHT_BG_TINT),
-            backgroundSecondary    = primary.tintWithWhite(LIGHT_SEC_TINT),
-            // Not Color.White. LIGHT_CARD_TINT was declared above and then
-            // never used, so every card in light mode came out pure white on
-            // a tinted background — the one surface in the app that ignored
-            // the palette the user picked.
-            backgroundCard         = primary.tintWithWhite(LIGHT_CARD_TINT),
-            backgroundOverlay      = Color.Black.copy(alpha = 0.4f),
-            contentPrimary         = LIGHT_CONTENT_PRIMARY,
-            contentSecondary       = LIGHT_CONTENT_SECONDARY,
-            contentDisabled        = LIGHT_CONTENT_DISABLED,
-            actionPrimary          = primary,
-            actionPrimaryHover     = primary.copy(alpha = 0.80f),
-            actionContent          = primary.readableContent(),
-            actionSecondary        = primary.copy(alpha = 0.12f),
-            actionSecondaryContent = primary,
-            borderDefault          = primary.copy(alpha = 0.12f),
-            borderFocused          = primary,
-            borderStrong           = LIGHT_CONTENT_SECONDARY,
-            statusSuccess          = STATUS_SUCCESS_LIGHT,
-            statusSuccessSubtle    = STATUS_SUCCESS_LIGHT.copy(alpha = 0.12f),
-            statusError            = STATUS_ERROR_LIGHT,
-            statusErrorSubtle      = STATUS_ERROR_LIGHT.copy(alpha = 0.12f),
-            statusWarning          = STATUS_WARNING_LIGHT,
-            statusWarningSubtle    = STATUS_WARNING_LIGHT.copy(alpha = 0.12f),
+        scheme(
+            surface = Color(0xFFF1F8F6), card = Color.White, inset = Color(0xFFE7F1EE),
+            high = Color(0xFFDEEBE7), track = Color(0xFFD5E4E0),
+            ink = Color(0xFF111D1A), inkSoft = Color(0xFF47564F),
+            outline = Color(0xFF6C7D77), hairline = Color(0xFFC6D6D1),
+            primary = Color(0xFF00695C), onPrimary = Color.White,
+            stage = Color(0xFF00695C), onStage = Color.White, stageMuted = Color(0xFFCDEAE4),
+            stageChip = Color(0xFF00554A), stageBar = Color(0xFF67B3A8),
+            selected = Color(0xFFA3E2D7), onSelected = Color(0xFF00332C),
+            inverseSurface = Color(0xFF22312D), inverseContent = Color(0xFFEDF5F2),
+            inverseAccent = Color(0xFF80CBC4), isDark = false,
         )
     }
 
-// ── Material3 bridge (backward compat for composables not yet migrated) ───────
-
-fun AppColorScheme.toMaterial3ColorScheme(): ColorScheme {
-    val dark = backgroundPrimary.luminance() < 0.5f
-    return if (dark) darkColorScheme(
-        primary              = actionPrimary,
-        onPrimary            = actionContent,
-        primaryContainer     = actionSecondary,
-        onPrimaryContainer   = actionSecondaryContent,
-        background           = backgroundPrimary,
-        onBackground         = contentPrimary,
-        surface              = backgroundCard,
-        onSurface            = contentPrimary,
-        surfaceVariant       = backgroundSecondary,
-        onSurfaceVariant     = contentSecondary,
-
-        // The surface-container roles, which nothing used to set.
-        //
-        // Material components do not read `surface` — a bottom sheet reaches
-        // for surfaceContainerLow, a dialog and a menu for surfaceContainerHigh,
-        // a navigation bar for surfaceContainer. Left unset they keep the stock
-        // greys from darkColorScheme(), which is why a sheet opened over a
-        // themed screen appeared as a near-black slab while the one screen that
-        // passed its own containerColor looked right.
-        //
-        // They all resolve to the app's own two surfaces: the card colour for
-        // anything that floats above the screen, the quieter one for the two
-        // extremes that are meant to recede.
-        surfaceContainerLowest  = backgroundPrimary,
-        surfaceContainerLow     = backgroundCard,
-        surfaceContainer        = backgroundCard,
-        surfaceContainerHigh    = backgroundCard,
-        surfaceContainerHighest = backgroundSecondary,
-        surfaceBright           = backgroundCard,
-        surfaceDim              = backgroundPrimary,
-
-        outline              = borderDefault,
-        outlineVariant       = borderDefault.copy(alpha = 0.7f),
-        error                = statusError,
-        onError              = statusError.readableContent(),
-    ) else lightColorScheme(
-        primary              = actionPrimary,
-        onPrimary            = actionContent,
-        primaryContainer     = actionSecondary,
-        onPrimaryContainer   = actionSecondaryContent,
-        background           = backgroundPrimary,
-        onBackground         = contentPrimary,
-        surface              = backgroundCard,
-        onSurface            = contentPrimary,
-        surfaceVariant       = backgroundSecondary,
-        onSurfaceVariant     = contentSecondary,
-
-        // The surface-container roles, which nothing used to set.
-        //
-        // Material components do not read `surface` — a bottom sheet reaches
-        // for surfaceContainerLow, a dialog and a menu for surfaceContainerHigh,
-        // a navigation bar for surfaceContainer. Left unset they keep the stock
-        // greys from darkColorScheme(), which is why a sheet opened over a
-        // themed screen appeared as a near-black slab while the one screen that
-        // passed its own containerColor looked right.
-        //
-        // They all resolve to the app's own two surfaces: the card colour for
-        // anything that floats above the screen, the quieter one for the two
-        // extremes that are meant to recede.
-        surfaceContainerLowest  = backgroundPrimary,
-        surfaceContainerLow     = backgroundCard,
-        surfaceContainer        = backgroundCard,
-        surfaceContainerHigh    = backgroundCard,
-        surfaceContainerHighest = backgroundSecondary,
-        surfaceBright           = backgroundCard,
-        surfaceDim              = backgroundPrimary,
-
-        outline              = borderDefault,
-        outlineVariant       = borderDefault.copy(alpha = 0.7f),
-        error                = statusError,
-        onError              = statusError.readableContent(),
+/**
+ * Every role from a single colour, for the palettes the user picks.
+ *
+ * The accent is not used as it comes. Half the palettes hand over a colour
+ * that white text cannot be read on, or that cannot itself be read on a pale
+ * surface, so it is walked darker (or, in dark mode, lighter) until it passes.
+ * That is why nothing downstream has to ask whether a palette is a pale one.
+ */
+fun buildAppColorSchemeFromPrimary(primary: Color, isDark: Boolean): AppColorScheme {
+    if (isDark) {
+        val base = Color(0xFF0E1010)
+        val surface = primary.over(base, 0.06f)
+        val accent = primary.steppedUntil(Color.White) { it.contrastWith(surface) >= 8f }
+        val stage = primary.steppedUntil(Color.Black) { it.contrastWith(Color.White) >= 9f }
+        val onAccent = primary.over(Color.Black, 0.22f)
+        return scheme(
+            surface = surface, card = accent.over(base, 0.10f), inset = accent.over(base, 0.13f),
+            high = accent.over(base, 0.18f), track = accent.over(base, 0.25f),
+            ink = accent.over(Color(0xFFF0F0F0), 0.10f), inkSoft = accent.over(Color(0xFFC4C4C4), 0.12f),
+            outline = accent.over(Color(0xFF8A8A8A), 0.14f), hairline = accent.over(Color(0xFF383838), 0.12f),
+            primary = accent, onPrimary = onAccent,
+            stage = stage, onStage = Color.White, stageMuted = Color.White.copy(alpha = 0.78f).over(stage),
+            stageChip = Color.White.over(stage, 0.10f), stageBar = accent.over(stage, 0.45f),
+            selected = accent, onSelected = onAccent,
+            inverseSurface = accent.over(Color(0xFFF0F0F0), 0.10f), inverseContent = surface,
+            inverseAccent = stage, isDark = true,
+        )
+    }
+    val accent = primary.steppedUntil(Color.Black) { it.contrastWith(Color.White) >= 5f }
+    return scheme(
+        surface = accent.over(Color.White, 0.055f), card = Color.White, inset = accent.over(Color.White, 0.095f),
+        high = accent.over(Color.White, 0.13f), track = accent.over(Color.White, 0.18f),
+        ink = accent.over(Color(0xFF161616), 0.10f), inkSoft = accent.over(Color(0xFF4E4E4E), 0.12f),
+        outline = accent.over(Color(0xFF747474), 0.12f), hairline = accent.over(Color(0xFFD6D6D6), 0.10f),
+        primary = accent, onPrimary = Color.White,
+        stage = accent, onStage = Color.White, stageMuted = Color.White.copy(alpha = 0.82f).over(accent),
+        stageChip = Color.Black.over(accent, 0.19f), stageBar = Color.White.over(accent, 0.40f),
+        selected = primary.over(Color.White, 0.34f), onSelected = accent.over(Color.Black, 0.45f),
+        inverseSurface = accent.over(Color(0xFF2A2A2A), 0.10f), inverseContent = accent.over(Color.White, 0.06f),
+        inverseAccent = primary.steppedUntil(Color.White) { it.luminance() >= 0.45f }, isDark = false,
     )
 }
+
+/** Red and amber never come from the palette: "expired" must not turn green. */
+private fun scheme(
+    surface: Color, card: Color, inset: Color, high: Color, track: Color,
+    ink: Color, inkSoft: Color, outline: Color, hairline: Color,
+    primary: Color, onPrimary: Color,
+    stage: Color, onStage: Color, stageMuted: Color, stageChip: Color, stageBar: Color,
+    selected: Color, onSelected: Color,
+    inverseSurface: Color, inverseContent: Color, inverseAccent: Color,
+    isDark: Boolean,
+) = AppColorScheme(
+    backgroundPrimary      = surface,
+    backgroundSecondary    = high,
+    backgroundCard         = card,
+    backgroundOverlay      = Color.Black.copy(alpha = if (isDark) 0.6f else 0.45f),
+    contentPrimary         = ink,
+    contentSecondary       = inkSoft,
+    contentDisabled        = outline,
+    actionPrimary          = primary,
+    actionPrimaryHover     = primary.copy(alpha = 0.85f),
+    actionContent          = onPrimary,
+    actionSecondary        = high,
+    actionSecondaryContent = primary,
+    borderDefault          = hairline,
+    borderFocused          = primary,
+    borderStrong           = outline,
+    statusSuccess          = if (isDark) Color(0xFF7FD6A8) else Color(0xFF0B6B45),
+    statusSuccessSubtle    = if (isDark) Color(0xFF17402E) else Color(0xFFCFEEDD),
+    statusError            = if (isDark) Color(0xFFF2B8B5) else Color(0xFFB3261E),
+    statusErrorSubtle      = if (isDark) Color(0xFF8C1D18) else Color(0xFFF9DEDC),
+    statusWarning          = if (isDark) Color(0xFFF2BE6B) else Color(0xFF8A5A00),
+    statusWarningSubtle    = if (isDark) Color(0xFF5A3F0E) else Color(0xFFFFE3B3),
+    stage = stage, onStage = onStage, stageMuted = stageMuted, stageChip = stageChip, stageBar = stageBar,
+    selected = selected, onSelected = onSelected,
+    surfaceInset = inset, surfaceTrack = track,
+    onErrorContainer       = if (isDark) Color(0xFFF9DEDC) else Color(0xFF410E0B),
+    onWarningContainer     = if (isDark) Color(0xFFFFE3B3) else Color(0xFF422A00),
+    inverseSurface = inverseSurface, inverseContent = inverseContent, inverseAccent = inverseAccent,
+)
+
+// ── Material3 bridge ─────────────────────────────────────────────────────────
+
+/**
+ * Every role is set. Material components reach for the container roles rather
+ * than for `surface`, and one left out falls back to the stock purple-grey.
+ */
+fun AppColorScheme.toMaterial3ColorScheme(): ColorScheme =
+    if (isDark) darkColorScheme(
+        primary                 = actionPrimary,
+        onPrimary               = actionContent,
+        primaryContainer        = actionSecondary,
+        onPrimaryContainer      = contentPrimary,
+        inversePrimary          = inverseAccent,
+        secondary               = actionPrimary,
+        onSecondary             = actionContent,
+        secondaryContainer      = selected,
+        onSecondaryContainer    = onSelected,
+        tertiary                = statusWarning,
+        onTertiary              = statusWarning.readableContent(),
+        tertiaryContainer       = statusWarningSubtle,
+        onTertiaryContainer     = onWarningContainer,
+        background              = backgroundPrimary,
+        onBackground            = contentPrimary,
+        surface                 = backgroundCard,
+        onSurface               = contentPrimary,
+        surfaceVariant          = backgroundSecondary,
+        onSurfaceVariant        = contentSecondary,
+        surfaceTint             = Color.Transparent,
+        inverseSurface          = inverseSurface,
+        inverseOnSurface        = inverseContent,
+        surfaceContainerLowest  = backgroundPrimary,
+        surfaceContainerLow     = backgroundPrimary,
+        surfaceContainer        = backgroundCard,
+        surfaceContainerHigh    = backgroundPrimary,
+        surfaceContainerHighest = surfaceTrack,
+        surfaceBright           = backgroundCard,
+        surfaceDim              = backgroundPrimary,
+        outline                 = borderStrong,
+        outlineVariant          = borderDefault,
+        error                   = statusError,
+        onError                 = statusError.readableContent(),
+        errorContainer          = statusErrorSubtle,
+        onErrorContainer        = onErrorContainer,
+        scrim                   = Color.Black,
+    ) else lightColorScheme(
+        primary                 = actionPrimary,
+        onPrimary               = actionContent,
+        primaryContainer        = actionSecondary,
+        onPrimaryContainer      = contentPrimary,
+        inversePrimary          = inverseAccent,
+        secondary               = actionPrimary,
+        onSecondary             = actionContent,
+        secondaryContainer      = selected,
+        onSecondaryContainer    = onSelected,
+        tertiary                = statusWarning,
+        onTertiary              = statusWarning.readableContent(),
+        tertiaryContainer       = statusWarningSubtle,
+        onTertiaryContainer     = onWarningContainer,
+        background              = backgroundPrimary,
+        onBackground            = contentPrimary,
+        surface                 = backgroundCard,
+        onSurface               = contentPrimary,
+        surfaceVariant          = backgroundSecondary,
+        onSurfaceVariant        = contentSecondary,
+        surfaceTint             = Color.Transparent,
+        inverseSurface          = inverseSurface,
+        inverseOnSurface        = inverseContent,
+        surfaceContainerLowest  = backgroundPrimary,
+        surfaceContainerLow     = backgroundPrimary,
+        surfaceContainer        = backgroundCard,
+        surfaceContainerHigh    = backgroundPrimary,
+        surfaceContainerHighest = surfaceTrack,
+        surfaceBright           = backgroundCard,
+        surfaceDim              = backgroundPrimary,
+        outline                 = borderStrong,
+        outlineVariant          = borderDefault,
+        error                   = statusError,
+        onError                 = statusError.readableContent(),
+        errorContainer          = statusErrorSubtle,
+        onErrorContainer        = onErrorContainer,
+        scrim                   = Color.Black,
+    )
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 
@@ -294,19 +286,26 @@ fun Color.readableContent(): Color =
 /** Not pure black: the same ink the light palettes set text in. */
 private val READABLE_INK = Color(0xFF1A1C1E)
 
-private fun Color.tintWithWhite(amount: Float): Color = Color(
-    red   = red   * amount + 1f * (1f - amount),
-    green = green * amount + 1f * (1f - amount),
-    blue  = blue  * amount + 1f * (1f - amount),
-    alpha = 1f,
+/** [amount] of this colour laid over [base]. */
+private fun Color.over(base: Color, amount: Float = alpha): Color = Color(
+    red   = red   * amount + base.red   * (1f - amount),
+    green = green * amount + base.green * (1f - amount),
+    blue  = blue  * amount + base.blue  * (1f - amount),
 )
 
-private fun Color.tintWithBlack(amount: Float): Color {
-    val black = Color(0xFF0A0A0A)
-    return Color(
-        red   = red   * amount + black.red   * (1f - amount),
-        green = green * amount + black.green * (1f - amount),
-        blue  = blue  * amount + black.blue  * (1f - amount),
-        alpha = 1f,
-    )
+fun Color.contrastWith(other: Color): Float {
+    val a = luminance() + 0.05f
+    val b = other.luminance() + 0.05f
+    return maxOf(a, b) / minOf(a, b)
+}
+
+/** Walks towards [target] in small steps until [passes], or arrives there. */
+private inline fun Color.steppedUntil(target: Color, passes: (Color) -> Boolean): Color {
+    var step = 0f
+    while (step < 1f) {
+        val candidate = target.over(this, step)
+        if (passes(candidate)) return candidate
+        step += 0.04f
+    }
+    return target
 }

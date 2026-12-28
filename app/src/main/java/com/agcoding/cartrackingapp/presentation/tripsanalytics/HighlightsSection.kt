@@ -1,13 +1,10 @@
 package com.agcoding.cartrackingapp.presentation.tripsanalytics
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EuroSymbol
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,7 +31,7 @@ internal fun HighlightsSection(highlights: TripHighlights) {
                 metricValue = highlights.mostCostly?.let {
                     it.totalCost.formatMoney()
                 },
-                icon = Icons.Default.EuroSymbol,
+                icon = AppIcons.CurrencyEur,
                 modifier = Modifier.weight(1f)
             )
             HighlightCard(
@@ -43,7 +40,7 @@ internal fun HighlightsSection(highlights: TripHighlights) {
                 metricValue = highlights.cheapest?.let {
                     it.totalCost.formatMoney()
                 },
-                icon = Icons.Default.EuroSymbol,
+                icon = AppIcons.CurrencyEur,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -59,7 +56,7 @@ internal fun HighlightsSection(highlights: TripHighlights) {
                 metricValue = highlights.longestDistance?.let {
                     "${it.totalDistance.formatNumber(0)} km"
                 },
-                icon = Icons.Default.Route,
+                icon = AppIcons.Path,
                 modifier = Modifier.weight(1f)
             )
             HighlightCard(
@@ -68,7 +65,7 @@ internal fun HighlightsSection(highlights: TripHighlights) {
                 metricValue = highlights.shortestDistance?.let {
                     "${it.totalDistance.formatNumber(0)} km"
                 },
-                icon = Icons.Default.Route,
+                icon = AppIcons.Path,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -84,7 +81,7 @@ internal fun HighlightsSection(highlights: TripHighlights) {
                 metricValue = highlights.mostFuelEfficient?.let {
                     "${it.averageConsumption.formatNumber(2)} L/100km"
                 },
-                icon = Icons.Default.LocalGasStation,
+                icon = AppIcons.GasPump,
                 modifier = Modifier.weight(1f)
             )
             HighlightCard(
@@ -93,7 +90,7 @@ internal fun HighlightsSection(highlights: TripHighlights) {
                 metricValue = highlights.leastFuelEfficient?.let {
                     "${it.averageConsumption.formatNumber(2)} L/100km"
                 },
-                icon = Icons.Default.LocalGasStation,
+                icon = AppIcons.GasPump,
                 modifier = Modifier.weight(1f)
             )
         }

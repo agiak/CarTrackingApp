@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -31,9 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -231,7 +229,7 @@ fun OnboardingGuideScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        imageVector = AppIcons.CaretLeft,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
@@ -281,7 +279,7 @@ fun OnboardingGuideScreen(
                         Text(text = if (isLastSlide) stringResource(R.string.get_started) else stringResource(R.string.next))
                         Spacer(modifier = Modifier.width(8.dp))
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            imageVector = AppIcons.ArrowRight,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

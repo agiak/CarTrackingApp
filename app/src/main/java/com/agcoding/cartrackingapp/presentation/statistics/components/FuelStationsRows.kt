@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -14,9 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -161,7 +159,7 @@ fun StationRow(
                     .fillMaxWidth()
                     .padding(14.dp),
             ) {
-                IconTile(icon = Icons.Default.LocalGasStation)
+                IconTile(icon = AppIcons.GasPump)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -488,7 +486,7 @@ private fun ExpandedFooter(
                 maxLines = 1,
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = AppIcons.CaretRight,
                 contentDescription = null,
                 tint = scheme.actionPrimary,
             )

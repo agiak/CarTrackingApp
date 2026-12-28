@@ -1,13 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.cardetails.components
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,8 +44,8 @@ fun AttachmentItem(
             // File icon
             Icon(
                 imageVector = when (attachment.fileType) {
-                    AttachmentType.PDF -> Icons.Default.Description
-                    AttachmentType.IMAGE -> Icons.Default.Image
+                    AttachmentType.PDF -> AppIcons.FileText
+                    AttachmentType.IMAGE -> AppIcons.Image
                 },
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
@@ -86,7 +80,7 @@ fun AttachmentItem(
             // Menu
             Box {
                 IconButton(onClick = { showMenu = true }) {
-                    Icon(Icons.Default.MoreVert, stringResource(R.string.more_options))
+                    Icon(AppIcons.DotsThreeVertical, stringResource(R.string.more_options))
                 }
                 DropdownMenu(
                     expanded = showMenu,
@@ -107,7 +101,7 @@ fun AttachmentItem(
                         },
                         leadingIcon = {
                             Icon(
-                                Icons.Default.DriveFileRenameOutline,
+                                AppIcons.PencilSimple,
                                 contentDescription = null
                             )
                         }
@@ -120,7 +114,7 @@ fun AttachmentItem(
                         },
                         leadingIcon = {
                             Icon(
-                                Icons.Default.Download,
+                                AppIcons.DownloadSimple,
                                 contentDescription = null
                             )
                         }
@@ -133,7 +127,7 @@ fun AttachmentItem(
                         },
                         leadingIcon = {
                             Icon(
-                                Icons.Default.Delete,
+                                AppIcons.Trash,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error
                             )

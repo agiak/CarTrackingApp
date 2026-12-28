@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.expense
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,11 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -106,7 +102,7 @@ fun CategoryPickerSheet(
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = AppIcons.X,
                         contentDescription = stringResource(R.string.close)
                     )
                 }
@@ -119,7 +115,7 @@ fun CategoryPickerSheet(
                 onValueChange = { if (it.length <= MAX_CATEGORY_LENGTH) query = it },
                 placeholder = { Text(stringResource(R.string.category_search_or_create)) },
                 leadingIcon = {
-                    Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                    Icon(imageVector = AppIcons.MagnifyingGlass, contentDescription = null)
                 },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -146,7 +142,7 @@ fun CategoryPickerSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = AppIcons.Plus,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -201,7 +197,7 @@ fun CategoryPickerSheet(
                             )
                             if (isSelected) {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = AppIcons.Check,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)

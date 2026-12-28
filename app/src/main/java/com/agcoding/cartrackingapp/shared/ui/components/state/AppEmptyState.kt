@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.shared.ui.components.state
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +32,7 @@ fun AppEmptyState(
     title: UiText,
     modifier: Modifier = Modifier,
     subtitle: UiText? = null,
-    icon: ImageVector = Icons.Outlined.Inbox,
+    icon: ImageVector = AppIcons.Tray,
     action: Pair<UiText, () -> Unit>? = null,
 ) {
     val context = LocalContext.current

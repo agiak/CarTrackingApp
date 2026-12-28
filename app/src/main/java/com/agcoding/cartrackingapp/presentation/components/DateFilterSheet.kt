@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,8 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -115,7 +114,7 @@ fun DateFilterSheet(
                     Text(
                         text = dateFilterLabel(draft),
                         style = MaterialTheme.typography.labelLarge,
-                        color = scheme.actionPrimary,
+                        color = scheme.contentSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -128,10 +127,10 @@ fun DateFilterSheet(
                         .clickable(onClick = onDismiss),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = AppIcons.X,
                         contentDescription = stringResource(R.string.close),
-                        tint = scheme.contentSecondary,
-                        modifier = Modifier.size(20.dp),
+                        tint = scheme.contentPrimary,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
             }
@@ -290,13 +289,13 @@ private fun RowScope.GridCell(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .weight(1f)
-            .height(40.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(
                 when {
-                    !enabled -> scheme.backgroundSecondary.copy(alpha = 0.4f)
-                    selected -> scheme.actionPrimary
-                    else -> scheme.backgroundSecondary
+                    !enabled -> scheme.surfaceInset
+                    selected -> scheme.selected
+                    else -> scheme.backgroundCard
                 }
             )
             .clickable(enabled = enabled, onClick = onClick),
@@ -308,7 +307,7 @@ private fun RowScope.GridCell(
             // only what the Box contains, never the fill behind it.
             color = when {
                 !enabled -> scheme.contentDisabled
-                selected -> scheme.actionContent
+                selected -> scheme.onSelected
                 else -> scheme.contentPrimary
             },
             maxLines = 1,
@@ -325,19 +324,18 @@ private fun RowScope.SheetButton(
     onClick: () -> Unit,
 ) {
     val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .weight(weight)
-            .height(48.dp)
-            .clip(RoundedCornerShape(dimens.radius.button))
+            .height(56.dp)
+            .clip(CircleShape)
             .background(if (filled) scheme.actionPrimary else scheme.backgroundSecondary)
             .clickable(onClick = onClick),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMedium,
             color = if (filled) scheme.actionContent else scheme.contentPrimary,
             maxLines = 1,
         )

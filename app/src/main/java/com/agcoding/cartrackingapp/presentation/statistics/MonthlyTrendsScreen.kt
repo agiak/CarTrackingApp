@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,13 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -109,7 +103,7 @@ fun MonthlyTrendsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.app_name)
                         )
                     }
@@ -122,7 +116,7 @@ fun MonthlyTrendsScreen(
                     if (!useSplitView) {
                         IconButton(onClick = { showDateSheet = true }) {
                             Icon(
-                                imageVector = Icons.Default.CalendarMonth,
+                                imageVector = AppIcons.CalendarBlank,
                                 contentDescription = stringResource(R.string.date_filter_title),
                                 tint = if (dateFilter.isActive) MaterialTheme.colorScheme.primary
                                        else MaterialTheme.colorScheme.onSurface
@@ -130,7 +124,7 @@ fun MonthlyTrendsScreen(
                         }
                         IconButton(onClick = { showFilterSheet = true }) {
                             Icon(
-                                imageVector = Icons.Default.FilterList,
+                                imageVector = AppIcons.Funnel,
                                 contentDescription = stringResource(R.string.filter_label),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
@@ -218,7 +212,7 @@ fun MonthlyTrendsScreen(
                                                 )
                                                 if (selectedSortBy == sortBy) {
                                                     Icon(
-                                                        imageVector = if (sortOrder == SortOrder.DESCENDING) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                                                        imageVector = if (sortOrder == SortOrder.DESCENDING) AppIcons.ArrowDown else AppIcons.ArrowUp,
                                                         contentDescription = null,
                                                         tint = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.size(18.dp)
@@ -235,7 +229,7 @@ fun MonthlyTrendsScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Icon(
-                                            imageVector = if (sortOrder == SortOrder.DESCENDING) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                                            imageVector = if (sortOrder == SortOrder.DESCENDING) AppIcons.ArrowDown else AppIcons.ArrowUp,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -387,7 +381,7 @@ private fun MonthlyTrendsFilterSheet(
                 )
                 if (sortBy == selectedSortBy) {
                     Icon(
-                        imageVector = if (sortOrder == SortOrder.DESCENDING) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                        imageVector = if (sortOrder == SortOrder.DESCENDING) AppIcons.ArrowDown else AppIcons.ArrowUp,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -423,7 +417,7 @@ private fun MonthlyTrendsFilterSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
-                    imageVector = if (order == SortOrder.DESCENDING) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                    imageVector = if (order == SortOrder.DESCENDING) AppIcons.ArrowDown else AppIcons.ArrowUp,
                     contentDescription = null,
                     tint = if (order == sortOrder) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
@@ -570,7 +564,7 @@ private fun MonthlyTrendItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = trend.totalCombinedCost.formatMoney(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Icon(imageVector = Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(imageVector = AppIcons.CaretRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))

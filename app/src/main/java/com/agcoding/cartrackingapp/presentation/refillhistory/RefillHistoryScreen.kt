@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refillhistory
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,12 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -130,7 +125,7 @@ fun RefillHistoryScreen(
                     navigationIcon = {
                         IconButton(onClick = { viewModel.clearSelection() }) {
                             Icon(
-                                imageVector = Icons.Default.Close,
+                                imageVector = AppIcons.X,
                                 contentDescription = stringResource(R.string.clear_selection_cd)
                             )
                         }
@@ -142,7 +137,7 @@ fun RefillHistoryScreen(
                             enabled = selectedRefillIds.isNotEmpty()
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Delete,
+                                imageVector = AppIcons.Trash,
                                 contentDescription = stringResource(R.string.delete_selected_cd),
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -173,7 +168,7 @@ fun RefillHistoryScreen(
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                imageVector = AppIcons.ArrowLeft,
                                 contentDescription = stringResource(R.string.back)
                             )
                         }
@@ -192,7 +187,7 @@ fun RefillHistoryScreen(
                         ) {
                             IconButton(onClick = { showDateRangePicker = true }) {
                                 Icon(
-                                    imageVector = Icons.Default.DateRange,
+                                    imageVector = AppIcons.CalendarBlank,
                                     contentDescription = stringResource(R.string.filter_by_date_cd),
                                     tint = if (hasDateFilter) MaterialTheme.colorScheme.secondary
                                            else MaterialTheme.colorScheme.onSurface
@@ -213,7 +208,7 @@ fun RefillHistoryScreen(
                             ) {
                                 IconButton(onClick = { showSortMenu = true }) {
                                     Icon(
-                                        imageVector = Icons.Default.FilterList,
+                                        imageVector = AppIcons.Funnel,
                                         contentDescription = stringResource(R.string.sort),
                                         tint = if (hasNonDefaultSort) {
                                             MaterialTheme.colorScheme.secondary
@@ -407,7 +402,7 @@ fun RefillHistoryScreen(
                     ) {
                         IconButton(onClick = { showDateRangePicker = false }) {
                             Icon(
-                                Icons.Default.Close,
+                                AppIcons.X,
                                 contentDescription = stringResource(R.string.cancel)
                             )
                         }

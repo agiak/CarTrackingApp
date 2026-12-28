@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.transactions
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,11 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -112,7 +108,7 @@ internal fun FilterBottomSheet(
                     label = { Text(stringResource(R.string.refills)) },
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.LocalGasStation,
+                            imageVector = AppIcons.GasPump,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -129,7 +125,7 @@ internal fun FilterBottomSheet(
                     label = { Text(stringResource(R.string.services)) },
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Receipt,
+                            imageVector = AppIcons.Receipt,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.carlist.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -17,8 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -182,7 +181,7 @@ private fun CarPreviewRow(name: String, plate: String, odometer: String) {
                 .background(scheme.actionSecondary),
         ) {
             Icon(
-                imageVector = Icons.Default.DirectionsCar,
+                imageVector = AppIcons.CarProfile,
                 contentDescription = null,
                 tint = scheme.actionPrimary,
                 modifier = Modifier.size(20.dp),

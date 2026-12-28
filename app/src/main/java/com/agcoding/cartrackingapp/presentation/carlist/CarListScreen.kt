@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carlist
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -179,13 +176,13 @@ private fun CarListContent(
             horizontalPadding = horizontalPadding,
             actions = {
                 HeaderIconButton(
-                    icon = Icons.Default.Notifications,
+                    icon = AppIcons.Bell,
                     contentDescription = stringResource(R.string.tab_notifications_cd),
                     onClick = onNavigateToReminders,
                     showDot = hasReminders,
                 )
                 HeaderIconButton(
-                    icon = Icons.Default.AccountCircle,
+                    icon = AppIcons.UserCircle,
                     contentDescription = stringResource(R.string.tab_profile_cd),
                     onClick = onNavigateToProfile,
                 )
@@ -205,7 +202,7 @@ private fun CarListContent(
                     shape = RoundedCornerShape(dimens.radius.fab),
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.Add,
+                            imageVector = AppIcons.Plus,
                             contentDescription = null,
                         )
                     },

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.periodcomparison
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,11 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -245,7 +241,7 @@ private fun SwapButton(onSwap: () -> Unit) {
             .clickable(onClick = onSwap)
     ) {
         Icon(
-            imageVector = Icons.Default.SwapHoriz,
+            imageVector = AppIcons.ArrowsLeftRight,
             contentDescription = stringResource(R.string.period_comparison_swap),
             tint = scheme.actionPrimary,
             modifier = Modifier.size(20.dp)
@@ -385,9 +381,9 @@ private fun DeltaCell(metric: PeriodMetric, modifier: Modifier = Modifier) {
     ) {
         Icon(
             imageVector = when (metric.direction) {
-                ComparisonDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                ComparisonDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                ComparisonDirection.FLAT -> Icons.AutoMirrored.Filled.TrendingFlat
+                ComparisonDirection.UP -> AppIcons.TrendUp
+                ComparisonDirection.DOWN -> AppIcons.TrendDown
+                ComparisonDirection.FLAT -> AppIcons.ArrowRight
             },
             contentDescription = null,
             tint = tint,

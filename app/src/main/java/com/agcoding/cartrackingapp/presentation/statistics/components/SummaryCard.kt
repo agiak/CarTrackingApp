@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EuroSymbol
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,7 +85,7 @@ fun SummaryCard(
 private fun PreviewSummaryCard() {
     CarTrackingAppTheme(darkTheme = false) {
         SummaryCard(
-            icon = Icons.Default.EuroSymbol,
+            icon = AppIcons.CurrencyEur,
             title = "Total Cost",
             value = "€1,250.50",
             modifier = Modifier.padding(16.dp)
@@ -99,7 +98,7 @@ private fun PreviewSummaryCard() {
 private fun PreviewSummaryCardWithSubtitle() {
     CarTrackingAppTheme(darkTheme = false) {
         SummaryCard(
-            icon = Icons.Default.EuroSymbol,
+            icon = AppIcons.CurrencyEur,
             title = "Total Cost",
             value = "€2,840.75",
             subtitle = "Fuel + Expenses",
@@ -113,7 +112,7 @@ private fun PreviewSummaryCardWithSubtitle() {
 private fun PreviewSummaryCardDark() {
     CarTrackingAppTheme(darkTheme = true) {
         SummaryCard(
-            icon = Icons.Default.EuroSymbol,
+            icon = AppIcons.CurrencyEur,
             title = "Avg Consumption",
             value = "7.5 L/100km",
             modifier = Modifier.padding(16.dp)

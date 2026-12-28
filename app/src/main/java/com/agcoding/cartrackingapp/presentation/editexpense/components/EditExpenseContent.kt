@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.editexpense.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -218,7 +217,7 @@ private fun CategoryLockedNote() {
     val scheme = LocalAppColorScheme.current
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(horizontal = 4.dp)) {
         Icon(
-            imageVector = Icons.Default.Info,
+            imageVector = AppIcons.Info,
             contentDescription = null,
             tint = scheme.contentDisabled,
             modifier = Modifier
@@ -249,7 +248,7 @@ private fun FormError(message: String) {
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.Info,
+            imageVector = AppIcons.Info,
             contentDescription = null,
             tint = scheme.statusError,
             modifier = Modifier.size(18.dp)

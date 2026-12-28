@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.onboarding
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -24,10 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -194,7 +191,7 @@ private fun PromptContent(
     sampleSaved: Boolean = false,
     sampleError: String? = null,
 ) {
-    HeaderIcon(icon = Icons.Default.CloudDownload)
+    HeaderIcon(icon = AppIcons.CloudArrowDown)
 
     Spacer(modifier = Modifier.height(24.dp))
 
@@ -374,7 +371,7 @@ private fun SuccessContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Default.Check,
+            imageVector = AppIcons.Check,
             contentDescription = null,
             modifier = Modifier.size(52.dp),
             tint = Color.White
@@ -444,7 +441,7 @@ private fun ErrorContent(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Default.ErrorOutline,
+            imageVector = AppIcons.WarningCircle,
             contentDescription = null,
             modifier = Modifier.size(48.dp),
             tint = MaterialTheme.colorScheme.error

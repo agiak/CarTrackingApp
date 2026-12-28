@@ -2,15 +2,13 @@
 
 package com.agcoding.cartrackingapp.presentation.transactions
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -74,7 +72,7 @@ internal fun TransactionTypeFilterSheet(
                     label = { Text(stringResource(R.string.refills)) },
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.LocalGasStation,
+                            imageVector = AppIcons.GasPump,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -92,7 +90,7 @@ internal fun TransactionTypeFilterSheet(
                     label = { Text(stringResource(R.string.services)) },
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Receipt,
+                            imageVector = AppIcons.Receipt,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

@@ -1,10 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.statistics.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,7 +65,7 @@ fun InsightsPreviewCard(
             ) {
                 // Icon
                 Icon(
-                    imageVector = Icons.Default.Lightbulb,
+                    imageVector = AppIcons.Lightbulb,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)
@@ -107,7 +105,7 @@ fun InsightsPreviewCard(
 
             // Arrow icon
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                imageVector = AppIcons.ArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

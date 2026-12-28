@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.EuroSymbol
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,7 +72,7 @@ fun InteractiveLineChart(
 ) {
     if (dataPoints.isEmpty()) return
 
-    var selectedIndex by remember { mutableStateOf<Int?>(null) }
+    var selectedIndex by remember(dataPoints) { mutableStateOf<Int?>(null) }
     var animationProgress by remember { mutableStateOf(0f) }
     val animatedProgress by animateFloatAsState(
         targetValue = animationProgress,
@@ -115,7 +113,7 @@ fun InteractiveLineChart(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     border = null
                 ) {
                     Row(
@@ -302,7 +300,7 @@ fun InteractiveLineChart(
                                 path = fillPath,
                                 brush = Brush.verticalGradient(
                                     colors = listOf(
-                                        lineColor.copy(alpha = 0.3f),
+                                        lineColor.copy(alpha = 0.12f),
                                         lineColor.copy(alpha = 0.0f)
                                     ),
                                     startY = points.minOf { it.y },
@@ -315,7 +313,7 @@ fun InteractiveLineChart(
                         drawPath(
                             path = cubicPath,
                             color = lineColor,
-                            style = Stroke(width = 3.dp.toPx())
+                            style = Stroke(width = 2.dp.toPx())
                         )
 
                         // Draw points (circles) at each data point
@@ -423,7 +421,7 @@ private fun PreviewInteractiveLineChart() {
                 ChartDataPoint("Apr", 600.0, "600 km"),
                 ChartDataPoint("May", 550.0, "550 km")
             ),
-            tooltipIcon = androidx.compose.material.icons.Icons.Default.Route,
+            tooltipIcon = AppIcons.Path,
             modifier = Modifier.padding(16.dp)
         )
     }
@@ -437,7 +435,7 @@ private fun PreviewInteractiveLineChartSinglePoint() {
             dataPoints = listOf(
                 ChartDataPoint("Jan", 500.0, "500 km")
             ),
-            tooltipIcon = androidx.compose.material.icons.Icons.Default.Route,
+            tooltipIcon = AppIcons.Path,
             modifier = Modifier.padding(16.dp)
         )
     }
@@ -454,7 +452,7 @@ private fun PreviewInteractiveLineChartNoYAxis() {
                 ChartDataPoint("W3", 7.8, "7.8 L/100km"),
                 ChartDataPoint("W4", 7.4, "7.4 L/100km")
             ),
-            tooltipIcon = androidx.compose.material.icons.Icons.AutoMirrored.Filled.TrendingUp,
+            tooltipIcon = AppIcons.TrendUp,
             showYAxisLabels = false,
             modifier = Modifier.padding(16.dp)
         )
@@ -472,7 +470,7 @@ private fun PreviewInteractiveLineChartDark() {
                 ChartDataPoint("Mar", 135.0, "€135"),
                 ChartDataPoint("Apr", 180.0, "€180")
             ),
-            tooltipIcon = androidx.compose.material.icons.Icons.Default.EuroSymbol,
+            tooltipIcon = AppIcons.CurrencyEur,
             modifier = Modifier.padding(16.dp)
         )
     }

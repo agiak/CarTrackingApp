@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.editrefill.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -197,7 +195,7 @@ private fun EditContextRow(carName: String, carPlate: String) {
                 .background(scheme.categoryFuel.copy(alpha = 0.16f))
         ) {
             Icon(
-                imageVector = Icons.Default.LocalGasStation,
+                imageVector = AppIcons.GasPump,
                 contentDescription = null,
                 tint = scheme.categoryFuel,
                 modifier = Modifier.size(19.dp)
@@ -233,7 +231,7 @@ internal fun FormError(message: String) {
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.ErrorOutline,
+            imageVector = AppIcons.WarningCircle,
             contentDescription = null,
             tint = scheme.statusError,
             modifier = Modifier.size(18.dp)

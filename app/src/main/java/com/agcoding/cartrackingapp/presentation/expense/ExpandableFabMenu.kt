@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.expense
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -13,10 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +68,7 @@ fun ExpandableFabMenu(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     FabMenuItem(
-                        icon = Icons.Default.Receipt,
+                        icon = AppIcons.Receipt,
                         label = stringResource(R.string.fab_menu_expense),
                         onClick = {
                             onExpenseClick()
@@ -80,7 +77,7 @@ fun ExpandableFabMenu(
                     )
 
                     FabMenuItem(
-                        icon = Icons.Default.LocalGasStation,
+                        icon = AppIcons.GasPump,
                         label = stringResource(R.string.fab_menu_refill),
                         onClick = {
                             onRefillClick()
@@ -97,7 +94,7 @@ fun ExpandableFabMenu(
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = AppIcons.Plus,
                     contentDescription = stringResource(
                         if (isExpanded) R.string.fab_menu_close else R.string.fab_menu_open
                     ),
@@ -172,12 +169,12 @@ private fun PreviewFabMenuItems() {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             FabMenuItem(
-                icon = Icons.Default.Receipt,
+                icon = AppIcons.Receipt,
                 label = stringResource(R.string.fab_menu_expense),
                 onClick = {}
             )
             FabMenuItem(
-                icon = Icons.Default.LocalGasStation,
+                icon = AppIcons.GasPump,
                 label = stringResource(R.string.fab_menu_refill),
                 onClick = {}
             )
@@ -195,7 +192,7 @@ private fun PreviewFabMenuItemsDark() {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             FabMenuItem(
-                icon = Icons.Default.Receipt,
+                icon = AppIcons.Receipt,
                 label = stringResource(R.string.fab_menu_expense),
                 onClick = {}
             )

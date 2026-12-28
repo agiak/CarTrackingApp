@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.notifications
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Campaign
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,9 +73,9 @@ internal fun NotificationHistoryCard(
             ) {
                 Icon(
                     imageVector = if (isAnnouncement) {
-                        Icons.Default.Campaign
+                        AppIcons.Megaphone
                     } else {
-                        Icons.Default.Notifications
+                        AppIcons.Bell
                     },
                     contentDescription = null,
                     tint = accent,

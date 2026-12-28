@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -28,12 +29,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -105,7 +100,7 @@ fun MonthDetailsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -588,7 +583,7 @@ private fun InsightRow(
             if (showInfoIcon && onInfoClick != null) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(
-                    imageVector = Icons.Default.Info,
+                    imageVector = AppIcons.Info,
                     contentDescription = stringResource(R.string.info),
                     modifier = Modifier
                         .size(16.dp)
@@ -664,7 +659,7 @@ private fun InfoTooltip(
             ) {
                 // Info icon - smaller
                 Icon(
-                    imageVector = Icons.Default.Info,
+                    imageVector = AppIcons.Info,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(14.dp)
@@ -686,7 +681,7 @@ private fun InfoTooltip(
 
                 // Close button - smaller
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = AppIcons.X,
                     contentDescription = stringResource(R.string.close),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier
@@ -766,13 +761,13 @@ private fun PreviewStatItems() {
             StatItem(
                 label = stringResource(R.string.refills),
                 value = "214,50 €",
-                icon = Icons.Default.LocalGasStation,
+                icon = AppIcons.GasPump,
                 iconTint = MaterialTheme.colorScheme.primary
             )
             StatItem(
                 label = stringResource(R.string.expenses),
                 value = "120,00 €",
-                icon = Icons.Default.Receipt,
+                icon = AppIcons.Receipt,
                 iconTint = MaterialTheme.colorScheme.secondary
             )
         }

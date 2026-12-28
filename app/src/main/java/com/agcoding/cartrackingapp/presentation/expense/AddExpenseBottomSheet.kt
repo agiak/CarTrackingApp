@@ -1,4 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.expense
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
@@ -12,8 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -191,7 +190,7 @@ fun AddExpenseBottomSheet(
                 trailingIcon = {
                     IconButton(onClick = { viewModel.showDatePicker() }) {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarBlank,
                             contentDescription = stringResource(R.string.pick_date)
                         )
                     }

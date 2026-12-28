@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.widget
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -26,12 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -227,7 +222,7 @@ private fun WidgetConfigScreen(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Close,
+                imageVector = AppIcons.X,
                 contentDescription = stringResource(R.string.cancel),
                 tint = scheme.contentPrimary
             )
@@ -281,7 +276,7 @@ private fun WidgetConfigScreen(
 
             GroupedListContainer {
                 SwitchRow(
-                    icon = Icons.Default.LocalGasStation,
+                    icon = AppIcons.GasPump,
                     title = stringResource(R.string.widget_config_spend),
                     subtitle = stringResource(R.string.widget_config_spend_description),
                     checked = showSpend,
@@ -289,7 +284,7 @@ private fun WidgetConfigScreen(
                 )
                 GroupedDivider(startInset = false)
                 SwitchRow(
-                    icon = Icons.Default.Mic,
+                    icon = AppIcons.Microphone,
                     title = stringResource(R.string.widget_config_voice),
                     subtitle = stringResource(R.string.widget_config_voice_description),
                     checked = showVoice,
@@ -366,10 +361,10 @@ private fun WidgetPreview(data: WidgetData?, showSpend: Boolean, showVoice: Bool
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PreviewButton(Icons.Default.LocalGasStation, primary = true, modifier = Modifier.weight(1f))
-                PreviewButton(Icons.Default.Receipt, primary = false, modifier = Modifier.weight(1f))
+                PreviewButton(AppIcons.GasPump, primary = true, modifier = Modifier.weight(1f))
+                PreviewButton(AppIcons.Receipt, primary = false, modifier = Modifier.weight(1f))
                 if (showVoice) {
-                    PreviewButton(Icons.Default.Mic, primary = false, modifier = Modifier.weight(1f))
+                    PreviewButton(AppIcons.Microphone, primary = false, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -543,7 +538,7 @@ private fun NoCarsNotice() {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.DirectionsCar,
+                imageVector = AppIcons.CarProfile,
                 contentDescription = null,
                 tint = scheme.actionPrimary
             )

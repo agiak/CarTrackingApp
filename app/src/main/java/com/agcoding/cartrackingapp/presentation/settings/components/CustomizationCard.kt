@@ -1,10 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,14 +24,14 @@ fun CustomizationCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             // Expense Categories Row
             SettingsRow(
-                icon = Icons.Default.Category,
+                icon = AppIcons.Tag,
                 iconBackgroundColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.primary,
                 title = stringResource(R.string.customization_expense_categories),
                 subtitle = stringResource(R.string.customization_expense_categories_desc),
                 trailing = {
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = AppIcons.CaretRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.consumptiongraph.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,10 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,17 +34,17 @@ fun TrendCard(
     val context = LocalContext.current
     val (icon, color, text) = when (trend) {
         ConsumptionTrend.IMPROVING -> Triple(
-            Icons.AutoMirrored.Filled.TrendingDown,
+            AppIcons.TrendDown,
             MaterialTheme.colorScheme.tertiary,
             context.getString(R.string.trend_improving)
         )
         ConsumptionTrend.WORSENING -> Triple(
-            Icons.AutoMirrored.Filled.TrendingUp,
+            AppIcons.TrendUp,
             MaterialTheme.colorScheme.error,
             context.getString(R.string.trend_worsening)
         )
         ConsumptionTrend.STABLE -> Triple(
-            Icons.Default.Remove,
+            AppIcons.Minus,
             MaterialTheme.colorScheme.onSurface,
             context.getString(R.string.trend_stable)
         )

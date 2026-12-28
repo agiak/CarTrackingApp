@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cloud.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,11 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,13 +60,13 @@ fun DatabaseStatsCard(
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     StatTile(
-                        icon = Icons.Default.DirectionsCar,
+                        icon = AppIcons.CarProfile,
                         value = format.format(stats.cars),
                         label = stringResource(R.string.cloud_stats_cars),
                         accent = MaterialTheme.colorScheme.primary,
                     )
                     StatTile(
-                        icon = Icons.Default.LocalGasStation,
+                        icon = AppIcons.GasPump,
                         value = format.format(stats.refills),
                         label = stringResource(R.string.cloud_stats_refills),
                         accent = MaterialTheme.colorScheme.tertiary,
@@ -81,13 +77,13 @@ fun DatabaseStatsCard(
 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     StatTile(
-                        icon = Icons.Default.Payments,
+                        icon = AppIcons.Money,
                         value = format.format(stats.expenses),
                         label = stringResource(R.string.cloud_stats_expenses),
                         accent = MaterialTheme.colorScheme.secondary,
                     )
                     StatTile(
-                        icon = Icons.Default.Route,
+                        icon = AppIcons.Path,
                         value = format.format(stats.trips),
                         label = stringResource(R.string.cloud_stats_trips),
                         accent = MaterialTheme.colorScheme.primary,

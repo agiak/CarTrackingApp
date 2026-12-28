@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,12 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -104,7 +99,7 @@ fun OnboardingAccountPromptScreen(
             // the sync engine moves nothing, when there is nothing to
             // recommend and it goes neutral along with its wording.
             ChoiceCard(
-                icon = if (dataSyncAvailable) Icons.Default.CloudDone else Icons.Default.Info,
+                icon = if (dataSyncAvailable) AppIcons.CloudCheck else AppIcons.Info,
                 accent = if (dataSyncAvailable) {
                     scheme.actionPrimary
                 } else {
@@ -119,7 +114,7 @@ fun OnboardingAccountPromptScreen(
             )
 
             ChoiceCard(
-                icon = Icons.Default.PhoneAndroid,
+                icon = AppIcons.DeviceMobile,
                 accent = scheme.contentSecondary,
                 title = stringResource(R.string.onboarding_account_offline_title),
                 body = stringResource(R.string.onboarding_account_offline_body),
@@ -130,13 +125,13 @@ fun OnboardingAccountPromptScreen(
             PrimaryButton(
                 label = stringResource(R.string.cloud_sign_up_action),
                 onClick = onCreateAccount,
-                icon = Icons.Default.PersonAdd,
+                icon = AppIcons.UserPlus,
             )
 
             TonalButton(
                 label = stringResource(R.string.cloud_sign_in_action),
                 onClick = onSignIn,
-                icon = Icons.AutoMirrored.Filled.Login,
+                icon = AppIcons.SignIn,
             )
 
             AppTextButton(

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.settings
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,16 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.DeveloperMode
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -129,7 +120,7 @@ private fun SettingsScreenContent(
                 title = stringResource(R.string.settings),
                 actions = {
                     HeaderIconButton(
-                        icon = Icons.Default.Notifications,
+                        icon = AppIcons.Bell,
                         contentDescription = stringResource(R.string.tab_notifications_cd),
                         onClick = onNavigateToNotifications,
                     )
@@ -146,14 +137,14 @@ private fun SettingsScreenContent(
                         // "Dark, English" answers the question that sends most
                         // people in here without them having to go in.
                         subtitle = "${theme.displayName()} · ${language.displayName()}",
-                        icon = Icons.Outlined.Palette,
+                        icon = AppIcons.Palette,
                         onClick = onNavigateToAppearance,
                     )
                     GroupedDivider()
                     GroupedRow(
                         title = stringResource(R.string.settings_group_help_about_title),
                         subtitle = stringResource(R.string.settings_group_help_about_subtitle),
-                        icon = Icons.Outlined.Info,
+                        icon = AppIcons.Info,
                         accent = RowAccent.Service,
                         onClick = onNavigateToHelpAbout,
                     )
@@ -163,14 +154,14 @@ private fun SettingsScreenContent(
                     GroupedRow(
                         title = stringResource(R.string.settings_group_data_storage_title),
                         subtitle = stringResource(R.string.settings_group_data_storage_subtitle),
-                        icon = Icons.Outlined.Storage,
+                        icon = AppIcons.Database,
                         onClick = onNavigateToDataStorage,
                     )
                     GroupedDivider()
                     GroupedRow(
                         title = stringResource(R.string.settings_group_expense_categories_title),
                         subtitle = stringResource(R.string.settings_group_expense_categories_subtitle),
-                        icon = Icons.Outlined.Category,
+                        icon = AppIcons.Tag,
                         accent = RowAccent.Other,
                         onClick = onNavigateToExpenseCategories,
                     )
@@ -180,7 +171,7 @@ private fun SettingsScreenContent(
                     GroupedRow(
                         title = stringResource(R.string.settings_group_permissions_title),
                         subtitle = stringResource(R.string.settings_group_permissions_subtitle),
-                        icon = Icons.Outlined.Security,
+                        icon = AppIcons.ShieldCheck,
                         onClick = onNavigateToPermissions,
                     )
                     if (isDebugMode) {
@@ -188,7 +179,7 @@ private fun SettingsScreenContent(
                         GroupedRow(
                             title = stringResource(R.string.settings_group_developer_title),
                             subtitle = stringResource(R.string.settings_group_developer_subtitle),
-                            icon = Icons.Outlined.DeveloperMode,
+                            icon = AppIcons.BracketsCurly,
                             accent = RowAccent.Other,
                             onClick = onNavigateToDeveloper,
                         )
@@ -237,7 +228,7 @@ private fun AccountCard(isSignedIn: Boolean, onClick: () -> Unit) {
                     .background(scheme.actionSecondary),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Person,
+                    imageVector = AppIcons.User,
                     contentDescription = null,
                     tint = scheme.actionPrimary,
                     modifier = Modifier.size(24.dp),
@@ -271,7 +262,7 @@ private fun AccountCard(isSignedIn: Boolean, onClick: () -> Unit) {
 
             if (isSignedIn) {
                 Icon(
-                    imageVector = Icons.Default.ChevronRight,
+                    imageVector = AppIcons.CaretRight,
                     contentDescription = null,
                     tint = scheme.contentDisabled,
                     modifier = Modifier.size(20.dp),

@@ -4,43 +4,24 @@ import androidx.compose.ui.graphics.Color
 import kotlin.math.abs
 
 /**
- * The three spending categories as colors: fuel, service, everything else.
+ * The spending categories as colours: fuel, service, papers, everything else.
  *
- * They appear on the donut, the stacked cost bars, the legends and the dot on
- * a transaction's date tile, and they have to mean the same thing in all of
- * them — a user who learns that the wide band is fuel has learned it for the
- * whole app.
- *
- * The design hands these over as three fixed hues (amber / rose / lilac), but
- * fixed hues cannot be used here: the user picks their palette in Settings,
- * and a chart painted in somebody else's amber would be the one part of the
- * screen that ignores that choice. So only the *relationship* is taken from
- * the design — the angles between the three hues — and it is applied to
- * whatever primary the chosen palette provides. Fuel is the primary itself,
- * which is why the biggest share of every chart is always the accent colour
- * the user chose.
- *
- * Saturation and value come from the primary too, so a muted palette produces
- * three muted categories and a vivid one produces three vivid ones, rather
- * than two fixed pastels next to a colour that clashes with them.
+ * They mean the same thing on every chart and they do not follow the palette:
+ * somebody who has learned that the teal band is fuel keeps that when they
+ * change theme. They live only in charts; the text beside them stays ink.
  */
 val AppColorScheme.categoryFuel: Color
-    get() = actionPrimary
+    get() = if (isDark) Color(0xFF26A69A) else Color(0xFF009688)
 
-/** Rose in the reference palette: a touch backwards around the wheel. */
 val AppColorScheme.categoryService: Color
-    get() = actionPrimary.rotateHue(SERVICE_HUE_SHIFT)
+    get() = if (isDark) Color(0xFFE0692E) else Color(0xFFD9541E)
 
-/** Lilac in the reference palette: roughly opposite, and clearly neither. */
+/** Insurance, road tax, inspection: what the state and the insurer ask for. */
+val AppColorScheme.categoryPapers: Color
+    get() = if (isDark) Color(0xFF8F7CF0) else Color(0xFF5B3FD6)
+
 val AppColorScheme.categoryOther: Color
-    get() = actionPrimary.rotateHue(OTHER_HUE_SHIFT)
-
-/**
- * Measured from the reference palette so the three keep their spacing: its
- * amber sits at 33°, its rose at 347° and its lilac at 260°.
- */
-private const val SERVICE_HUE_SHIFT = -45f
-private const val OTHER_HUE_SHIFT = 227f
+    get() = if (isDark) Color(0xFF82938C) else Color(0xFF76857F)
 
 /**
  * [count] colours for a chart whose series are not a fixed set of categories —

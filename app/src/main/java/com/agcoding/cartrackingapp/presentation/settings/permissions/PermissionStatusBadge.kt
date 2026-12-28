@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.settings.permissions
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -21,9 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,7 +60,6 @@ import com.agcoding.cartrackingapp.util.PermissionUtil
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.AppSuccess
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import androidx.compose.material.icons.filled.Info
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 
 /**
@@ -87,7 +84,7 @@ internal fun PermissionStatusBadge(isGranted: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Default.Check,
+            imageVector = AppIcons.Check,
             contentDescription = null,
             tint = scheme.statusSuccess,
             modifier = Modifier.size(12.dp)

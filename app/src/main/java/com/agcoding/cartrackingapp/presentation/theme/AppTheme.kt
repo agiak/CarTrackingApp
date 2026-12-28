@@ -3,7 +3,6 @@ package com.agcoding.cartrackingapp.presentation.theme
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,10 +15,9 @@ import com.agcoding.cartrackingapp.shared.ui.tokens.AppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppShapes
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppTypography
 import com.agcoding.cartrackingapp.shared.ui.tokens.buildAppColorSchemeFromPrimary
-import com.agcoding.cartrackingapp.shared.ui.tokens.buildColorScheme
+import com.agcoding.cartrackingapp.shared.ui.tokens.caribooScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.toMaterial3ColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.brand.DefaultBrandTokens
-import com.agcoding.cartrackingapp.shared.ui.tokens.brand.OceanTealBrandTokens
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 
@@ -30,7 +28,7 @@ import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
  */
 @Composable
 fun AppTheme(
-    colorPalette: ColorPalette = ColorPalette.DEFAULT_BLUE,
+    colorPalette: ColorPalette = ColorPalette.OCEAN_TEAL,
     isDark: Boolean,
     content: @Composable () -> Unit,
 ) {
@@ -63,47 +61,25 @@ fun AppTheme(
  * copy of it in the widget, and two copies of a colour decision drift apart
  * the first time either is touched.
  *
- * BrandTokens for default/ocean, Material3 dynamic colour for SYSTEM on
- * Android 12+, and primary-tinting for every other palette.
+ * Every palette gives one accent and the roles are worked out from it; Cariboo's
+ * own teal is the exception, written out as the design system has it.
  */
 fun resolveAppColorScheme(
     context: Context,
     colorPalette: ColorPalette,
     isDark: Boolean,
 ): AppColorScheme = when {
-    colorPalette == ColorPalette.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-        val m3 = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        AppColorScheme(
-            backgroundPrimary      = m3.background,
-            backgroundSecondary    = m3.surfaceVariant,
-            // m3.surface is the background colour itself, so cards on it vanished.
-            backgroundCard         = m3.surfaceContainer,
-            backgroundOverlay      = Color.Black.copy(alpha = if (isDark) 0.6f else 0.4f),
-            contentPrimary         = m3.onBackground,
-            contentSecondary       = m3.onSurfaceVariant,
-            contentDisabled        = m3.onSurfaceVariant.copy(alpha = 0.5f),
-            actionPrimary          = m3.primary,
-            actionPrimaryHover     = m3.primaryContainer,
-            actionContent          = m3.onPrimary,
-            actionSecondary        = m3.primaryContainer,
-            actionSecondaryContent = m3.onPrimaryContainer,
-            // outline is Material's strong border; every card now carries this one.
-            borderDefault          = m3.outlineVariant,
-            borderFocused          = m3.primary,
-            borderStrong           = m3.outline,
-            statusSuccess          = if (isDark) Color(0xFF5DCAA5) else Color(0xFF1D9E75),
-            statusSuccessSubtle    = (if (isDark) Color(0xFF5DCAA5) else Color(0xFF1D9E75)).copy(alpha = 0.12f),
-            statusError            = m3.error,
-            statusErrorSubtle      = m3.error.copy(alpha = 0.12f),
-            statusWarning          = if (isDark) Color(0xFFFAC775) else Color(0xFFEF9F27),
-            statusWarningSubtle    = (if (isDark) Color(0xFFFAC775) else Color(0xFFEF9F27)).copy(alpha = 0.12f),
-        )
-    }
+    // The wallpaper's accent, put through the same rules as every other colour,
+    // so the header and the cards keep their contrast whatever the wallpaper is.
+    colorPalette == ColorPalette.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        buildAppColorSchemeFromPrimary(dynamicLightColorScheme(context).primary, isDark)
 
-    colorPalette == ColorPalette.SYSTEM ||
-        colorPalette == ColorPalette.DEFAULT_BLUE -> buildColorScheme(DefaultBrandTokens, isDark)
+    colorPalette == ColorPalette.DEFAULT_BLUE ->
+        buildAppColorSchemeFromPrimary(DefaultBrandTokens.primary400, isDark)
 
-    colorPalette == ColorPalette.OCEAN_TEAL -> buildColorScheme(OceanTealBrandTokens, isDark)
+    // Below Android 12 there is no wallpaper colour to follow.
+    colorPalette == ColorPalette.SYSTEM || colorPalette == ColorPalette.OCEAN_TEAL ->
+        caribooScheme(isDark)
 
     else -> buildAppColorSchemeFromPrimary(
         primary = colorPalette.primaryColor(isDark),

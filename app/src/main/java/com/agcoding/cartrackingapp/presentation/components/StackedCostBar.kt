@@ -49,11 +49,11 @@ fun StackedCostBar(
     segments: List<CostSegment>,
     modifier: Modifier = Modifier,
     height: Dp = LocalAppDimens.current.size.costBarHeight,
-    gap: Dp = 3.dp,
+    gap: Dp = 2.dp,
 ) {
     val scheme = LocalAppColorScheme.current
     val visible = segments.filter { it.value > 0.0 }
-    val shape = RoundedCornerShape(height / 2)
+    val shape = RoundedCornerShape(4.dp)
 
     if (visible.isEmpty()) {
         // Nothing spent yet. An empty track still says "this is where the
@@ -63,7 +63,7 @@ fun StackedCostBar(
                 .fillMaxWidth()
                 .height(height)
                 .clip(shape)
-                .background(scheme.backgroundSecondary),
+                .background(scheme.surfaceTrack),
         )
         return
     }

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,12 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -226,9 +221,9 @@ private fun TrendPill(trend: Double, value: Double) {
         else -> scheme.categoryService
     }
     val icon = when {
-        flat -> Icons.AutoMirrored.Filled.TrendingFlat
-        trend < 0 -> Icons.AutoMirrored.Filled.TrendingDown
-        else -> Icons.AutoMirrored.Filled.TrendingUp
+        flat -> AppIcons.ArrowRight
+        trend < 0 -> AppIcons.TrendDown
+        else -> AppIcons.TrendUp
     }
     val sign = if (trend < 0) "−" else "+"
     val text = if (flat) "±${percent.formatNumber(1)}%" else "$sign${percent.formatNumber(1)}%"
@@ -328,7 +323,7 @@ private fun LowDataWarning() {
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.WarningAmber,
+            imageVector = AppIcons.Warning,
             contentDescription = null,
             tint = scheme.statusWarning,
             modifier = Modifier.size(18.dp)
@@ -347,7 +342,7 @@ private fun TipRow(tip: String) {
     val scheme = LocalAppColorScheme.current
     Row(verticalAlignment = Alignment.Top) {
         Icon(
-            imageVector = Icons.Default.Lightbulb,
+            imageVector = AppIcons.Lightbulb,
             contentDescription = null,
             tint = scheme.actionPrimary,
             modifier = Modifier

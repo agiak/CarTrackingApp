@@ -60,7 +60,7 @@ fun OnboardingThemeScreen(
     val uiState by settingsViewModel.uiState.collectAsState()
     val selectedPalette by settingsViewModel.colorPalettePreferences
         .selectedPaletteFlow
-        .collectAsState(initial = ColorPalette.SYSTEM)
+        .collectAsState(initial = ColorPalette.OCEAN_TEAL)
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
         val isTablet = DeviceUtils.isTablet()

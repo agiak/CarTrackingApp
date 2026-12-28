@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cardetails.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -157,7 +156,7 @@ fun EditCarDialog(
                     readOnly = true,
                     trailingIcon = {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarBlank,
                             contentDescription = stringResource(R.string.edit_car_cd_select_date)
                         )
                     },
@@ -175,7 +174,7 @@ fun EditCarDialog(
                     readOnly = true,
                     trailingIcon = {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarBlank,
                             contentDescription = stringResource(R.string.edit_car_cd_select_date)
                         )
                     },
@@ -193,7 +192,7 @@ fun EditCarDialog(
                     readOnly = true,
                     trailingIcon = {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarBlank,
                             contentDescription = stringResource(R.string.edit_car_cd_select_date)
                         )
                     },

@@ -1,4 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.editcar
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -66,7 +64,7 @@ fun EditCarScreen(
                         navigationIcon = {
                             IconButton(onClick = onNavigateBack) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    imageVector = AppIcons.ArrowLeft,
                                     contentDescription = stringResource(R.string.back)
                                 )
                             }
@@ -128,7 +126,7 @@ fun EditCarScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -158,7 +156,7 @@ fun EditCarScreen(
                         enabled = name.isNotBlank() && licensePlate.isNotBlank() && odometer.isNotBlank()
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = AppIcons.Check,
                             contentDescription = stringResource(R.string.save_label)
                         )
                     }

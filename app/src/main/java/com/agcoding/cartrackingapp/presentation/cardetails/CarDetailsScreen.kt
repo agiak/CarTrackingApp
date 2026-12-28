@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cardetails
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -32,17 +33,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -140,7 +130,7 @@ fun CarDetailsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -149,7 +139,7 @@ fun CarDetailsScreen(
                     Box {
                         IconButton(onClick = { showOverflowMenu = true }) {
                             Icon(
-                                imageVector = Icons.Default.MoreVert,
+                                imageVector = AppIcons.DotsThreeVertical,
                                 contentDescription = stringResource(R.string.more_options)
                             )
                         }
@@ -159,13 +149,13 @@ fun CarDetailsScreen(
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.edit_car)) },
-                                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                leadingIcon = { Icon(AppIcons.PencilSimple, contentDescription = null) },
                                 onClick = { showOverflowMenu = false; onEditCarClick() }
                             )
                             if (!isDefault) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.set_as_default)) },
-                                    leadingIcon = { Icon(Icons.Default.Star, contentDescription = null) },
+                                    leadingIcon = { Icon(AppIcons.Star, contentDescription = null) },
                                     onClick = {
                                         showOverflowMenu = false
                                         viewModel.setDefaultCar()
@@ -175,14 +165,14 @@ fun CarDetailsScreen(
                             }
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.view_attachments)) },
-                                leadingIcon = { Icon(Icons.Default.AttachFile, contentDescription = null) },
+                                leadingIcon = { Icon(AppIcons.Paperclip, contentDescription = null) },
                                 onClick = { showOverflowMenu = false; onViewAttachments() }
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = {
                                     Icon(
-                                        Icons.Default.Delete,
+                                        AppIcons.Trash,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error
                                     )
@@ -402,7 +392,7 @@ fun CarDetailsScreen(
                                         modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
-                                            imageVector = androidx.compose.material.icons.Icons.Default.Add,
+                                            imageVector = AppIcons.Plus,
                                             contentDescription = stringResource(R.string.create_trip),
                                             tint = MaterialTheme.colorScheme.primary
                                         )
@@ -656,7 +646,7 @@ fun TripCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.Flag,
+                    imageVector = AppIcons.Flag,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(20.dp)
@@ -723,12 +713,12 @@ private fun SpeedDialFab(
             ) {
                 MiniSpeedDialItem(
                     label = stringResource(R.string.add_expense_title),
-                    icon = Icons.Default.Receipt,
+                    icon = AppIcons.Receipt,
                     onClick = onAddExpense
                 )
                 MiniSpeedDialItem(
                     label = stringResource(R.string.add_refill_fab_label),
-                    icon = Icons.Default.LocalGasStation,
+                    icon = AppIcons.GasPump,
                     onClick = onAddRefill
                 )
             }
@@ -748,7 +738,7 @@ private fun SpeedDialFab(
             containerColor = MaterialTheme.colorScheme.primary
         ) {
             Icon(
-                imageVector = Icons.Default.Add,
+                imageVector = AppIcons.Plus,
                 contentDescription = if (expanded) stringResource(R.string.close) else stringResource(R.string.fab_open_cd),
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.rotate(rotation)

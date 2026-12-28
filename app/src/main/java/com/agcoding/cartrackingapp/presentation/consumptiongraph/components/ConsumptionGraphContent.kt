@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.consumptiongraph.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -133,7 +132,7 @@ fun ConsumptionGraphContent(
                                         formattedValue = "${dataPoint.averageConsumption.formatNumber(1)} L/100km"
                                     )
                                 },
-                                tooltipIcon = Icons.AutoMirrored.Filled.TrendingUp,
+                                tooltipIcon = AppIcons.TrendUp,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -218,7 +217,7 @@ fun ConsumptionGraphContent(
                                 formattedValue = "${dataPoint.averageConsumption.formatNumber(1)} L/100km"
                             )
                         },
-                        tooltipIcon = Icons.AutoMirrored.Filled.TrendingUp,
+                        tooltipIcon = AppIcons.TrendUp,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

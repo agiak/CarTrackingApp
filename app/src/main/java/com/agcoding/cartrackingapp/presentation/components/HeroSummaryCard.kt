@@ -54,21 +54,21 @@ fun HeroSummaryCard(
 ) {
     val scheme = LocalAppColorScheme.current
     val dimens = LocalAppDimens.current
-    val ink = scheme.actionContent
+    val ink = scheme.onStage
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(dimens.radius.hero))
-            .background(scheme.actionPrimary)
+            .background(scheme.stage)
             .padding(20.dp),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.bodyMedium,
             // Not full strength: the label names the figure, it is not the
             // figure, and at full opacity on a saturated fill the two compete.
-            color = ink.copy(alpha = 0.75f),
+            color = scheme.stageMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -86,8 +86,8 @@ fun HeroSummaryCard(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = trailing,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = ink.copy(alpha = 0.75f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.stageMuted,
                     maxLines = 1,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
@@ -98,7 +98,7 @@ fun HeroSummaryCard(
             Text(
                 text = caption,
                 style = MaterialTheme.typography.bodySmall,
-                color = ink.copy(alpha = 0.75f),
+                color = scheme.stageMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

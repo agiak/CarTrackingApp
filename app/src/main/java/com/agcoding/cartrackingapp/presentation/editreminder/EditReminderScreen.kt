@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.editreminder
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -93,7 +90,7 @@ fun EditReminderScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -152,14 +149,14 @@ fun EditReminderScreen(
                             if (reminderDate != null) {
                                 IconButton(onClick = { viewModel.clearReminderDate() }) {
                                     Icon(
-                                        imageVector = Icons.Default.Clear,
+                                        imageVector = AppIcons.X,
                                         contentDescription = stringResource(R.string.clear)
                                     )
                                 }
                             }
                             IconButton(onClick = { viewModel.showDatePicker() }) {
                                 Icon(
-                                    imageVector = Icons.Default.CalendarToday,
+                                    imageVector = AppIcons.CalendarBlank,
                                     contentDescription = stringResource(R.string.select_date)
                                 )
                             }

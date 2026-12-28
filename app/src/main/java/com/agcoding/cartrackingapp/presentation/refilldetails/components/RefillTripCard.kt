@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refilldetails.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,7 +74,7 @@ fun RefillTripCard(
                 )
         ) {
             Icon(
-                imageVector = Icons.Default.Map,
+                imageVector = AppIcons.MapTrifold,
                 contentDescription = null,
                 tint = if (assigned) scheme.actionPrimary else scheme.contentSecondary,
                 modifier = Modifier.size(18.dp)
@@ -100,7 +98,7 @@ fun RefillTripCard(
         }
         Spacer(Modifier.width(8.dp))
         Icon(
-            imageVector = Icons.Default.ChevronRight,
+            imageVector = AppIcons.CaretRight,
             contentDescription = null,
             tint = scheme.contentDisabled,
             modifier = Modifier.size(20.dp)

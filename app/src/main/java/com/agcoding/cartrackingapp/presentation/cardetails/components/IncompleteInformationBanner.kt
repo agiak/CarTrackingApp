@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.cardetails.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -11,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,7 +59,7 @@ fun IncompleteInformationBanner(
                         border = null
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
+                            imageVector = AppIcons.PencilSimple,
                             contentDescription = null,
                             modifier = Modifier
                                 .size(40.dp)

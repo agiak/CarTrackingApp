@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.tripslist
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -71,7 +68,7 @@ fun TripsListScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -84,7 +81,7 @@ fun TripsListScreen(
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = AppIcons.Plus,
                     contentDescription = stringResource(R.string.create_trip)
                 )
             }
@@ -127,7 +124,7 @@ fun TripsListScreen(
                         )
                         Button(onClick = onCreateTripClick) {
                             Icon(
-                                imageVector = Icons.Default.Add,
+                                imageVector = AppIcons.Plus,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )

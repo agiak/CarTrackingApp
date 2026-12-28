@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,7 +76,7 @@ fun SpreadsheetImportCard(
                     .background(scheme.actionPrimary.copy(alpha = 0.16f))
             ) {
                 Icon(
-                    imageVector = Icons.Default.Upload,
+                    imageVector = AppIcons.UploadSimple,
                     contentDescription = null,
                     tint = scheme.actionPrimary,
                     modifier = Modifier.size(19.dp)
@@ -120,7 +118,7 @@ fun SpreadsheetImportCard(
             },
             onClick = onGenerateSample,
             enabled = !busy,
-            icon = Icons.Default.Download,
+            icon = AppIcons.DownloadSimple,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(10.dp))
@@ -129,7 +127,7 @@ fun SpreadsheetImportCard(
             onClick = onImport,
             enabled = !busy,
             isBusy = isImporting,
-            icon = Icons.Default.Upload,
+            icon = AppIcons.UploadSimple,
             modifier = Modifier.fillMaxWidth()
         )
 

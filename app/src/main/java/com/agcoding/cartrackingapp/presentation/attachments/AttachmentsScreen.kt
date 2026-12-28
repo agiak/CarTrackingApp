@@ -1,4 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.attachments
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
@@ -19,10 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -166,7 +163,7 @@ fun AttachmentsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -187,7 +184,7 @@ fun AttachmentsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.AttachFile,
+                        imageVector = AppIcons.Paperclip,
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
@@ -201,7 +198,7 @@ fun AttachmentsScreen(
                         onClick = { filePickerLauncher.launch("*/*") }
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
+                            imageVector = AppIcons.Plus,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -419,7 +416,7 @@ private fun DropZone(onClick: () -> Unit) {
             .clickable(onClick = onClick),
     ) {
         Icon(
-            imageVector = Icons.Default.Add,
+            imageVector = AppIcons.Plus,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size(26.dp),

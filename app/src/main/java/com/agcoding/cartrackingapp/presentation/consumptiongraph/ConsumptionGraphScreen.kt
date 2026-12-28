@@ -1,13 +1,10 @@
 package com.agcoding.cartrackingapp.presentation.consumptiongraph
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -58,7 +55,7 @@ fun ConsumptionGraphScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -68,7 +65,7 @@ fun ConsumptionGraphScreen(
                     if (allCars.size > 1) {
                         IconButton(onClick = { viewModel.showCarFilter() }) {
                             Icon(
-                                imageVector = Icons.Default.DirectionsCar,
+                                imageVector = AppIcons.CarProfile,
                                 contentDescription = stringResource(R.string.all_cars),
                                 modifier = Modifier.size(24.dp)
                             )
@@ -78,7 +75,7 @@ fun ConsumptionGraphScreen(
                     // Period selector button
                     IconButton(onClick = { viewModel.showPeriodSelector() }) {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarBlank,
                             contentDescription = stringResource(R.string.date_filter_title),
                             modifier = Modifier.size(24.dp)
                         )

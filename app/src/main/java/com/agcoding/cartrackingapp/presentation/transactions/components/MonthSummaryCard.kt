@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.transactions.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,7 +84,7 @@ fun MonthSummaryCard(
             modifier = Modifier.fillMaxWidth(),
         ) {
             if (onPrevious != null) {
-                StepArrow(Icons.Default.ChevronLeft, ink, enabled = true, onClick = onPrevious)
+                StepArrow(AppIcons.CaretLeft, ink, enabled = true, onClick = onPrevious)
             }
             Text(
                 text = periodLabel,
@@ -97,7 +95,7 @@ fun MonthSummaryCard(
                 modifier = Modifier.padding(horizontal = 10.dp),
             )
             if (onNext != null) {
-                StepArrow(Icons.Default.ChevronRight, ink, enabled = nextEnabled, onClick = onNext)
+                StepArrow(AppIcons.CaretRight, ink, enabled = nextEnabled, onClick = onNext)
             }
         }
 

@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refilldetails
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -10,10 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -108,7 +105,7 @@ fun RefillDetailsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -116,13 +113,13 @@ fun RefillDetailsScreen(
                 actions = {
                     IconButton(onClick = onEditClick) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
+                            imageVector = AppIcons.PencilSimple,
                             contentDescription = stringResource(R.string.edit)
                         )
                     }
                     IconButton(onClick = { viewModel.showDeleteDialog() }) {
                         Icon(
-                            imageVector = Icons.Default.Delete,
+                            imageVector = AppIcons.Trash,
                             contentDescription = stringResource(R.string.delete),
                             tint = MaterialTheme.colorScheme.error
                         )
@@ -231,7 +228,7 @@ fun RefillDetailsScreen(
                 message = stringResource(R.string.delete_refill_confirm),
                 confirmLabel = stringResource(R.string.delete),
                 dismissLabel = stringResource(R.string.cancel),
-                icon = Icons.Default.Delete,
+                icon = AppIcons.Trash,
                 destructive = true,
                 // Deletes on confirm, rather than after an undo snackbar has
                 // run its course. That snackbar was shown by this screen and

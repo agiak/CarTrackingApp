@@ -1,15 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.QueryStats
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.QueryStats
-import androidx.compose.material.icons.outlined.Receipt
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.agcoding.cartrackingapp.R
 
@@ -21,29 +13,29 @@ sealed class BottomNavItem(
 ) {
     object Cars : BottomNavItem(
         route = "cars",
-        selectedIcon = Icons.Filled.DirectionsCar,
-        unselectedIcon = Icons.Outlined.DirectionsCar,
+        selectedIcon = AppIcons.CarProfileFill,
+        unselectedIcon = AppIcons.CarProfile,
         labelResId = R.string.nav_cars
     )
 
     object Transactions : BottomNavItem(
         route = "transactions",
-        selectedIcon = Icons.Filled.Receipt,
-        unselectedIcon = Icons.Outlined.Receipt,
+        selectedIcon = AppIcons.Receipt,
+        unselectedIcon = AppIcons.Receipt,
         labelResId = R.string.nav_transactions
     )
 
     object Statistics : BottomNavItem(
         route = "statistics_tab",
-        selectedIcon = Icons.Filled.QueryStats,
-        unselectedIcon = Icons.Outlined.QueryStats,
+        selectedIcon = AppIcons.ChartBarFill,
+        unselectedIcon = AppIcons.ChartBar,
         labelResId = R.string.nav_statistics
     )
 
     object Settings : BottomNavItem(
         route = "settings",
-        selectedIcon = Icons.Filled.Settings,
-        unselectedIcon = Icons.Outlined.Settings,
+        selectedIcon = AppIcons.GearSix,
+        unselectedIcon = AppIcons.GearSix,
         labelResId = R.string.nav_settings
     )
 }

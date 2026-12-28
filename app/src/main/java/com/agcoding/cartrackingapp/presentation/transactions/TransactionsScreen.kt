@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.transactions
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,13 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -200,18 +194,18 @@ private fun TransactionsContent(
                         title = stringResource(R.string.nav_transactions),
                         actions = {
                             HeaderIconButton(
-                                icon = Icons.Default.CalendarMonth,
+                                icon = AppIcons.CalendarBlank,
                                 contentDescription = stringResource(R.string.date_filter_title),
                                 onClick = onOpenDateSheet,
                                 showDot = filter.dateFilter.isActive,
                             )
                             HeaderIconButton(
-                                icon = Icons.AutoMirrored.Filled.Sort,
+                                icon = AppIcons.SortAscending,
                                 contentDescription = stringResource(R.string.sort),
                                 onClick = onOpenSortSheet,
                             )
                             HeaderIconButton(
-                                icon = Icons.Default.FilterList,
+                                icon = AppIcons.Funnel,
                                 contentDescription = stringResource(R.string.filter),
                                 onClick = onOpenFilterSheet,
                                 showDot = !filter.showRefills || !filter.showExpenses ||
@@ -291,9 +285,9 @@ private fun TransactionsContent(
                         }
                         val icon = when {
                             data is TransactionWithData.RefillTransaction ->
-                                Icons.Default.LocalGasStation
-                            isService -> Icons.Default.Build
-                            else -> Icons.Default.Receipt
+                                AppIcons.GasPump
+                            isService -> AppIcons.Wrench
+                            else -> AppIcons.Receipt
                         }
                         val stamp = data.transaction.timestamp.toStamp()
 
@@ -368,7 +362,7 @@ private fun EmptyTransactions(
         modifier = modifier.fillMaxWidth(),
     ) {
         Icon(
-            imageVector = Icons.Default.Receipt,
+            imageVector = AppIcons.Receipt,
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             tint = LocalAppColorScheme.current.contentDisabled,
@@ -388,7 +382,7 @@ private fun EmptyTransactions(
             Spacer(Modifier.height(4.dp))
             Button(onClick = { defaultCarId.let(onAddRefill) }) {
                 Icon(
-                    imageVector = Icons.Default.LocalGasStation,
+                    imageVector = AppIcons.GasPump,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
@@ -397,7 +391,7 @@ private fun EmptyTransactions(
             }
             OutlinedButton(onClick = { defaultCarId.let(onAddExpense) }) {
                 Icon(
-                    imageVector = Icons.Default.Receipt,
+                    imageVector = AppIcons.Receipt,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )

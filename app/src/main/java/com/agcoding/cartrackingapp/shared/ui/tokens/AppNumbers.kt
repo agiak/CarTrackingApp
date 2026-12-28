@@ -1,28 +1,18 @@
 package com.agcoding.cartrackingapp.shared.ui.tokens
 
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
  * Figures.
  *
- * The redesign treats numbers as a separate voice from text, and for a good
- * reason rather than a decorative one: almost every number in this app sits in
- * a column, a legend or a tile that updates in place. Proportional digits make
- * those jump sideways as the value changes — a total ticking from 988 to 1.012
- * shifts the decimal point and the eye has to find it again.
- *
- * The design asks for IBM Plex Mono. That would mean shipping a font file,
- * which is not something to add on the way past, so these use the platform's
- * monospace family and ask for tabular figures on top. Swapping in Plex later
- * means changing [NumberFamily] and nothing else.
+ * Almost every number in this app sits in a column, a legend or a tile that
+ * updates in place, so they all ask for tabular digits: a total ticking from
+ * 988 to 1.012 keeps its decimal point where it was. The face is the same as
+ * the text's; size and weight are what set a figure apart.
  */
-private val NumberFamily = FontFamily.Monospace
-
-/** Belt and braces: harmless on a monospace face, load-bearing if one is swapped in. */
-private const val TabularFigures = "tnum"
+private val NumberFamily = Commissioner
 
 object AppNumbers {
 

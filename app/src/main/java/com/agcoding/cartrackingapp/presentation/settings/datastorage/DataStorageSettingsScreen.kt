@@ -1,4 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.settings.datastorage
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
@@ -15,13 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -198,7 +192,7 @@ fun DataStorageSettingsScreen(
             message = stringResource(R.string.import_data_confirm),
             confirmLabel = stringResource(R.string.import_action),
             dismissLabel = stringResource(R.string.cancel),
-            icon = Icons.Default.Upload,
+            icon = AppIcons.UploadSimple,
             // Replacing everything is destructive even though the word is
             // "import" — the dialog should look like what it does.
             destructive = true,
@@ -219,7 +213,7 @@ fun DataStorageSettingsScreen(
             message = stringResource(R.string.clear_all_data_confirm),
             confirmLabel = stringResource(R.string.clear),
             dismissLabel = stringResource(R.string.cancel),
-            icon = Icons.Default.DeleteForever,
+            icon = AppIcons.Trash,
             destructive = true,
             onConfirm = {
                 showClearConfirmDialog = false
@@ -243,7 +237,7 @@ fun DataStorageSettingsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -325,7 +319,7 @@ fun DataStorageSettingsScreen(
 
             StyledCard(modifier = Modifier.fillMaxWidth()) {
                 SettingsRow(
-                    icon = Icons.Default.Delete,
+                    icon = AppIcons.Trash,
                     iconBackgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
                     iconTint = MaterialTheme.colorScheme.error,
                     title = stringResource(R.string.recently_deleted),
@@ -333,7 +327,7 @@ fun DataStorageSettingsScreen(
                     onClick = onNavigateToTrash,
                     trailing = {
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            imageVector = AppIcons.CaretRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -370,7 +364,7 @@ private fun ImportFormatsNote() {
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.Description,
+            imageVector = AppIcons.FileText,
             contentDescription = null,
             tint = scheme.contentSecondary,
             modifier = Modifier.size(18.dp)

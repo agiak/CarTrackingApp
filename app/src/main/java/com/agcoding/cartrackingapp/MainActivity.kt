@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val systemInDarkTheme = isSystemInDarkTheme()
             val themeOverride by themePreferences.isDarkModeOverrideFlow.collectAsState(initial = null)
-            val selectedPalette by colorPalettePreferences.selectedPaletteFlow.collectAsState(initial = com.agcoding.cartrackingapp.data.preferences.ColorPalette.SYSTEM)
+            val selectedPalette by colorPalettePreferences.selectedPaletteFlow.collectAsState(initial = com.agcoding.cartrackingapp.data.preferences.ColorPalette.OCEAN_TEAL)
             val dbStatus by databaseHealthChecker.status.collectAsState()
 
             LaunchedEffect(Unit) {

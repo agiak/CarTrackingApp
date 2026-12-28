@@ -1,14 +1,12 @@
 package com.agcoding.cartrackingapp.presentation.notifications.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,7 +81,7 @@ fun ReminderDetailRow(
 private fun PreviewReminderDetailRowDateNormal() {
     CarTrackingAppTheme(darkTheme = false) {
         ReminderDetailRow(
-            icon = Icons.Default.CalendarToday,
+            icon = AppIcons.CalendarBlank,
             label = "Reminder Date",
             value = "15 Feb 2026",
             additionalInfo = "In 19 days",
@@ -97,7 +95,7 @@ private fun PreviewReminderDetailRowDateNormal() {
 private fun PreviewReminderDetailRowDateUrgent() {
     CarTrackingAppTheme(darkTheme = false) {
         ReminderDetailRow(
-            icon = Icons.Default.CalendarToday,
+            icon = AppIcons.CalendarBlank,
             label = "Reminder Date",
             value = "30 Jan 2026",
             additionalInfo = "In 3 days",
@@ -111,7 +109,7 @@ private fun PreviewReminderDetailRowDateUrgent() {
 private fun PreviewReminderDetailRowMileage() {
     CarTrackingAppTheme(darkTheme = false) {
         ReminderDetailRow(
-            icon = Icons.Default.Speed,
+            icon = AppIcons.Gauge,
             label = "Reminder Mileage",
             value = "50,000 km",
             additionalInfo = "1,500 km remaining",
@@ -125,7 +123,7 @@ private fun PreviewReminderDetailRowMileage() {
 private fun PreviewReminderDetailRowDark() {
     CarTrackingAppTheme(darkTheme = true) {
         ReminderDetailRow(
-            icon = Icons.Default.Speed,
+            icon = AppIcons.Gauge,
             label = "Reminder Mileage",
             value = "48,500 km",
             additionalInfo = "Target reached",

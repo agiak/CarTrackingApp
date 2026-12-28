@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.distancegraph
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -23,11 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -114,7 +110,7 @@ internal fun DistanceGraphContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Navigation,
+                            imageVector = AppIcons.RoadHorizon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
@@ -157,7 +153,7 @@ internal fun DistanceGraphContent(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Navigation,
+                                imageVector = AppIcons.RoadHorizon,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
@@ -246,7 +242,7 @@ internal fun DistanceGraphContent(
                                             formattedValue = "${monthData.distance.formatNumber(0)} km"
                                         )
                                     },
-                                    tooltipIcon = Icons.Default.Navigation,
+                                    tooltipIcon = AppIcons.RoadHorizon,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -308,7 +304,7 @@ internal fun DistanceGraphContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Navigation,
+                        imageVector = AppIcons.RoadHorizon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
@@ -351,7 +347,7 @@ internal fun DistanceGraphContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Navigation,
+                            imageVector = AppIcons.RoadHorizon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
@@ -439,7 +435,7 @@ internal fun DistanceGraphContent(
                                     formattedValue = "${monthData.distance.formatNumber(0)} km"
                                 )
                             },
-                            tooltipIcon = Icons.Default.Navigation,
+                            tooltipIcon = AppIcons.RoadHorizon,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

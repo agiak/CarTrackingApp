@@ -49,12 +49,12 @@ fun FailureNotice(
     // The strip, not the card under it. statusErrorSubtle is the error colour
     // at 12% over [surface], so that is what the viewer sees — and the badge
     // rings and the wallet's pocket are cut out of what the viewer sees.
-    val brand = rememberBrandColors(surface = lerp(surface, scheme.statusError, 0.12f))
+    val brand = rememberBrandColors(surface = scheme.statusErrorSubtle)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(scheme.statusErrorSubtle, RoundedCornerShape(14.dp))
+            .background(scheme.statusErrorSubtle, RoundedCornerShape(20.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -76,7 +76,7 @@ fun FailureNotice(
         Text(
             text = message,
             style = MaterialTheme.typography.bodySmall,
-            color = scheme.statusError,
+            color = scheme.onErrorContainer,
         )
     }
 }

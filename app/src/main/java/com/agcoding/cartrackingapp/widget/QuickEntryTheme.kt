@@ -29,7 +29,7 @@ fun QuickEntryTheme(content: @Composable () -> Unit) {
     val paletteFlow = remember(app) { ColorPalettePreferences(app).selectedPaletteFlow }
     val overrideFlow = remember(app) { ThemePreferences(app).isDarkModeOverrideFlow }
 
-    val palette by paletteFlow.collectAsState(initial = ColorPalette.SYSTEM)
+    val palette by paletteFlow.collectAsState(initial = ColorPalette.OCEAN_TEAL)
     val override by overrideFlow.collectAsState(initial = null)
 
     AppTheme(

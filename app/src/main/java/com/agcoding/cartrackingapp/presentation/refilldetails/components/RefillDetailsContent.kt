@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.refilldetails.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,19 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.EuroSymbol
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Notes
-import androidx.compose.material.icons.filled.Route
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -171,7 +159,7 @@ private fun CarRow(car: Car?) {
                 .background(scheme.categoryFuel.copy(alpha = 0.16f))
         ) {
             Icon(
-                imageVector = Icons.Default.LocalGasStation,
+                imageVector = AppIcons.GasPump,
                 contentDescription = null,
                 tint = scheme.categoryFuel,
                 modifier = Modifier.size(20.dp)
@@ -313,9 +301,9 @@ private fun ConsumptionVerdict(consumption: Double, average: Double) {
         else -> scheme.categoryService
     }
     val icon = when {
-        onPar -> Icons.AutoMirrored.Filled.TrendingFlat
-        better -> Icons.AutoMirrored.Filled.TrendingDown
-        else -> Icons.AutoMirrored.Filled.TrendingUp
+        onPar -> AppIcons.ArrowRight
+        better -> AppIcons.TrendDown
+        else -> AppIcons.TrendUp
     }
     val label = when {
         onPar -> stringResource(R.string.refill_details_consumption_on_par)
@@ -353,14 +341,14 @@ private fun MetricTiles(refill: FuelRefill) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricTile(
-                icon = Icons.Default.WaterDrop,
+                icon = AppIcons.Drop,
                 label = stringResource(R.string.metric_fuel_volume),
                 value = refill.litersAdded.formatNumber(1),
                 unit = "L",
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                icon = Icons.Default.EuroSymbol,
+                icon = AppIcons.CurrencyEur,
                 label = stringResource(R.string.metric_price_per_liter),
                 value = refill.pricePerLiter.formatNumber(3),
                 unit = "€",
@@ -370,14 +358,14 @@ private fun MetricTiles(refill: FuelRefill) {
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricTile(
-                icon = Icons.Default.Route,
+                icon = AppIcons.Path,
                 label = stringResource(R.string.metric_trip_distance),
                 value = refill.tripDistance.formatNumber(0),
                 unit = "km",
                 modifier = Modifier.weight(1f)
             )
             MetricTile(
-                icon = Icons.Default.Speed,
+                icon = AppIcons.Gauge,
                 label = stringResource(R.string.odometer),
                 value = refill.odometerReading.formatNumber(0),
                 unit = "km",
@@ -452,14 +440,14 @@ private fun DetailsSection(
         Spacer(Modifier.height(10.dp))
         GroupedListContainer {
             DetailRow(
-                icon = Icons.Default.CalendarToday,
+                icon = AppIcons.CalendarBlank,
                 label = stringResource(R.string.date_time),
                 value = formatDateTime(refill.timestamp)
             )
             refill.location?.let { location ->
                 GroupedDivider()
                 DetailRow(
-                    icon = Icons.Default.LocationOn,
+                    icon = AppIcons.MapPin,
                     label = stringResource(R.string.location_label),
                     value = addressString ?: stringResource(
                         R.string.location_lat_lng_format,
@@ -473,7 +461,7 @@ private fun DetailsSection(
             refill.notes?.takeIf { it.isNotBlank() }?.let { notes ->
                 GroupedDivider()
                 DetailRow(
-                    icon = Icons.Default.Notes,
+                    icon = AppIcons.Note,
                     label = stringResource(R.string.notes),
                     value = notes
                 )
@@ -531,7 +519,7 @@ private fun DetailRow(
         if (external) {
             Spacer(Modifier.width(10.dp))
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                imageVector = AppIcons.ArrowSquareOut,
                 contentDescription = null,
                 tint = scheme.contentDisabled,
                 modifier = Modifier.size(17.dp)

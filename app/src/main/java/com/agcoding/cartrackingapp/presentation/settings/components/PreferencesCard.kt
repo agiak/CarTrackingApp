@@ -1,4 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.settings.components
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.ui.tooling.preview.Preview
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 
@@ -7,11 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +39,7 @@ fun PreferencesCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             // Notifications Row
             SettingsRow(
-                icon = Icons.Default.Notifications,
+                icon = AppIcons.Bell,
                 iconBackgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.primary,
                 title = stringResource(R.string.preferences_notifications),
@@ -96,7 +92,7 @@ fun PreferencesCard(
 
             // View Reminders Row
             SettingsRow(
-                icon = Icons.Default.Event,
+                icon = AppIcons.CalendarBlank,
                 iconBackgroundColor = if (notificationsEnabled) {
                     MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f)
                 } else {
@@ -111,7 +107,7 @@ fun PreferencesCard(
                 subtitle = stringResource(R.string.preferences_view_reminders_desc),
                 trailing = {
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = AppIcons.CaretRight,
                         contentDescription = null,
                         tint = if (notificationsEnabled) {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -132,14 +128,14 @@ fun PreferencesCard(
 
             // View Notification History Row
             SettingsRow(
-                icon = Icons.Default.History,
+                icon = AppIcons.ClockCounterClockwise,
                 iconBackgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f),
                 iconTint = MaterialTheme.colorScheme.secondary,
                 title = stringResource(R.string.notification_history_view),
                 subtitle = stringResource(R.string.notification_history_view_desc),
                 trailing = {
                     Icon(
-                        imageVector = Icons.Default.ChevronRight,
+                        imageVector = AppIcons.CaretRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

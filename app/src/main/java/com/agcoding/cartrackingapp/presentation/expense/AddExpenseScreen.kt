@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.expense
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -114,7 +111,7 @@ fun AddExpenseScreen(
                         onNavigateBack()
                     }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -191,7 +188,7 @@ fun AddExpenseScreen(
                         trailingIcon = {
                             IconButton(onClick = { viewModel.showDatePicker() }) {
                                 Icon(
-                                    imageVector = Icons.Default.CalendarToday,
+                                    imageVector = AppIcons.CalendarBlank,
                                     contentDescription = stringResource(R.string.pick_date)
                                 )
                             }
@@ -302,7 +299,7 @@ fun AddExpenseScreen(
                     trailingIcon = {
                         IconButton(onClick = { viewModel.showDatePicker() }) {
                             Icon(
-                                imageVector = Icons.Default.CalendarToday,
+                                imageVector = AppIcons.CalendarBlank,
                                 contentDescription = stringResource(R.string.pick_date)
                             )
                         }
@@ -489,14 +486,14 @@ private fun ServiceReminderSection(
                             if (reminderDate != null) {
                                 IconButton(onClick = { viewModel.clearReminderDate() }) {
                                     Icon(
-                                        imageVector = Icons.Default.Close,
+                                        imageVector = AppIcons.X,
                                         contentDescription = stringResource(R.string.close)
                                     )
                                 }
                             }
                             IconButton(onClick = { viewModel.showReminderDatePicker() }) {
                                 Icon(
-                                    imageVector = Icons.Default.CalendarToday,
+                                    imageVector = AppIcons.CalendarBlank,
                                     contentDescription = stringResource(R.string.pick_date)
                                 )
                             }

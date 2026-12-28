@@ -1,9 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.editrefill.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -36,7 +35,7 @@ fun RefillDateField(
         trailingIcon = {
             IconButton(onClick = onShowDatePicker) {
                 Icon(
-                    imageVector = Icons.Default.CalendarToday,
+                    imageVector = AppIcons.CalendarBlank,
                     contentDescription = stringResource(R.string.select_date)
                 )
             }

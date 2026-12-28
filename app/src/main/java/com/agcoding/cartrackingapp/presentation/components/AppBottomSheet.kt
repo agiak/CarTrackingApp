@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,9 +70,9 @@ fun AppBottomSheet(
         modifier = modifier,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = dimens.radius.sheet, topEnd = dimens.radius.sheet),
-        containerColor = scheme.backgroundCard,
+        containerColor = scheme.backgroundPrimary,
         contentColor = scheme.contentPrimary,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        scrimColor = scheme.backgroundOverlay,
         dragHandle = if (showDragHandle) {
             { AppSheetDragHandle() }
         } else {
@@ -98,7 +97,7 @@ fun AppSheetDragHandle() {
             modifier = Modifier
                 .size(width = 38.dp, height = 4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(scheme.borderDefault)
+                .background(scheme.surfaceTrack)
         )
     }
 }
@@ -121,7 +120,7 @@ fun SheetHeader(
     val scheme = LocalAppColorScheme.current
 
     Row(
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -144,16 +143,15 @@ fun SheetHeader(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
-                    .background(scheme.backgroundSecondary)
                     .clickable(onClick = onClose)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = AppIcons.X,
                     contentDescription = stringResource(R.string.close),
-                    tint = scheme.contentSecondary,
-                    modifier = Modifier.size(18.dp)
+                    tint = scheme.contentPrimary,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }

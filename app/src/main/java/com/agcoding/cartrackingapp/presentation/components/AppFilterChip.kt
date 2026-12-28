@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,12 +58,12 @@ fun AppFilterChip(
     val dimens = LocalAppDimens.current
 
     val container by animateColorAsState(
-        targetValue = if (selected) scheme.contentPrimary else scheme.backgroundCard,
+        targetValue = if (selected) scheme.selected else scheme.backgroundCard,
         animationSpec = tween(CHIP_TRANSITION_MILLIS),
         label = "chipContainer",
     )
     val content by animateColorAsState(
-        targetValue = if (selected) scheme.backgroundPrimary else scheme.contentSecondary,
+        targetValue = if (selected) scheme.onSelected else scheme.contentSecondary,
         animationSpec = tween(CHIP_TRANSITION_MILLIS),
         label = "chipContent",
     )
@@ -81,7 +79,7 @@ fun AppFilterChip(
                 // which at this size reads as a thicker, slightly wrong shape.
                 if (selected) Modifier
                 else Modifier.border(
-                    BorderStroke(dimens.size.divider, scheme.borderDefault),
+                    BorderStroke(dimens.size.divider, scheme.borderStrong),
                     RoundedCornerShape(dimens.radius.chip),
                 )
             )
@@ -124,21 +122,21 @@ fun ActiveDateChip(
         modifier = modifier
             .height(dimens.size.chipHeight)
             .clip(RoundedCornerShape(dimens.radius.chip))
-            .background(scheme.actionSecondary)
+            .background(scheme.selected)
             .clickable(onClick = onClick)
             .padding(start = 10.dp, end = if (onClear != null) 6.dp else 12.dp),
     ) {
         Icon(
-            imageVector = Icons.Default.CalendarMonth,
+            imageVector = AppIcons.CalendarBlank,
             contentDescription = null,
-            tint = scheme.actionPrimary,
-            modifier = Modifier.size(15.dp),
+            tint = scheme.onSelected,
+            modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(6.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = scheme.actionPrimary,
+            color = scheme.onSelected,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -152,9 +150,9 @@ fun ActiveDateChip(
                     .clickable(onClick = onClear),
             ) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = AppIcons.X,
                     contentDescription = null,
-                    tint = scheme.actionPrimary,
+                    tint = scheme.onSelected,
                     modifier = Modifier.size(14.dp),
                 )
             }

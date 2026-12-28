@@ -1,15 +1,10 @@
 package com.agcoding.cartrackingapp.presentation.expensehistory.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EuroSymbol
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,32 +47,32 @@ fun ExpenseSummaryCard(
             )
 
             ExpenseSummaryItem(
-                icon = Icons.Default.Receipt,
+                icon = AppIcons.Receipt,
                 label = stringResource(R.string.expense_history_title),
                 value = "$expenseCount"
             )
 
             ExpenseSummaryItem(
-                icon = Icons.Default.EuroSymbol,
+                icon = AppIcons.CurrencyEur,
                 label = stringResource(R.string.total_cost),
                 value = totalCost.formatMoney()
             )
 
             ExpenseSummaryItem(
-                icon = Icons.Default.Build,
+                icon = AppIcons.Wrench,
                 label = stringResource(R.string.services),
                 value = "$serviceCount"
             )
 
             ExpenseSummaryItem(
-                icon = Icons.Default.Category,
+                icon = AppIcons.Tag,
                 label = stringResource(R.string.other),
                 value = "$otherCount"
             )
 
             if (selectedCategory != null) {
                 ExpenseSummaryItem(
-                    icon = Icons.Default.FilterList,
+                    icon = AppIcons.Funnel,
                     label = stringResource(R.string.filter),
                     value = selectedCategory
                 )

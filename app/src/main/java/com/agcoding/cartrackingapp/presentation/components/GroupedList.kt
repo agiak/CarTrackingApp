@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,11 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -97,7 +93,6 @@ fun GroupedListContainer(
             .fillMaxWidth()
             .clip(RoundedCornerShape(dimens.radius.groupedList))
             // The same hairline as StyledCard: in the dark palettes tone alone barely separates a card from the screen.
-            .border(1.dp, LocalAppColorScheme.current.borderDefault, RoundedCornerShape(dimens.radius.groupedList))
             .background(MaterialTheme.colorScheme.surface),
         content = content,
     )
@@ -115,7 +110,7 @@ fun GroupedDivider(startInset: Boolean = true) {
     HorizontalDivider(
         thickness = dimens.size.divider,
         color = LocalAppColorScheme.current.borderDefault,
-        modifier = Modifier.padding(start = if (startInset) 68.dp else 0.dp),
+        modifier = Modifier.padding(start = if (startInset) 72.dp else 0.dp),
     )
 }
 
@@ -144,11 +139,11 @@ fun GroupedRow(
         modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         if (icon != null) {
             IconTile(icon = icon, accent = accent)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(12.dp))
         }
 
         Column(
@@ -181,9 +176,9 @@ fun GroupedRow(
         } else if (showChevron) {
             Spacer(Modifier.width(8.dp))
             Icon(
-                imageVector = Icons.Default.ChevronRight,
+                imageVector = AppIcons.CaretRight,
                 contentDescription = null,
-                tint = scheme.contentDisabled,
+                tint = scheme.contentSecondary,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -202,19 +197,19 @@ fun IconTile(
     accent: RowAccent = RowAccent.Primary,
 ) {
     val dimens = LocalAppDimens.current
-    val tint = accent.color()
+    val scheme = LocalAppColorScheme.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(dimens.size.iconTile)
             .clip(RoundedCornerShape(dimens.radius.iconTile))
-            .background(tint.copy(alpha = 0.16f)),
+            .background(scheme.backgroundSecondary),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(20.dp),
+            tint = scheme.contentPrimary,
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -229,14 +224,14 @@ private fun GroupedListPreview() {
                 GroupedRow(
                     title = "Appearance",
                     subtitle = "Dark · English",
-                    icon = Icons.Default.Palette,
+                    icon = AppIcons.Palette,
                     onClick = {},
                 )
                 GroupedDivider()
                 GroupedRow(
                     title = "Notifications & Help",
                     subtitle = "Service reminders on",
-                    icon = Icons.Default.Notifications,
+                    icon = AppIcons.Bell,
                     accent = RowAccent.Service,
                     onClick = {},
                 )
@@ -244,7 +239,7 @@ private fun GroupedListPreview() {
                 GroupedRow(
                     title = "Data & Storage",
                     subtitle = "12,4 MB",
-                    icon = Icons.Default.Storage,
+                    icon = AppIcons.Database,
                     accent = RowAccent.Other,
                     onClick = {},
                 )

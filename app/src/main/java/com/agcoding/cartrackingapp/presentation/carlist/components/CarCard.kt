@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carlist.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -168,13 +166,13 @@ fun CarCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 CarAction(
-                    icon = Icons.Default.LocalGasStation,
+                    icon = AppIcons.GasPump,
                     label = stringResource(R.string.car_card_refill),
                     contentDescription = stringResource(R.string.car_card_add_refill_cd),
                     onClick = onAddRefillClick,
                 )
                 CarAction(
-                    icon = Icons.Default.Build,
+                    icon = AppIcons.Wrench,
                     label = stringResource(R.string.car_card_service),
                     contentDescription = stringResource(R.string.car_card_add_service_cd),
                     onClick = onAddServiceClick,

@@ -51,7 +51,7 @@ internal suspend fun loadWidgetPalette(context: Context): WidgetPalette {
 
     val palette = runCatching {
         ColorPalettePreferences(app).selectedPaletteFlow.first()
-    }.getOrDefault(ColorPalette.SYSTEM)
+    }.getOrDefault(ColorPalette.OCEAN_TEAL)
 
     // Failure and "no override stored" mean the same thing here: follow the
     // launcher.

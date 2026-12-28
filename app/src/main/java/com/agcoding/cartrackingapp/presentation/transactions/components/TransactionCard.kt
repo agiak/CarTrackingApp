@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.transactions.components
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,10 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,13 +74,12 @@ fun TransactionCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .border(1.dp, scheme.borderDefault, RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(scheme.backgroundCard)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
-        CategoryTile(icon = icon, accent = accent)
+        CategoryTile(icon = icon)
 
         Spacer(Modifier.width(14.dp))
 
@@ -136,19 +132,19 @@ fun TransactionCard(
  * alpha: full strength, three of these in a column read as three buttons.
  */
 @Composable
-private fun CategoryTile(icon: ImageVector, accent: Color) {
+private fun CategoryTile(icon: ImageVector) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(44.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(accent.copy(alpha = 0.16f)),
+            .clip(RoundedCornerShape(12.dp))
+            .background(LocalAppColorScheme.current.backgroundSecondary),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = accent,
-            modifier = Modifier.size(21.dp),
+            tint = LocalAppColorScheme.current.contentPrimary,
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -178,7 +174,7 @@ private fun TransactionCardPreview() {
             modifier = Modifier.padding(18.dp),
         ) {
             TransactionCard(
-                icon = Icons.Default.LocalGasStation,
+                icon = AppIcons.GasPump,
                 title = "Ανεφοδιασμός",
                 subtitle = "4 Οκτ · Toyota Corolla · 17:17",
                 amount = "96,20 €",
@@ -187,7 +183,7 @@ private fun TransactionCardPreview() {
                 onClick = {},
             )
             TransactionCard(
-                icon = Icons.Default.Build,
+                icon = AppIcons.Wrench,
                 title = "Μεγάλο σέρβις",
                 subtitle = "28 Σεπ · VW Golf · 09:40",
                 amount = "286,00 €",
@@ -195,7 +191,7 @@ private fun TransactionCardPreview() {
                 onClick = {},
             )
             TransactionCard(
-                icon = Icons.Default.Receipt,
+                icon = AppIcons.Receipt,
                 title = "Πλύσιμο",
                 subtitle = "12 Σεπ · Toyota Corolla · 13:02",
                 amount = "15,00 €",

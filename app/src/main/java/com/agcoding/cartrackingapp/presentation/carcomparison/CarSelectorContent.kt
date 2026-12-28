@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.carcomparison
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -166,7 +165,7 @@ private fun CarPicker(
                 )
             }
             Icon(
-                imageVector = Icons.Default.ArrowDropDown,
+                imageVector = AppIcons.CaretDown,
                 contentDescription = null,
                 tint = scheme.contentSecondary,
                 modifier = Modifier.size(22.dp)

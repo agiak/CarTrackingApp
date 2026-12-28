@@ -2,6 +2,7 @@
 
 package com.agcoding.cartrackingapp.presentation.cartransactions
 
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,10 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -95,7 +92,7 @@ fun CarTransactionsScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = AppIcons.ArrowLeft,
                             contentDescription = stringResource(R.string.back)
                         )
                     }
@@ -103,7 +100,7 @@ fun CarTransactionsScreen(
                 actions = {
                     IconButton(onClick = { showTypeFilterSheet = true }) {
                         Icon(
-                            imageVector = Icons.Default.FilterList,
+                            imageVector = AppIcons.Funnel,
                             contentDescription = stringResource(R.string.filter),
                             tint = if (listFilter.hasTypeFilter) {
                                 MaterialTheme.colorScheme.primary
@@ -114,7 +111,7 @@ fun CarTransactionsScreen(
                     }
                     IconButton(onClick = { showSortSheet = true }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Sort,
+                            imageVector = AppIcons.SortAscending,
                             contentDescription = stringResource(R.string.sort_by),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
