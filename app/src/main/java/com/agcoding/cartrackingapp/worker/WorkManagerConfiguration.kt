@@ -5,15 +5,20 @@ import androidx.work.Configuration
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import com.agcoding.cartrackingapp.data.preferences.SentReminderPreferences
+import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.util.NotificationHelper
 import javax.inject.Inject
 
 class ReminderWorkerFactory @Inject constructor(
     private val expenseRepository: ExpenseRepository,
     private val carRepository: CarRepository,
-    private val notificationHelper: NotificationHelper
+    private val notificationHelper: NotificationHelper,
+    private val settingsPreferences: SettingsPreferences,
+    private val sentReminders: SentReminderPreferences,
 ) : WorkerFactory() {
 
     override fun createWorker(
@@ -28,7 +33,9 @@ class ReminderWorkerFactory @Inject constructor(
                     workerParameters,
                     expenseRepository,
                     carRepository,
-                    notificationHelper
+                    notificationHelper,
+                    settingsPreferences,
+                    sentReminders,
                 )
             }
             else -> null

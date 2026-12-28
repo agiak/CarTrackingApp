@@ -1,11 +1,14 @@
 package com.agcoding.cartrackingapp.data.export
 
+import android.provider.MediaStore
+import android.os.Build
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
-import android.provider.MediaStore
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.coerceAtLeast
+import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.export.SpreadsheetImportManager.Companion.REFILL_TOKEN_REGEX
 import com.agcoding.cartrackingapp.data.export.SpreadsheetImportManager.Companion.REFILL_TOKEN_SEP
 import com.agcoding.cartrackingapp.domain.model.Car
@@ -16,11 +19,20 @@ import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
 import com.agcoding.cartrackingapp.domain.repository.TripRepository
+import com.agcoding.cartrackingapp.shared.domain.result.Result
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.BufferedReader
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
@@ -29,13 +41,6 @@ import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import java.io.BufferedReader
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import com.agcoding.cartrackingapp.shared.domain.result.Result
-import javax.inject.Inject
-import javax.inject.Singleton
 import timber.log.Timber
 
 /**
@@ -209,7 +214,7 @@ class SpreadsheetImportManager @Inject constructor(
         _progress.value = ImportProgress(0f, ImportStep.READING)
         try {
             val inputStream = context.contentResolver.openInputStream(uri)
-                ?: return@withContext SpreadsheetImportResult.Error("Could not open file")
+                ?: return@withContext SpreadsheetImportResult.Error(context.getString(R.string.data_error_open))
 
             val fileName = getFileName(uri)
             val isCSV = fileName?.endsWith(".csv", ignoreCase = true) == true
@@ -228,7 +233,7 @@ class SpreadsheetImportManager @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            SpreadsheetImportResult.Error("Import failed: ${e.message}")
+            SpreadsheetImportResult.Error(context.getString(R.string.data_error_import))
         }
     }
 
@@ -259,7 +264,7 @@ class SpreadsheetImportManager @Inject constructor(
             SampleFileResult.Success(filePath)
         } catch (e: Exception) {
             Timber.e(e, "Failed to generate sample file")
-            SampleFileResult.Error("Failed to generate sample file: ${e.message}")
+            SampleFileResult.Error(context.getString(R.string.data_error_write))
         }
     }
 
@@ -438,7 +443,7 @@ class SpreadsheetImportManager @Inject constructor(
                     carsImported, refillsImported, expensesImported, tripsImported, remindersConfigured, errors
                 )
             else -> SpreadsheetImportResult.Error(
-                "No data could be imported. Errors: ${errors.joinToString("; ")}"
+                context.getString(R.string.data_error_nothing, errors.take(3).joinToString("; "))
             )
         }
     }
@@ -798,7 +803,7 @@ class SpreadsheetImportManager @Inject constructor(
 
     private suspend fun importFromCSV(reader: BufferedReader): SpreadsheetImportResult {
         val lines = reader.readLines()
-        if (lines.isEmpty()) return SpreadsheetImportResult.Error("CSV file is empty")
+        if (lines.isEmpty()) return SpreadsheetImportResult.Error(context.getString(R.string.data_error_empty))
 
         val headers = lines[0].split(",").map { it.trim().lowercase() }
 

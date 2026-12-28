@@ -1,346 +1,252 @@
 package com.agcoding.cartrackingapp.presentation.settings
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.agcoding.cartrackingapp.data.preferences.AppTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.preferences.AppLanguage
-import com.agcoding.cartrackingapp.data.preferences.AppTheme
-import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
-import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
-import com.agcoding.cartrackingapp.presentation.components.GroupedRow
-import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
-import com.agcoding.cartrackingapp.presentation.components.RowAccent
-import com.agcoding.cartrackingapp.presentation.components.ScreenHeader
+import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
+import com.agcoding.cartrackingapp.domain.model.toLocalDate
+import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
+import com.agcoding.cartrackingapp.presentation.components.Banner
+import com.agcoding.cartrackingapp.presentation.components.LinkRow
+import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
-import com.agcoding.cartrackingapp.presentation.components.StyledCard
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.presentation.components.SheetHeader
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.papers.asDay
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.presentation.look.nameRes
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
-/**
- * Settings.
- *
- * Seven cards become three lists. A card per setting reads as seven unrelated
- * things that happen to be stacked; one card of hairline-separated rows reads
- * as a list, which is what it is — and it is what the eye can skim without
- * counting shadows. The grouping into General / Data / Privacy is what makes
- * "where would permissions live?" answerable before scrolling.
- *
- * The account comes out of the list and goes to the top as its own card. It is
- * the only row here that has a *state* worth reading at a glance — signed in
- * or not — and the only one with something to do rather than somewhere to go.
- */
+data class SettingsActions(
+    val onBack: () -> Unit = {},
+    val onAccount: () -> Unit = {},
+    val onCar: (Long) -> Unit = {},
+    val onNewCar: () -> Unit = {},
+    val onAppearance: () -> Unit = {},
+    val onNotifications: () -> Unit = {},
+    val onCategories: () -> Unit = {},
+    val onData: () -> Unit = {},
+    val onPermissions: () -> Unit = {},
+    val onGuide: () -> Unit = {},
+    val onDeveloper: () -> Unit = {},
+)
+
 @Composable
 fun SettingsScreen(
-    viewModel: SettingsViewModel = hiltViewModel(),
-    onNavigateBack: () -> Unit = {},
-    onNavigateToAppearance: () -> Unit = {},
-    onNavigateToDataStorage: () -> Unit = {},
-    onNavigateToExpenseCategories: () -> Unit = {},
-    onNavigateToHelpAbout: () -> Unit = {},
-    onNavigateToNotifications: () -> Unit = {},
-    onNavigateToPermissions: () -> Unit = {},
-    onNavigateToDeveloper: () -> Unit = {},
-    onNavigateToCloudAccount: () -> Unit = {}
+    actions: SettingsActions,
+    viewModel: SettingsHomeViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    SettingsScreenContent(
-        onNavigateBack = onNavigateBack,
-        isSignedIn = uiState.isSignedIn,
-        isDebugMode = uiState.isDebugMode,
-        theme = uiState.appSettings.theme,
-        language = uiState.appSettings.language,
-        onNavigateToAppearance = onNavigateToAppearance,
-        onNavigateToDataStorage = onNavigateToDataStorage,
-        onNavigateToExpenseCategories = onNavigateToExpenseCategories,
-        onNavigateToHelpAbout = onNavigateToHelpAbout,
-        onNavigateToNotifications = onNavigateToNotifications,
-        onNavigateToPermissions = onNavigateToPermissions,
-        onNavigateToDeveloper = onNavigateToDeveloper,
-        onNavigateToCloudAccount = onNavigateToCloudAccount,
-    )
-}
-
-@Composable
-private fun SettingsScreenContent(
-    onNavigateBack: () -> Unit = {},
-    isSignedIn: Boolean,
-    isDebugMode: Boolean,
-    theme: AppTheme,
-    language: AppLanguage,
-    onNavigateToAppearance: () -> Unit,
-    onNavigateToDataStorage: () -> Unit,
-    onNavigateToExpenseCategories: () -> Unit,
-    onNavigateToHelpAbout: () -> Unit,
-    onNavigateToNotifications: () -> Unit,
-    onNavigateToPermissions: () -> Unit,
-    onNavigateToDeveloper: () -> Unit,
-    onNavigateToCloudAccount: () -> Unit,
-) {
-    val dimens = LocalAppDimens.current
-    val margin = dimens.spacing.screenHorizontal
-
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            ScreenHeader(
-                title = stringResource(R.string.settings),
-                onBack = onNavigateBack,
-                actions = {
-                    HeaderIconButton(
-                        icon = AppIcons.Bell,
-                        contentDescription = stringResource(R.string.tab_notifications_cd),
-                        onClick = onNavigateToNotifications,
-                    )
-                },
-            )
-
-            Column(modifier = Modifier.padding(horizontal = margin)) {
-                AccountCard(isSignedIn = isSignedIn, onClick = onNavigateToCloudAccount)
-
-                SettingsSection(stringResource(R.string.settings_section_general)) {
-                    GroupedRow(
-                        title = stringResource(R.string.settings_group_appearance_title),
-                        // The current state, not a description of the screen:
-                        // "Dark, English" answers the question that sends most
-                        // people in here without them having to go in.
-                        subtitle = "${theme.displayName()} · ${language.displayName()}",
-                        icon = AppIcons.Palette,
-                        onClick = onNavigateToAppearance,
-                    )
-                    GroupedDivider()
-                    GroupedRow(
-                        title = stringResource(R.string.settings_group_help_about_title),
-                        subtitle = stringResource(R.string.settings_group_help_about_subtitle),
-                        icon = AppIcons.Info,
-                        accent = RowAccent.Service,
-                        onClick = onNavigateToHelpAbout,
-                    )
-                }
-
-                SettingsSection(stringResource(R.string.settings_section_data)) {
-                    GroupedRow(
-                        title = stringResource(R.string.settings_group_data_storage_title),
-                        subtitle = stringResource(R.string.settings_group_data_storage_subtitle),
-                        icon = AppIcons.Database,
-                        onClick = onNavigateToDataStorage,
-                    )
-                    GroupedDivider()
-                    GroupedRow(
-                        title = stringResource(R.string.settings_group_expense_categories_title),
-                        subtitle = stringResource(R.string.settings_group_expense_categories_subtitle),
-                        icon = AppIcons.Tag,
-                        accent = RowAccent.Other,
-                        onClick = onNavigateToExpenseCategories,
-                    )
-                }
-
-                SettingsSection(stringResource(R.string.settings_section_privacy)) {
-                    GroupedRow(
-                        title = stringResource(R.string.settings_group_permissions_title),
-                        subtitle = stringResource(R.string.settings_group_permissions_subtitle),
-                        icon = AppIcons.ShieldCheck,
-                        onClick = onNavigateToPermissions,
-                    )
-                    if (isDebugMode) {
-                        GroupedDivider()
-                        GroupedRow(
-                            title = stringResource(R.string.settings_group_developer_title),
-                            subtitle = stringResource(R.string.settings_group_developer_subtitle),
-                            icon = AppIcons.BracketsCurly,
-                            accent = RowAccent.Other,
-                            onClick = onNavigateToDeveloper,
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(32.dp))
-            }
-        }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val sync = rememberStageSync(onClick = actions.onAccount)
+    var muted by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        muted = !NotificationManagerCompat.from(context).areNotificationsEnabled()
+        onPauseOrDispose {}
     }
+    SettingsContent(state, sync?.label, muted, actions)
 }
 
-/** A labelled group of rows, with the space above it that separates sections. */
 @Composable
-private fun SettingsSection(
-    label: String,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+fun SettingsContent(
+    state: SettingsHome,
+    sync: String?,
+    muted: Boolean,
+    actions: SettingsActions = SettingsActions(),
 ) {
-    Spacer(Modifier.height(LocalAppDimens.current.spacing.sectionTop))
-    SectionLabel(label)
-    Spacer(Modifier.height(10.dp))
-    GroupedListContainer(content = content)
-}
-
-/**
- * The account, as a card rather than a row.
- *
- * Signed out it carries the only call to action on the screen; signed in it is
- * a doorway like the rest. Either way it says which of the two is true, which
- * is the thing a user comes to Settings to check after a sync looks wrong.
- */
-@Composable
-private fun AccountCard(isSignedIn: Boolean, onClick: () -> Unit) {
     val scheme = LocalAppColorScheme.current
+    var widgetHelp by rememberSaveable { mutableStateOf(false) }
 
-    StyledCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp),
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(scheme.actionSecondary),
-            ) {
-                Icon(
-                    imageVector = AppIcons.User,
-                    contentDescription = null,
-                    tint = scheme.actionPrimary,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+    Page(title = stringResource(R.string.settings), onBack = actions.onBack, spacing = 0) {
+        item {
+            Banner(
+                title = state.email ?: stringResource(R.string.settings_no_account),
+                body = when {
+                    state.email == null -> stringResource(R.string.settings_no_account_body)
+                    sync != null -> stringResource(R.string.settings_sync_state, sync)
+                    else -> stringResource(R.string.settings_account_body)
+                },
+                icon = AppIcons.UserCircle,
+                onClick = actions.onAccount,
+            )
+        }
 
-            Spacer(Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.settings_group_cloud_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = scheme.contentPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = stringResource(
-                        if (isSignedIn) R.string.cloud_signed_in_message
-                        else R.string.settings_group_cloud_subtitle
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.contentSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            Spacer(Modifier.width(12.dp))
-
-            if (isSignedIn) {
-                Icon(
-                    imageVector = AppIcons.CaretRight,
-                    contentDescription = null,
-                    tint = scheme.contentDisabled,
-                    modifier = Modifier.size(20.dp),
-                )
-            } else {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(LocalAppDimens.current.radius.button))
-                        .background(scheme.actionPrimary)
-                        .clickable(onClick = onClick)
-                        .padding(horizontal = 16.dp, vertical = 9.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.cloud_sign_in_action),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.actionContent,
-                        maxLines = 1,
-                    )
-                }
+        section(R.string.settings_cars)
+        val car = state.car
+        if (car != null) {
+            row(AppIcons.CarProfile, { car.name }, { stringResource(R.string.settings_car_detail) }) {
+                actions.onCar(car.id)
             }
         }
+        row(
+            AppIcons.Plus,
+            { stringResource(R.string.settings_new_car) },
+            {
+                if (state.cars == 0) stringResource(R.string.settings_no_cars)
+                else stringResource(R.string.settings_car_count, state.cars)
+            },
+            actions.onNewCar,
+        )
+
+        section(R.string.settings_app)
+        row(
+            AppIcons.Palette,
+            { stringResource(R.string.look_title) },
+            {
+                listOf(
+                    stringResource(state.palette.nameRes),
+                    stringResource(
+                        when (state.theme) {
+                            AppTheme.LIGHT -> R.string.settings_look_light
+                            AppTheme.DARK -> R.string.settings_look_dark
+                            AppTheme.SYSTEM -> R.string.settings_look_system
+                        }
+                    ),
+                    stringResource(
+                        if (state.language == AppLanguage.GREEK) R.string.language_greek else R.string.language_english
+                    ),
+                ).joinToString(", ")
+            },
+            actions.onAppearance,
+        )
+        row(
+            AppIcons.Bell,
+            { stringResource(R.string.alerts_title) },
+            {
+                stringResource(
+                    when {
+                        muted -> R.string.settings_alerts_blocked
+                        state.remindersOn -> R.string.settings_alerts_on
+                        else -> R.string.settings_alerts_off
+                    }
+                )
+            },
+            actions.onNotifications,
+        )
+        row(
+            AppIcons.Tag,
+            { stringResource(R.string.categories_title) },
+            {
+                val ready = ExpenseCategories.predefinedResIds.size
+                if (state.ownCategories == 0) stringResource(R.string.settings_categories_ready, ready)
+                else pluralStringResource(
+                    R.plurals.settings_categories_own, state.ownCategories, ready, state.ownCategories,
+                )
+            },
+            actions.onCategories,
+        )
+        row(
+            AppIcons.SquaresFour,
+            { stringResource(R.string.settings_widgets) },
+            { stringResource(R.string.settings_widgets_detail) },
+        ) { widgetHelp = true }
+
+        section(R.string.settings_data)
+        row(
+            AppIcons.Database,
+            { stringResource(R.string.data_title) },
+            { stringResource(R.string.settings_data_detail) },
+            actions.onData,
+        )
+        row(
+            AppIcons.LockSimple,
+            { stringResource(R.string.permissions_title) },
+            { stringResource(R.string.settings_permissions_detail) },
+            actions.onPermissions,
+        )
+
+        section(R.string.settings_help)
+        row(
+            AppIcons.BookOpen,
+            { stringResource(R.string.settings_guide) },
+            { stringResource(R.string.settings_guide_detail) },
+            actions.onGuide,
+        )
+        if (state.debug) {
+            row(
+                AppIcons.BracketsCurly,
+                { stringResource(R.string.settings_developer) },
+                { stringResource(R.string.settings_developer_detail) },
+                actions.onDeveloper,
+            )
+        }
+
+        item {
+            val version = stringResource(R.string.settings_version, state.version)
+            val changed = state.lastChange?.let {
+                stringResource(R.string.settings_last_change, it.toLocalDate().asDay())
+            }
+            Text(
+                listOfNotNull(version, changed).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.contentSecondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+            )
+        }
     }
+
+    if (widgetHelp) WidgetHelpSheet(onDismiss = { widgetHelp = false })
 }
 
-@Composable
-private fun AppTheme.displayName(): String = stringResource(
-    when (this) {
-        AppTheme.SYSTEM -> R.string.theme_name_system
-        AppTheme.LIGHT -> R.string.theme_name_light
-        AppTheme.DARK -> R.string.theme_name_dark
-    }
-)
-
-@Composable
-private fun AppLanguage.displayName(): String = stringResource(
-    when (this) {
-        AppLanguage.ENGLISH -> R.string.language_english
-        AppLanguage.GREEK -> R.string.language_greek
-    }
-)
-
-// ── previews ─────────────────────────────────────────────────────────────
-
-@Preview(name = "Settings — signed out", showBackground = true, showSystemUi = true)
-@Composable
-private fun SettingsScreenPreview() {
-    CarTrackingAppTheme(darkTheme = true) {
-        SettingsScreenContent(
-            isSignedIn = false,
-            isDebugMode = true,
-            theme = AppTheme.DARK,
-            language = AppLanguage.GREEK,
-            onNavigateToAppearance = {}, onNavigateToDataStorage = {},
-            onNavigateToExpenseCategories = {}, onNavigateToHelpAbout = {},
-            onNavigateToNotifications = {}, onNavigateToPermissions = {},
-            onNavigateToDeveloper = {}, onNavigateToCloudAccount = {},
-        )
-    }
+private fun LazyListScope.section(title: Int) = item {
+    SectionLabel(stringResource(title), Modifier.padding(top = 24.dp, bottom = 4.dp))
 }
 
-@Preview(name = "Settings — signed in", showBackground = true, showSystemUi = true)
+private fun LazyListScope.row(
+    icon: ImageVector,
+    title: @Composable () -> String,
+    detail: @Composable () -> String,
+    onClick: () -> Unit,
+) = item { LinkRow(icon, title(), onClick, detail = detail(), horizontalPadding = 0) }
+
+/** Widgets are added from the phone's home screen, so all we can do is say how. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SettingsScreenSignedInPreview() {
-    CarTrackingAppTheme(darkTheme = false) {
-        SettingsScreenContent(
-            isSignedIn = true,
-            isDebugMode = false,
-            theme = AppTheme.SYSTEM,
-            language = AppLanguage.ENGLISH,
-            onNavigateToAppearance = {}, onNavigateToDataStorage = {},
-            onNavigateToExpenseCategories = {}, onNavigateToHelpAbout = {},
-            onNavigateToNotifications = {}, onNavigateToPermissions = {},
-            onNavigateToDeveloper = {}, onNavigateToCloudAccount = {},
-        )
+private fun WidgetHelpSheet(onDismiss: () -> Unit) {
+    val scheme = LocalAppColorScheme.current
+    AppBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp),
+        ) {
+            SheetHeader(title = stringResource(R.string.settings_widgets), onClose = onDismiss)
+            listOf(R.string.widget_help_1, R.string.widget_help_2, R.string.widget_help_3).forEachIndexed { i, step ->
+                Text(
+                    "${i + 1}. ${stringResource(step)}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = scheme.contentPrimary,
+                )
+            }
+        }
     }
 }

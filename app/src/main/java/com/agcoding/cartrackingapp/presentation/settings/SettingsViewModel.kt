@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,10 +24,11 @@ import com.agcoding.cartrackingapp.data.export.SpreadsheetImportManager
 import com.agcoding.cartrackingapp.data.export.SpreadsheetImportResult
 import com.agcoding.cartrackingapp.data.preferences.AppLanguage
 import com.agcoding.cartrackingapp.data.preferences.AppSettings
-import com.agcoding.cartrackingapp.data.preferences.DataMetadataPreferences
 import com.agcoding.cartrackingapp.data.preferences.AppTheme
 import com.agcoding.cartrackingapp.data.preferences.ColorPalette
 import com.agcoding.cartrackingapp.data.preferences.ColorPalettePreferences
+import com.agcoding.cartrackingapp.data.preferences.DataMetadataPreferences
+import com.agcoding.cartrackingapp.data.preferences.SentReminderPreferences
 import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
 import com.agcoding.cartrackingapp.data.preferences.ThemePreferences
 import com.agcoding.cartrackingapp.domain.model.Car
@@ -37,25 +40,32 @@ import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
 import com.agcoding.cartrackingapp.domain.repository.NotificationHistoryRepository
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
 import com.agcoding.cartrackingapp.domain.repository.TripRepository
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.shared.domain.result.Result
 import com.agcoding.cartrackingapp.util.NotificationHelper
 import com.agcoding.cartrackingapp.util.StorageCheckResult
 import com.agcoding.cartrackingapp.util.StorageUtil
 import com.agcoding.cartrackingapp.worker.ReminderCheckWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
-import timber.log.Timber
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import javax.inject.Inject
+import kotlin.math.abs
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import javax.inject.Inject
-import kotlin.random.Random
+import timber.log.Timber
 
 data class StorageInfo(
     val totalSize: Long = 0L,
@@ -136,6 +146,7 @@ class SettingsViewModel @Inject constructor(
     private val dataMetadataPreferences: DataMetadataPreferences,
     private val cloudRepository: CloudRepository,
     private val autoBackupManager: AutoBackupManager,
+    private val sentReminders: SentReminderPreferences,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -362,7 +373,7 @@ class SettingsViewModel @Inject constructor(
                     is StorageCheckResult.Unavailable -> {
                         _uiState.value = _uiState.value.copy(
                             isExporting = false,
-                            exportError = "Storage unavailable. Please check your device storage."
+                            exportError = storageCheck.toUserMessage(context)
                         )
                         return@launch
                     }
@@ -525,6 +536,54 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** A backup that was chosen and is waiting for a yes, because it replaces. */
+    data class PendingBackup(val uri: Uri, val name: String)
+
+    private val _pendingBackup = MutableStateFlow<PendingBackup?>(null)
+    val pendingBackup: StateFlow<PendingBackup?> = _pendingBackup.asStateFlow()
+
+    /** A spreadsheet only adds, so it goes straight in; a backup asks first. */
+    fun chooseFile(uri: Uri) {
+        if (detectImportFileType(uri) == ImportFileType.JSON) {
+            _pendingBackup.value = PendingBackup(uri, queryDisplayName(uri).orEmpty())
+        } else {
+            resetImportProgress()
+            importFromFile(uri)
+        }
+    }
+
+    fun dropBackup() {
+        _pendingBackup.value = null
+    }
+
+    /**
+     * Replaces everything with the chosen backup, after writing what is here
+     * now to Downloads. If that copy cannot be written nothing is replaced.
+     */
+    fun replaceWithBackup() {
+        val backup = _pendingBackup.value ?: return
+        _pendingBackup.value = null
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isImporting = true, importSuccess = null, importError = null)
+            if (carRepository.getAllCars().first().isNotEmpty()) {
+                val saved = dataExportManager.exportData()
+                if (saved is ExportResult.Error) {
+                    _uiState.value = _uiState.value.copy(isImporting = false, importError = saved.message)
+                    return@launch
+                }
+            }
+            importData(backup.uri)
+        }
+    }
+
+    fun sharableUri(path: String): Uri? = dataExportManager.sharableUri(path)
+
+    /** How many cars and entries are here now, for the questions that erase them. */
+    val counts = combine(
+        carRepository.getAllCars(), refillRepository.getAllRefills(), expenseRepository.getAllExpenses(),
+    ) { cars, refills, expenses -> cars.size to refills.size + expenses.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0 to 0)
+
     fun clearAllData() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isImporting = true) // Reuse for loading state
@@ -533,7 +592,7 @@ class SettingsViewModel @Inject constructor(
 
             _uiState.value = _uiState.value.copy(
                 isImporting = false,
-                importSuccess = "All data cleared successfully"
+                importSuccess = context.getString(R.string.data_cleared)
             )
             // Delay to allow file system to update, then refresh storage size
             delay(500)
@@ -1361,6 +1420,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val allExpenses = expenseRepository.getAllExpenses().first()
+                sentReminders.keep(emptySet())
                 var resetCount = 0
                 allExpenses.forEach { expense ->
                     if (expense.preExpiryNotificationSent &&

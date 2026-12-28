@@ -1,180 +1,79 @@
 package com.agcoding.cartrackingapp.presentation.notifications
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.presentation.components.AppConfirmDialog
+import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
+import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
+import com.agcoding.cartrackingapp.presentation.components.Page
+import com.agcoding.cartrackingapp.presentation.components.detailSkeleton
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.statistics.StatsError
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationHistoryScreen(
     onNavigateBack: () -> Unit,
-    viewModel: NotificationHistoryViewModel = hiltViewModel()
+    viewModel: NotificationHistoryViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    var showClearDialog by remember { mutableStateOf(false) }
-
-    if (showClearDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearDialog = false },
-            title = { Text(stringResource(R.string.notification_history_clear_title)) },
-            text = { Text(stringResource(R.string.notification_history_clear_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.clearHistory()
-                        showClearDialog = false
-                    }
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-        )
-    }
-
-    Scaffold(
-        topBar = {
-            StyledTopAppBar(
-                title = { Text(stringResource(R.string.notification_history_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = AppIcons.ArrowLeft,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                },
-                actions = {
-                    if (uiState is NotificationHistoryUiState.Success) {
-                        IconButton(onClick = { showClearDialog = true }) {
-                            Icon(
-                                imageVector = AppIcons.Broom,
-                                contentDescription = stringResource(R.string.notification_history_clear_title)
-                            )
-                        }
-                    }
-                }
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { paddingValues ->
-        val isTablet = com.agcoding.cartrackingapp.util.DeviceUtils.isTablet()
-        val isLandscape = com.agcoding.cartrackingapp.util.DeviceUtils.isLandscape()
-        val useCenteredLayout = isTablet || isLandscape
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = if (useCenteredLayout) Alignment.TopCenter else Alignment.TopStart
-        ) {
-            when (val state = uiState) {
-                is NotificationHistoryUiState.Loading -> {
-                    Box(
-                        modifier = Modifier
-                            .then(
-                                if (useCenteredLayout) Modifier.fillMaxWidth(0.7f)
-                                else Modifier.fillMaxWidth()
-                            )
-                            .fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-
-                is NotificationHistoryUiState.Empty -> {
-                    EmptyHistoryState(
-                        modifier = Modifier
-                            .then(
-                                if (useCenteredLayout) Modifier.fillMaxWidth(0.7f)
-                                else Modifier.fillMaxWidth()
-                            )
-                            .fillMaxSize()
-                    )
-                }
-
-                is NotificationHistoryUiState.Success -> {
-                    NotificationHistoryContent(
-                        notifications = state.notifications,
-                        useCenteredLayout = useCenteredLayout,
-                        modifier = Modifier
-                            .then(
-                                if (useCenteredLayout) Modifier.fillMaxWidth(0.7f)
-                                else Modifier.fillMaxWidth()
-                            )
-                            .fillMaxSize()
-                    )
-                }
-
-                is NotificationHistoryUiState.Error -> {
-                    Box(
-                        modifier = Modifier
-                            .then(
-                                if (useCenteredLayout) Modifier.fillMaxWidth(0.7f)
-                                else Modifier.fillMaxWidth()
-                            )
-                            .fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = state.message,
-                                color = MaterialTheme.colorScheme.error,
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            TextButton(onClick = { viewModel.retry() }) {
-                                Text(stringResource(R.string.retry))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    NotificationHistoryContent(state, onNavigateBack, viewModel::clearHistory, viewModel::retry)
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun NotificationHistoryScreenPreview() {
-    CarTrackingAppTheme {
-        NotificationHistoryScreen(
-            onNavigateBack = {}
+fun NotificationHistoryContent(
+    state: NotificationHistoryUiState,
+    onNavigateBack: () -> Unit = {},
+    onClear: () -> Unit = {},
+    onRetry: () -> Unit = {},
+) {
+    var clearing by rememberSaveable { mutableStateOf(false) }
+    Page(
+        title = stringResource(R.string.alerts_history_title),
+        onBack = onNavigateBack,
+        spacing = 0,
+        actions = {
+            if (state is NotificationHistoryUiState.Success) {
+                HeaderIconButton(AppIcons.Trash, stringResource(R.string.alerts_history_clear), { clearing = true })
+            }
+        },
+    ) {
+        when (state) {
+            NotificationHistoryUiState.Loading -> detailSkeleton()
+            NotificationHistoryUiState.Empty -> item {
+                EmptyMessage(
+                    icon = AppIcons.Bell,
+                    title = stringResource(R.string.alerts_received_none),
+                    body = stringResource(R.string.alerts_history_none_body),
+                )
+            }
+            is NotificationHistoryUiState.Error -> item { StatsError(onRetry) }
+            is NotificationHistoryUiState.Success ->
+                items(state.notifications, key = { it.id }) { ReceivedRow(it) }
+        }
+    }
+    if (clearing) {
+        AppConfirmDialog(
+            title = stringResource(R.string.alerts_history_clear_title),
+            message = stringResource(R.string.alerts_history_clear_body),
+            confirmLabel = stringResource(R.string.alerts_history_clear),
+            onConfirm = {
+                clearing = false
+                onClear()
+            },
+            onDismiss = { clearing = false },
+            icon = AppIcons.Trash,
+            destructive = true,
         )
     }
 }

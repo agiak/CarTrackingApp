@@ -1,127 +1,89 @@
 package com.agcoding.cartrackingapp.presentation.notifications
 
-import android.util.Log
+import com.agcoding.cartrackingapp.domain.model.deadlines
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
+import com.agcoding.cartrackingapp.domain.model.CarPaper
+import com.agcoding.cartrackingapp.domain.model.Deadline
+import com.agcoding.cartrackingapp.domain.model.Expense
+import com.agcoding.cartrackingapp.domain.model.ExpiryLevel
 import com.agcoding.cartrackingapp.domain.model.NotificationHistoryItem
+import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
 import com.agcoding.cartrackingapp.domain.repository.NotificationHistoryRepository
-import com.agcoding.cartrackingapp.domain.usecase.expense.ExpenseReminder
-import com.agcoding.cartrackingapp.domain.usecase.expense.GetExpensesWithRemindersUseCase
+import com.agcoding.cartrackingapp.domain.usecase.car.SetPaperDateUseCase
+import com.agcoding.cartrackingapp.presentation.papers.name
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-/**
- * The screen holds two independent lists, which is why this is a data class
- * and not a sealed hierarchy any more: "no reminders, but three announcements
- * arrived this week" is a perfectly ordinary state, and a single `Empty`
- * branch could not express it without hiding one list or the other.
- */
+/** What is coming for one car. The name is there only when there are several. */
+data class CarAlerts(val carId: Long, val carName: String, val deadlines: List<Deadline>)
+
 data class NotificationsUiState(
-    val isLoading: Boolean = true,
-    val reminders: List<ExpenseReminder> = emptyList(),
+    val loading: Boolean = true,
+    val remindersOn: Boolean = true,
+    val upcoming: List<CarAlerts> = emptyList(),
+    /** Reminders switched off one by one, kept here so they can be put back. */
+    val stopped: List<Expense> = emptyList(),
     val received: List<NotificationHistoryItem> = emptyList(),
-    val error: String? = null
-) {
-    val isEmpty: Boolean get() = reminders.isEmpty() && received.isEmpty()
-}
+)
 
 @HiltViewModel
 class NotificationsViewModel @Inject constructor(
-    private val getExpensesWithRemindersUseCase: GetExpensesWithRemindersUseCase,
+    carRepository: CarRepository,
     private val expenseRepository: ExpenseRepository,
-    private val notificationHistoryRepository: NotificationHistoryRepository
+    history: NotificationHistoryRepository,
+    private val settings: SettingsPreferences,
+    private val setPaperDate: SetPaperDateUseCase,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(NotificationsUiState())
-    val uiState: StateFlow<NotificationsUiState> = _uiState.asStateFlow()
+    val uiState = combine(
+        carRepository.getAllCars(),
+        expenseRepository.getAllExpenses(),
+        history.getRecentNotifications(RECENT_LIMIT),
+        settings.settingsFlow,
+    ) { cars, expenses, received, app ->
+        NotificationsUiState(
+            loading = false,
+            remindersOn = app.notificationsEnabled,
+            upcoming = cars
+                .map { car ->
+                    CarAlerts(car.id, car.name, car.deadlines(expenses).filter { it.level != ExpiryLevel.NONE })
+                }
+                .filter { it.deadlines.isNotEmpty() },
+            stopped = expenses.filter {
+                (it.reminderDate != null || it.reminderMileage != null) &&
+                    !it.reminderEnabled && !it.reminderDismissed && cars.any { car -> car.id == it.carId }
+            },
+            received = received,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotificationsUiState())
 
-    private var observeJob: Job? = null
-
-    init {
-        observe()
+    fun setReminders(on: Boolean) {
+        viewModelScope.launch { settings.updateNotificationsEnabled(on) }
     }
 
-    private fun observe() {
-        // Cancelled first, so a retry replaces the previous collector instead
-        // of running beside it and racing it to the same state.
-        observeJob?.cancel()
-        observeJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
-
-            combine(
-                getExpensesWithRemindersUseCase(),
-                notificationHistoryRepository.getRecentNotifications(RECENT_LIMIT)
-            ) { reminders, received -> reminders to received }
-                .catch { e ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = e.message ?: "Failed to load notifications"
-                        )
-                    }
-                }
-                .collect { (reminders, received) ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            reminders = reminders,
-                            received = received,
-                            error = null
-                        )
-                    }
-                }
-        }
+    fun setEnabled(expense: Expense, on: Boolean) {
+        viewModelScope.launch { expenseRepository.updateExpense(expense.copy(reminderEnabled = on)) }
     }
 
-    fun toggleReminderEnabled(expenseId: Long, enabled: Boolean) {
-        viewModelScope.launch {
-            try {
-                Log.d("NotificationsViewModel", "Toggle reminder $expenseId to enabled=$enabled")
-                // Get the expense once, update reminderEnabled, and save
-                val expense = expenseRepository.getExpenseById(expenseId).first()
-                expense?.let {
-                    Log.d("NotificationsViewModel", "Current state: reminderEnabled=${it.reminderEnabled}")
-                    expenseRepository.updateExpense(it.copy(reminderEnabled = enabled))
-                    Log.d("NotificationsViewModel", "Updated expense $expenseId to enabled=$enabled")
-                }
-            } catch (e: Exception) {
-                Log.e("NotificationsViewModel", "Error toggling reminder", e)
-            }
-        }
+    fun dismiss(expense: Expense) {
+        viewModelScope.launch { expenseRepository.updateExpense(expense.copy(reminderDismissed = true)) }
     }
 
-    fun dismissReminder(expenseId: Long) {
-        viewModelScope.launch {
-            try {
-                val expense = expenseRepository.getExpenseById(expenseId).first()
-                expense?.let {
-                    expenseRepository.updateExpense(it.copy(reminderDismissed = true))
-                }
-            } catch (e: Exception) {
-                // Handle error if needed
-            }
-        }
-    }
-
-    fun retry() {
-        observe()
+    fun renew(carId: Long, paper: CarPaper, date: Long?) {
+        viewModelScope.launch { setPaperDate(carId, paper, date) }
     }
 
     private companion object {
-        /**
-         * A preview, not the archive. The full list lives behind "see all",
-         * which is also where it can be cleared.
-         */
-        const val RECENT_LIMIT = 10
+        /** Enough to answer "what was that?"; the rest is one tap away. */
+        const val RECENT_LIMIT = 5
     }
 }

@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -15,12 +14,12 @@ import com.agcoding.cartrackingapp.domain.model.NotificationHistoryItem
 import com.agcoding.cartrackingapp.domain.model.NotificationKind
 import com.agcoding.cartrackingapp.domain.repository.NotificationHistoryRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Central helper for creating and showing notifications.
@@ -52,6 +51,7 @@ class NotificationHelper @Inject constructor(
         const val CHANNEL_ID_PUSH = "caribou_updates"
         const val NOTIFICATION_ID_REMINDER_BASE = 1000
         private const val NOTIFICATION_ID_PUSH_BASE = 5000
+        private const val NOTIFICATION_ID_PAPER_BASE = 1_000_000
         private const val NOTIFICATION_ID_TEST = 9999
         private const val TAG = "NotificationHelper"
     }
@@ -138,33 +138,27 @@ class NotificationHelper @Inject constructor(
         }
     }
 
-    /**
-     * Show a real pre-expiry notification for an expense reminder.
-     */
-    fun showPreExpiryNotification(
-        expenseId: Long,
-        category: String,
-        message: String
-    ) {
-        Log.d(TAG, "Attempting to show notification for expense $expenseId: $category")
-
-        val title = context.getString(R.string.notification_reminder_title, category)
-
-        // Create intent to open app and navigate to the specific expense reminder
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+    /** A reminder left on an expense. Tapping it opens the reminder. */
+    fun showPreExpiryNotification(expenseId: Long, title: String, message: String) =
+        showReminder(NOTIFICATION_ID_REMINDER_BASE + expenseId.toInt(), title, message) {
             putExtra("expense_id", expenseId)
         }
 
+    /** One of a car's papers. Tapping it opens the app, where it is first in line. */
+    fun showPaperNotification(carId: Long, paper: Int, title: String, message: String) =
+        showReminder(NOTIFICATION_ID_PAPER_BASE + carId.toInt() * 10 + paper, title, message) {}
+
+    private fun showReminder(id: Int, title: String, message: String, extras: Intent.() -> Unit) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            extras()
+        }
         val pendingIntent = PendingIntent.getActivity(
-            context,
-            expenseId.toInt(),
-            intent,
+            context, id, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_REMINDERS)
-            .setSmallIcon(R.drawable.ic_notification) // app icon – falls back below
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -173,18 +167,11 @@ class NotificationHelper @Inject constructor(
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
-
         try {
-            val notificationId = NOTIFICATION_ID_REMINDER_BASE + expenseId.toInt()
-            NotificationManagerCompat.from(context).notify(notificationId, notification)
-            Log.d(TAG, "Notification shown successfully with ID: $notificationId")
-
-            // Persist to notification history
+            NotificationManagerCompat.from(context).notify(id, notification)
             persistNotification(title, message)
         } catch (e: SecurityException) {
-            Log.e(TAG, "SecurityException: Notification permission not granted", e)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error showing notification", e)
+            Log.e(TAG, "Notification permission not granted", e)
         }
     }
 

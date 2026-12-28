@@ -8,12 +8,15 @@ import com.agcoding.cartrackingapp.data.local.database.dao.ExpenseCategoryDao
 import com.agcoding.cartrackingapp.data.local.database.entity.ExpenseCategoryEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import javax.inject.Inject
 
 data class CategoryWithQuickPick(val name: String, val isQuickPick: Boolean)
 
@@ -110,24 +113,9 @@ class ManageExpenseCategoriesViewModel @Inject constructor(
 
     fun addCategory(name: String) {
         viewModelScope.launch {
-            try {
-                val trimmedName = name.trim()
-
-                // Check if category already exists
-                if (expenseCategoryDao.categoryExists(trimmedName)) {
-                    // Optionally show error - for now just ignore
-                    return@launch
-                }
-
-                expenseCategoryDao.insertCategory(
-                    ExpenseCategoryEntity(
-                        name = trimmedName,
-                        isCustom = true
-                    )
-                )
-            } catch (e: Exception) {
-                // Handle error - for now just log
-            }
+            runCatching {
+                expenseCategoryDao.insertCategory(ExpenseCategoryEntity(name = name.trim(), isCustom = true))
+            }.onFailure { Timber.e(it, "Could not add category") }
         }
     }
 

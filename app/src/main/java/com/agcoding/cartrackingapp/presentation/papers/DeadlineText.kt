@@ -1,10 +1,14 @@
 package com.agcoding.cartrackingapp.presentation.papers
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.coerceAtLeast
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.CarPaper
 import com.agcoding.cartrackingapp.domain.model.Deadline
@@ -57,20 +61,26 @@ fun Deadline.name(): String =
 /** A whole sentence: "Η ασφάλεια λήγει σε 5 μέρες". */
 @Composable
 fun Deadline.sentence(): String {
+    LocalConfiguration.current // a change of language has to say it again
+    return sentence(LocalContext.current.resources)
+}
+
+/** The same outside a screen, for a notification. */
+fun Deadline.sentence(resources: Resources): String {
     val days = daysLeft?.toInt() ?: 0
     val late = abs(days)
     val p = paper
     if (p != null) {
-        val who = stringResource(p.subjectRes)
+        val who = resources.getString(p.subjectRes)
         val many = p == CarPaper.ROAD_TAX
         return when {
-            days < 0 -> pluralStringResource(
+            days < 0 -> resources.getQuantityString(
                 if (many) R.plurals.paper_expired_plural else R.plurals.paper_expired, late, late, who,
             )
-            days == 0 -> stringResource(
+            days == 0 -> resources.getString(
                 if (many) R.string.paper_due_today_plural else R.string.paper_due_today, who,
             )
-            else -> pluralStringResource(
+            else -> resources.getQuantityString(
                 if (many) R.plurals.paper_due_in_plural else R.plurals.paper_due_in, days, days, who,
             )
         }
@@ -78,11 +88,11 @@ fun Deadline.sentence(): String {
     val what = reminder?.category.orEmpty()
     val km = remainingKm ?: 0
     return when {
-        dueByKm && km <= 0 -> stringResource(R.string.reminder_late_km, what, abs(km).formatNumber())
-        dueByKm -> stringResource(R.string.reminder_in_km, what, km.formatNumber())
-        days < 0 -> pluralStringResource(R.plurals.reminder_late, late, late, what)
-        days == 0 -> stringResource(R.string.reminder_due_today, what)
-        else -> pluralStringResource(R.plurals.reminder_due_in, days, days, what)
+        dueByKm && km <= 0 -> resources.getString(R.string.reminder_late_km, what, abs(km).formatNumber())
+        dueByKm -> resources.getString(R.string.reminder_in_km, what, km.formatNumber())
+        days < 0 -> resources.getQuantityString(R.plurals.reminder_late, late, late, what)
+        days == 0 -> resources.getString(R.string.reminder_due_today, what)
+        else -> resources.getQuantityString(R.plurals.reminder_due_in, days, days, what)
     }
 }
 

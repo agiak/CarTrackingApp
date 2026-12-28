@@ -1,6 +1,8 @@
 package com.agcoding.cartrackingapp.util
 
 import android.content.Context
+import androidx.compose.ui.unit.coerceAtLeast
+import com.agcoding.cartrackingapp.R
 
 /**
  * Result of storage space check
@@ -18,10 +20,10 @@ sealed class StorageCheckResult {
             is Insufficient -> {
                 val availableMB = availableBytes / (1024 * 1024)
                 val requiredMB = requiredBytes / (1024 * 1024)
-                "Insufficient storage space. Available: ${availableMB}MB, Required: ${requiredMB}MB"
+                context.getString(R.string.data_error_space, requiredMB.coerceAtLeast(1), availableMB)
             }
 
-            is Unavailable -> "Storage unavailable"
+            is Unavailable -> context.getString(R.string.data_error_write)
         }
     }
 }

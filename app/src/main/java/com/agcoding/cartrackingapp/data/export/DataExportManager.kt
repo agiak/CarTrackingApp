@@ -8,16 +8,28 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.compose.foundation.layout.size
 import com.agcoding.cartrackingapp.BuildConfig
+import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.cloud.data.local.LocalDataWiper
+import com.agcoding.cartrackingapp.data.preferences.DataMetadataPreferences
 import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.model.Expense
 import com.agcoding.cartrackingapp.domain.model.FuelRefill
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
-import com.agcoding.cartrackingapp.cloud.data.local.LocalDataWiper
-import com.agcoding.cartrackingapp.data.preferences.DataMetadataPreferences
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.papers.name
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.InputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -27,14 +39,6 @@ import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.xssf.usermodel.XSSFCellStyle
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.InputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import javax.inject.Inject
-import javax.inject.Singleton
 
 sealed class ExportResult {
     data class Success(val filePath: String) : ExportResult()
@@ -105,7 +109,7 @@ class DataExportManager @Inject constructor(
 
             ExportResult.Success(filePath)
         } catch (e: Exception) {
-            ExportResult.Error(e.message ?: "Unknown error during export")
+            ExportResult.Error(context.getString(R.string.data_error_write))
         }
     }
 
@@ -185,7 +189,7 @@ class DataExportManager @Inject constructor(
             val fileName = "caribou_import_sample.json"
             ExportResult.Success(saveToDownloads(fileName, json.encodeToString(sample)))
         } catch (e: Exception) {
-            ExportResult.Error(e.message ?: "Could not create the sample file")
+            ExportResult.Error(context.getString(R.string.data_error_write))
         }
     }
 
@@ -197,7 +201,7 @@ class DataExportManager @Inject constructor(
         try {
             // Read file content
             val inputStream: InputStream = context.contentResolver.openInputStream(uri)
-                ?: return@withContext ImportResult.Error("Could not open file")
+                ?: return@withContext ImportResult.Error(context.getString(R.string.data_error_open))
 
             val jsonString = inputStream.bufferedReader().use { it.readText() }
             inputStream.close()
@@ -206,14 +210,13 @@ class DataExportManager @Inject constructor(
             val exportData = try {
                 json.decodeFromString<AppDataExport>(jsonString)
             } catch (e: Exception) {
-                return@withContext ImportResult.Error("Invalid file format: ${e.message}")
+                return@withContext ImportResult.Error(context.getString(R.string.data_error_format))
             }
 
             // Validate schema version
             if (exportData.schemaVersion > EXPORT_SCHEMA_VERSION) {
                 return@withContext ImportResult.Error(
-                    "This backup was created with a newer version of the app. " +
-                    "Please update the app to import this file."
+                    context.getString(R.string.data_error_newer)
                 )
             }
 
@@ -262,7 +265,7 @@ class DataExportManager @Inject constructor(
                 expensesImported = expensesImported
             )
         } catch (e: Exception) {
-            ImportResult.Error(e.message ?: "Unknown error during import")
+            ImportResult.Error(context.getString(R.string.data_error_import))
         }
     }
 
@@ -291,7 +294,7 @@ class DataExportManager @Inject constructor(
             )
             ExportResult.Success(filePath)
         } catch (e: Exception) {
-            ExportResult.Error(e.message ?: "Unknown error during Excel export")
+            ExportResult.Error(context.getString(R.string.data_error_write))
         }
     }
 
@@ -546,6 +549,12 @@ class DataExportManager @Inject constructor(
         }
         return null
     }
+
+    /** The file behind a path that an export returned, so it can be shared. */
+    fun sharableUri(path: String): Uri? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            findDownloadUriByName(context.contentResolver, path.substringAfterLast('/'))
+        } else null
 
     /**
      * Save content to Downloads folder using MediaStore (for Android 10+) or direct file access

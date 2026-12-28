@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -73,12 +74,11 @@ import com.agcoding.cartrackingapp.presentation.periodcomparison.FleetComparison
 import com.agcoding.cartrackingapp.presentation.periodcomparison.PeriodComparisonScreen
 import com.agcoding.cartrackingapp.presentation.refilldetails.RefillDetailsScreen
 import com.agcoding.cartrackingapp.presentation.refillhistory.RefillHistoryScreen
+import com.agcoding.cartrackingapp.presentation.settings.SettingsActions
 import com.agcoding.cartrackingapp.presentation.settings.SettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.appearance.AppearanceSettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.datastorage.DataStorageSettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.developer.DeveloperSettingsScreen
-import com.agcoding.cartrackingapp.presentation.settings.expensecategories.ExpenseCategoriesSettingsScreen
-import com.agcoding.cartrackingapp.presentation.settings.helpabout.HelpAboutSettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.permissions.PermissionsSettingsScreen
 import com.agcoding.cartrackingapp.presentation.statistics.FUEL_STATIONS_TAB_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.FuelForecastScreen
@@ -101,7 +101,6 @@ import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWi
 import com.agcoding.cartrackingapp.presentation.trash.TrashScreen
 import com.agcoding.cartrackingapp.presentation.tripsanalytics.TripsAnalyticsScreen
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.util.PermissionUtil
 import java.time.YearMonth
 
 sealed class Screen(val route: String) {
@@ -233,7 +232,6 @@ sealed class Screen(val route: String) {
     object AppearanceSettings : Screen("settings/appearance")
     object DataStorageSettings : Screen("settings/data_storage")
     object ExpenseCategoriesSettings : Screen("settings/expense_categories")
-    object HelpAboutSettings : Screen("settings/help_about")
     object PermissionsSettings : Screen("settings/permissions")
     object DeveloperSettings : Screen("settings/developer")
     object CloudAccountSettings : Screen("settings/cloud_account")
@@ -486,35 +484,22 @@ fun AppNavigation(
                 animationConfig = NavigationAnimations.HorizontalSlide
             ) {
                 SettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToAppearance = {
-                        navController.navigate(Screen.AppearanceSettings.route)
-                    },
-                    onNavigateToDataStorage = {
-                        navController.navigate(Screen.DataStorageSettings.route)
-                    },
-                    onNavigateToExpenseCategories = {
-                        navController.navigate(Screen.ExpenseCategoriesSettings.route)
-                    },
-                    onNavigateToHelpAbout = {
-                        navController.navigate(Screen.HelpAboutSettings.route)
-                    },
-                    onNavigateToNotifications = {
-                        navController.navigate(Screen.Notifications.route)
-                    },
-                    onNavigateToPermissions = {
-                        navController.navigate(Screen.PermissionsSettings.route)
-                    },
-                    onNavigateToDeveloper = {
-                        navController.navigate(Screen.DeveloperSettings.route)
-                    },
-                    onNavigateToCloudAccount = {
-                        navController.navigate(Screen.CloudAccountSettings.route)
-                    }
+                    SettingsActions(
+                        onBack = { navController.popBackStack() },
+                        onAccount = { navController.navigate(Screen.CloudAccountSettings.route) },
+                        onCar = { navController.navigate(Screen.CarDetails.createRoute(it)) },
+                        onNewCar = { navController.navigate(Screen.NewCar.route) },
+                        onAppearance = { navController.navigate(Screen.AppearanceSettings.route) },
+                        onNotifications = { navController.navigate(Screen.Notifications.route) },
+                        onCategories = { navController.navigate(Screen.ExpenseCategoriesSettings.route) },
+                        onData = { navController.navigate(Screen.DataStorageSettings.route) },
+                        onPermissions = { navController.navigate(Screen.PermissionsSettings.route) },
+                        onGuide = { navController.navigate(Screen.GuideOnly.route) },
+                        onDeveloper = { navController.navigate(Screen.DeveloperSettings.route) },
+                    )
                 )
             }
 
-            // Settings Group Screens
             animatedComposable(
                 route = Screen.AppearanceSettings.route,
                 animationConfig = NavigationAnimations.HorizontalSlide
@@ -555,33 +540,9 @@ fun AppNavigation(
                 route = Screen.ExpenseCategoriesSettings.route,
                 animationConfig = NavigationAnimations.HorizontalSlide
             ) {
-                ExpenseCategoriesSettingsScreen(
+                ManageExpenseCategoriesScreen(
                     onNavigateBack = {
                         navController.popBackStack()
-                    }
-                )
-            }
-
-            animatedComposable(
-                route = Screen.HelpAboutSettings.route,
-                animationConfig = NavigationAnimations.HorizontalSlide
-            ) {
-                val context = LocalContext.current
-                HelpAboutSettingsScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onViewGuide = {
-                        navController.navigate(Screen.GuideOnly.route)
-                    },
-                    onViewNotifications = {
-                        navController.navigate(Screen.Notifications.route)
-                    },
-                    onViewNotificationHistory = {
-                        navController.navigate(Screen.NotificationHistory.route)
-                    },
-                    onOpenSettings = {
-                        PermissionUtil.openAppSettings(context)
                     }
                 )
             }
