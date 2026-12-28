@@ -69,7 +69,8 @@ import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
 @Composable
 fun AddCarDialog(
     onDismiss: () -> Unit,
-    onConfirm: (name: String, licensePlate: String, odometer: String) -> Unit
+    onConfirm: (name: String, licensePlate: String, odometer: String) -> Unit,
+    error: String? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -132,6 +133,14 @@ fun AddCarDialog(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (error != null) {
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalAppColorScheme.current.statusError,
+                )
+            }
 
             Spacer(Modifier.height(2.dp))
 

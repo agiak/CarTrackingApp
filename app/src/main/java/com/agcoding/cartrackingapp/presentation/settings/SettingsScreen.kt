@@ -64,6 +64,7 @@ import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
+    onNavigateBack: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
     onNavigateToDataStorage: () -> Unit = {},
     onNavigateToExpenseCategories: () -> Unit = {},
@@ -76,6 +77,7 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     SettingsScreenContent(
+        onNavigateBack = onNavigateBack,
         isSignedIn = uiState.isSignedIn,
         isDebugMode = uiState.isDebugMode,
         theme = uiState.appSettings.theme,
@@ -93,6 +95,7 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsScreenContent(
+    onNavigateBack: () -> Unit = {},
     isSignedIn: Boolean,
     isDebugMode: Boolean,
     theme: AppTheme,
@@ -118,6 +121,7 @@ private fun SettingsScreenContent(
         ) {
             ScreenHeader(
                 title = stringResource(R.string.settings),
+                onBack = onNavigateBack,
                 actions = {
                     HeaderIconButton(
                         icon = AppIcons.Bell,

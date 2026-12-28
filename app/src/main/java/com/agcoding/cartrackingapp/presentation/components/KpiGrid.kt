@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ data class Kpi(
     val value: String,
     val unit: String? = null,
     val onClick: (() -> Unit)? = null,
+    val icon: ImageVector? = null,
 )
 
 /**
@@ -91,6 +93,9 @@ private fun RowScope.KpiCell(kpi: Kpi) {
             .then(if (kpi.onClick != null) Modifier.clickable(onClick = kpi.onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
+        if (kpi.icon != null) {
+            Icon(kpi.icon, null, tint = scheme.contentPrimary, modifier = Modifier.size(20.dp))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = kpi.label,

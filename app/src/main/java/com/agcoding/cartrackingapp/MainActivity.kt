@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
                 val window = this@MainActivity.window
                 val insetsController = WindowCompat.getInsetsController(window, window.decorView)
                 window.statusBarColor = Color.Transparent.toArgb()
-                insetsController.isAppearanceLightStatusBars = !useDarkTheme
+                // The status bar icons are AppNavigation's: a tab's header is dark in both themes.
                 insetsController.isAppearanceLightNavigationBars = !useDarkTheme
             }
 

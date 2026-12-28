@@ -1,5 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.components
 
+import com.agcoding.cartrackingapp.R
+import androidx.compose.ui.res.stringResource
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,6 +53,7 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     meta: String? = null,
     horizontalPadding: Dp = LocalAppDimens.current.spacing.screenHorizontal,
+    onBack: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val scheme = LocalAppColorScheme.current
@@ -62,10 +65,22 @@ fun ScreenHeader(
             .padding(horizontal = horizontalPadding)
             .padding(top = 12.dp, bottom = 14.dp),
     ) {
+        if (onBack != null) {
+            HeaderIconButton(
+                icon = AppIcons.ArrowLeft,
+                contentDescription = stringResource(R.string.back),
+                onClick = onBack,
+                modifier = Modifier.offset(x = (-12).dp),
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.displaySmall,
+                style = if (onBack != null) {
+                    MaterialTheme.typography.headlineSmall
+                } else {
+                    MaterialTheme.typography.displaySmall
+                },
                 color = scheme.contentPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

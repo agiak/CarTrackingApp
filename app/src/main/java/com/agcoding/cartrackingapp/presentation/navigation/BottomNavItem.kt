@@ -20,8 +20,8 @@ sealed class BottomNavItem(
 
     object Transactions : BottomNavItem(
         route = "transactions",
-        selectedIcon = AppIcons.Receipt,
-        unselectedIcon = AppIcons.Receipt,
+        selectedIcon = AppIcons.ArrowsDownUpFill,
+        unselectedIcon = AppIcons.ArrowsDownUp,
         labelResId = R.string.nav_transactions
     )
 
@@ -31,19 +31,10 @@ sealed class BottomNavItem(
         unselectedIcon = AppIcons.ChartBar,
         labelResId = R.string.nav_statistics
     )
-
-    object Settings : BottomNavItem(
-        route = "settings",
-        selectedIcon = AppIcons.GearSix,
-        unselectedIcon = AppIcons.GearSix,
-        labelResId = R.string.nav_settings
-    )
 }
 
 val bottomNavItems = listOf(
     BottomNavItem.Cars,
     BottomNavItem.Transactions,
     BottomNavItem.Statistics,
-    BottomNavItem.Settings
 )
-

@@ -1,26 +1,27 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,10 +30,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -44,7 +43,9 @@ import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.attachments.AttachmentsScreen
 import com.agcoding.cartrackingapp.presentation.carcomparison.CarComparisonScreen
 import com.agcoding.cartrackingapp.presentation.cardetails.CarDetailsScreen
-import com.agcoding.cartrackingapp.presentation.carlist.CarListScreen
+import com.agcoding.cartrackingapp.presentation.home.HomeActions
+import com.agcoding.cartrackingapp.presentation.home.HomeScreen
+import com.agcoding.cartrackingapp.presentation.papers.PapersScreen
 import com.agcoding.cartrackingapp.presentation.carstatistics.CarStatisticsScreen
 import com.agcoding.cartrackingapp.presentation.cartransactions.CarTransactionsScreen
 import com.agcoding.cartrackingapp.presentation.cloud.account.CloudAccountScreen
@@ -115,6 +116,10 @@ sealed class Screen(val route: String) {
     }
     object Attachments : Screen("attachments/{carId}") {
         fun createRoute(carId: Long) = "attachments/$carId"
+    }
+    /** Everything one car has falling due. */
+    object Papers : Screen("papers/{carId}") {
+        fun createRoute(carId: Long) = "papers/$carId"
     }
     object EditCar : Screen("edit_car/{carId}") {
         fun createRoute(carId: Long) = "edit_car/$carId"
@@ -293,16 +298,11 @@ fun AppNavigation(
         }
     }
 
-    // Get pending alerts count for badge
-    val pendingAlertsCount by navigationViewModel.pendingAlertsCount.collectAsStateWithLifecycle(initialValue = 0)
+    val navState by navigationViewModel.state.collectAsStateWithLifecycle()
 
-    // Determine if we should show bottom bar
-    val showBottomBar = currentDestination?.route in listOf(
-        BottomNavItem.Cars.route,
-        BottomNavItem.Transactions.route,
-        BottomNavItem.Statistics.route,
-        BottomNavItem.Settings.route
-    )
+    val currentTab = bottomNavItems.firstOrNull { it.route == currentDestination?.route }
+    // With no car there is nowhere to go and nothing to write to.
+    val showNav = currentTab != null && navState.writeCarId != null
 
     // A single system-Back press on the home tab must close the app. The NavHost
     // start destination is the onboarding gate rather than the home tab, so
@@ -315,84 +315,27 @@ fun AppNavigation(
         context.findActivity()?.finish()
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        bottomBar = {
-            if (showBottomBar) {
-                Column(
-                    modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                ) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        tonalElevation = 0.dp,
-                        windowInsets = WindowInsets.navigationBars
-                    ) {
-                        bottomNavItems.forEach { item ->
-                            val selected = currentDestination?.hierarchy?.any {
-                                it.route == item.route
-                            } == true
-
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    navController.navigate(item.route) {
-                                        // Collapse the tab back stack onto the home tab so
-                                        // switching tabs never piles up entries. This keeps the
-                                        // home tab as a single back-stack entry, so one system
-                                        // Back press from it exits the app instead of walking
-                                        // through accumulated tab history (issue #18).
-                                        popUpTo(BottomNavItem.Cars.route) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = {
-                                    // Show badge on Settings if there are pending alerts
-                                    if (item is BottomNavItem.Settings && pendingAlertsCount > 0) {
-                                        BadgedBox(
-                                            badge = { Badge() }
-                                        ) {
-                                            Icon(
-                                                imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                                contentDescription = stringResource(item.labelResId)
-                                            )
-                                        }
-                                    } else {
-                                        Icon(
-                                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                            contentDescription = stringResource(item.labelResId)
-                                        )
-                                    }
-                                },
-                                label = { Text(stringResource(item.labelResId)) }
-                            )
-                        }
-                    }
-                }
-            }
+    val selectTab: (BottomNavItem) -> Unit = { item ->
+        navController.navigate(item.route) {
+            // Collapse the tab back stack onto the home tab so switching tabs
+            // never piles up entries. This keeps the home tab as a single
+            // back-stack entry, so one system Back press from it exits the app
+            // instead of walking through accumulated tab history (issue #18).
+            popUpTo(BottomNavItem.Cars.route) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
-    ) { paddingValues ->
+    }
+
+    TabStatusBarIcons(onTab = currentTab != null)
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // The tabs draw to the edges of the screen; `animatedComposable` keeps
+        // every other destination clear of the system bars.
         NavHost(
             navController = navController,
             startDestination = Screen.Onboarding.route,
-            // padding() reserves the space; consumeWindowInsets() tells every
-            // screen below that the space is already reserved.
-            //
-            // Without the second line the system bar insets are counted twice.
-            // Nearly every screen in here has a Scaffold of its own, and a
-            // Scaffold's default contentWindowInsets are the window's system
-            // bars — which this padding has already moved the content clear
-            // of. The result is a dead band the exact height of the
-            // navigation bar between a screen's content and the tab bar, and
-            // the same again under the status bar. It shows up worst on
-            // Samsung with three-button navigation, where that inset is about
-            // 48dp rather than the ~16dp of a gesture bar.
-            modifier = Modifier
-                .padding(paddingValues)
-                .consumeWindowInsets(paddingValues)
+            modifier = Modifier.fillMaxSize(),
         ) {
             // Onboarding screen
             animatedComposable(
@@ -459,35 +402,41 @@ fun AppNavigation(
 
             // Bottom Navigation Destinations
             composable(BottomNavItem.Cars.route) {
-                CarListScreen(
-                    onCarClick = { carId ->
-                        navController.navigate(Screen.CarDetails.createRoute(carId))
-                    },
-                    onStatisticsClick = {
-                        navController.navigate(BottomNavItem.Statistics.route) {
-                            // Same home-anchored back stack as the bottom bar (issue #18).
-                            popUpTo(BottomNavItem.Cars.route) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    onAddRefillClick = { carId ->
-                        navController.navigate(Screen.AddRefill.createRoute(carId))
-                    },
-                    onAddServiceClick = { carId ->
-                        navController.navigate(Screen.AddExpense.createRoute(carId))
-                    },
-                    onNavigateToReminders = {
-                        navController.navigate(Screen.Notifications.route)
-                    },
-                    onNavigateToPermissionsSettings = {
-                        navController.navigate(Screen.PermissionsSettings.route)
-                    },
-                    onNavigateToProfile = {
-                        navController.navigate(Screen.CloudAccountSettings.route)
-                    }
+                HomeScreen(
+                    HomeActions(
+                        onSettings = { navController.navigate(Screen.Settings.route) },
+                        onAccount = { navController.navigate(Screen.CloudAccountSettings.route) },
+                        onSignIn = {
+                            navController.navigate(Screen.CloudAuth.createRoute(CloudAuthMode.SignIn))
+                        },
+                        onPermissions = { navController.navigate(Screen.PermissionsSettings.route) },
+                        onCarDetails = { navController.navigate(Screen.CarDetails.createRoute(it)) },
+                        onPapers = { navController.navigate(Screen.Papers.createRoute(it)) },
+                        onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
+                        onEntry = { entry ->
+                            val id = entry.transaction.id
+                            navController.navigate(
+                                when (entry.transaction.type) {
+                                    TransactionType.REFILL -> Screen.RefillDetails.createRoute(id)
+                                    TransactionType.EXPENSE -> Screen.ExpenseDetails.createRoute(id)
+                                }
+                            )
+                        },
+                        onAllEntries = { navController.navigate(Screen.CarTransactions.createRoute(it)) },
+                        onConsumption = { navController.navigate(Screen.ConsumptionGraph.createRoute(it)) },
+                        onCost = { navController.navigate(Screen.CostGraph.createRoute(it)) },
+                    )
+                )
+            }
+
+            animatedComposable(
+                route = Screen.Papers.route,
+                animationConfig = NavigationAnimations.HorizontalSlide,
+                arguments = listOf(navArgument("carId") { type = NavType.LongType })
+            ) {
+                PapersScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
                 )
             }
 
@@ -569,8 +518,12 @@ fun AppNavigation(
                 )
             }
 
-            composable(BottomNavItem.Settings.route) {
+            animatedComposable(
+                route = Screen.Settings.route,
+                animationConfig = NavigationAnimations.HorizontalSlide
+            ) {
                 SettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
                     onNavigateToAppearance = {
                         navController.navigate(Screen.AppearanceSettings.route)
                     },
@@ -1423,6 +1376,39 @@ fun AppNavigation(
                 )
             }
         }
+
+        AnimatedVisibility(
+            visible = showNav,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(120)),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
+        ) {
+            FloatingNav(
+                current = currentTab?.route,
+                alerts = navState.alerts,
+                onSelect = selectTab,
+                onWrite = {
+                    navState.writeCarId?.let { navController.navigate(Screen.AddRefill.createRoute(it)) }
+                },
+            )
+        }
+
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+    }
+}
+
+/**
+ * The stage is dark in the light theme too, so over a tab the clock and the
+ * battery have to be light. Everywhere else they follow the theme.
+ */
+@Composable
+private fun TabStatusBarIcons(onTab: Boolean) {
+    val scheme = LocalAppColorScheme.current
+    val view = LocalView.current
+    val darkIcons = (if (onTab) scheme.stage else scheme.backgroundPrimary).luminance() > 0.5f
+    SideEffect {
+        val window = view.context.findActivity()?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkIcons
     }
 }
 

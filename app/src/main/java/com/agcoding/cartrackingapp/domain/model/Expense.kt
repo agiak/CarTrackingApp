@@ -78,6 +78,19 @@ object ExpenseCategories {
         return OWNERSHIP_PATTERNS.any { it.containsMatchIn(normalized) }
     }
 
+    /** Insurance, inspection and road tax: what a car owes by law. */
+    fun isPapersCategory(category: String): Boolean {
+        if (isServiceCategory(category)) return false
+        val normalized = normalizeCategory(category)
+        return PAPERS_PATTERNS.any { it.containsMatchIn(normalized) }
+    }
+
+    fun groupOf(category: String): CostGroup = when {
+        isServiceCategory(category) -> CostGroup.SERVICE
+        isPapersCategory(category) -> CostGroup.PAPERS
+        else -> CostGroup.OTHER
+    }
+
     /**
      * Maintenance keywords in every language the app ships, matched against the
      * normalised name.
@@ -95,6 +108,13 @@ object ExpenseCategories {
         Regex("\\bt[iy]res?\\b|ελαστικ|λαστιχ"),
         // Repairs — "Repairs" / "Επισκευές"
         Regex("\\brepair|επισκευ")
+    )
+
+    /** Same form as [SERVICE_PATTERNS]: stems in Greek, whole words in English. */
+    private val PAPERS_PATTERNS = listOf(
+        Regex("insurance|ασφαλ"),
+        Regex("inspection|κτεο|\\bkteo\\b|emission|καυσαερι"),
+        Regex("registration|\\btax\\b|τελη")
     )
 
     /**
@@ -132,3 +152,6 @@ data class Expense(
     val deletedAt: Long? = null
 )
 
+
+/** The four places money goes, in the order they are always shown. */
+enum class CostGroup { FUEL, SERVICE, PAPERS, OTHER }

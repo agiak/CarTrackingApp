@@ -751,8 +751,8 @@
     <string name="others_short">Άλλα:</string>
 
     <!-- Bottom Navigation -->
-    <string name="nav_cars">Αυτοκίνητα</string>
-    <string name="nav_transactions">Συναλλαγές</string>
+    <string name="nav_cars">Αυτοκίνητο</string>
+    <string name="nav_transactions">Κινήσεις</string>
     <string name="nav_statistics">Στατιστικά</string>
     <string name="nav_settings">Ρυθμίσεις</string>
 
@@ -1675,4 +1675,145 @@
 
     <!-- Redesign -->
     <string name="car_no_plate">Χωρίς πινακίδα</string>
+    <string name="nav_write">Γράψε</string>
+    <string name="nav_alerts_cd">%1$d θέλουν προσοχή</string>
+    <string name="stats_filter_reset">Καθάρισε τα φίλτρα</string>
+    <string name="paper_insurance">Ασφάλεια</string>
+    <string name="paper_kteo">ΚΤΕΟ</string>
+    <string name="paper_emissions">Κάρτα καυσαερίων</string>
+    <string name="paper_road_tax">Τέλη κυκλοφορίας</string>
+    <string name="paper_subject_insurance">Η ασφάλεια</string>
+    <string name="paper_subject_kteo">Το ΚΤΕΟ</string>
+    <string name="paper_subject_emissions">Η κάρτα καυσαερίων</string>
+    <string name="paper_subject_road_tax">Τα τέλη</string>
+    <plurals name="paper_due_in">
+        <item quantity="one">%2$s λήγει αύριο</item>
+        <item quantity="other">%2$s λήγει σε %1$d μέρες</item>
+    </plurals>
+    <plurals name="paper_due_in_plural">
+        <item quantity="one">%2$s λήγουν αύριο</item>
+        <item quantity="other">%2$s λήγουν σε %1$d μέρες</item>
+    </plurals>
+    <string name="paper_due_today">%1$s λήγει σήμερα</string>
+    <string name="paper_due_today_plural">%1$s λήγουν σήμερα</string>
+    <plurals name="paper_expired">
+        <item quantity="one">%2$s έληξε χθες</item>
+        <item quantity="other">%2$s έληξε πριν %1$d μέρες</item>
+    </plurals>
+    <plurals name="paper_expired_plural">
+        <item quantity="one">%2$s έληξαν χθες</item>
+        <item quantity="other">%2$s έληξαν πριν %1$d μέρες</item>
+    </plurals>
+    <plurals name="reminder_due_in">
+        <item quantity="one">%2$s αύριο</item>
+        <item quantity="other">%2$s σε %1$d μέρες</item>
+    </plurals>
+    <string name="reminder_due_today">%1$s σήμερα</string>
+    <plurals name="reminder_late">
+        <item quantity="one">%2$s: ήταν για χθες</item>
+        <item quantity="other">%2$s: πέρασαν %1$d μέρες</item>
+    </plurals>
+    <string name="reminder_in_km">%1$s σε %2$s km</string>
+    <string name="reminder_late_km">%1$s: πέρασαν %2$s km</string>
+    <string name="deadline_tag_expired">Έληξε</string>
+    <string name="deadline_tag_late">Πέρασε</string>
+    <string name="deadline_tag_today">Σήμερα</string>
+    <plurals name="deadline_tag_days">
+        <item quantity="one">Αύριο</item>
+        <item quantity="other">Σε %1$d μέρες</item>
+    </plurals>
+    <plurals name="deadline_tag_months">
+        <item quantity="one">Σε %1$d μήνα</item>
+        <item quantity="other">Σε %1$d μήνες</item>
+    </plurals>
+    <plurals name="deadline_tag_years">
+        <item quantity="one">Σε %1$d χρόνο</item>
+        <item quantity="other">Σε %1$d χρόνια</item>
+    </plurals>
+    <string name="deadline_tag_km">Σε %1$s km</string>
+    <string name="deadline_tag_add">Πρόσθεσε</string>
+    <string name="deadline_expires_on">Λήγει %1$s</string>
+    <string name="deadline_expired_on">Έληξε %1$s</string>
+    <string name="deadline_no_date">Δεν έχεις βάλει ημερομηνία</string>
+    <string name="deadline_until_date">Ως %1$s</string>
+    <string name="deadline_until_km">Στα %1$s km</string>
+    <string name="deadline_until_both">Ως %1$s ή στα %2$s km</string>
+    <string name="deadline_on">Στις %1$s</string>
+    <string name="deadline_today_body">Ισχύει ως το τέλος της μέρας</string>
+    <string name="deadline_expired_body">Αν την ανανέωσες, γράψε τη νέα λήξη.</string>
+    <string name="deadline_write_new">Γράψε τη νέα λήξη</string>
+    <plurals name="deadline_more">
+        <item quantity="one">Ακόμη %1$d θέλει προσοχή</item>
+        <item quantity="other">Ακόμη %1$d θέλουν προσοχή</item>
+    </plurals>
+    <string name="deadline_km_body">Στα %1$s km, τώρα είσαι στα %2$s km</string>
+    <string name="papers_title">Χαρτιά και service</string>
+    <string name="papers_attention">Θέλουν προσοχή</string>
+    <string name="papers_rest">Τα υπόλοιπα</string>
+    <string name="papers_footer">Σου θυμίζω 30, 7 και 1 μέρα πριν, και τη μέρα που λήγει.</string>
+    <string name="papers_when_title">Πότε λήγουν τα χαρτιά σου;</string>
+    <string name="papers_when_body">Γράψ\' το μία φορά και θα σου θυμίζω εγώ</string>
+    <string name="papers_muted_title">Δεν θα σε ειδοποιήσω</string>
+    <string name="papers_muted_body">Οι ειδοποιήσεις του Cariboo είναι κλειστές στο κινητό. Οι λήξεις φαίνονται μόνο εδώ.</string>
+    <string name="papers_muted_action">Άνοιξε τις ειδοποιήσεις</string>
+    <string name="papers_all">Όλα</string>
+    <string name="renew_insurance">Ανανέωσες την ασφάλεια;</string>
+    <string name="renew_kteo">Πέρασες ΚΤΕΟ;</string>
+    <string name="renew_emissions">Ανανέωσες την κάρτα καυσαερίων;</string>
+    <string name="renew_road_tax">Πλήρωσες τα τέλη;</string>
+    <string name="renew_when_insurance">Πότε λήγει η ασφάλεια;</string>
+    <string name="renew_when_kteo">Πότε λήγει το ΚΤΕΟ;</string>
+    <string name="renew_when_emissions">Πότε λήγει η κάρτα καυσαερίων;</string>
+    <string name="renew_when_road_tax">Πότε λήγουν τα τέλη;</string>
+    <string name="renew_6_months">6 μήνες</string>
+    <string name="renew_1_year">1 χρόνος</string>
+    <string name="renew_2_years">2 χρόνια</string>
+    <string name="renew_new_date">Νέα λήξη</string>
+    <string name="renew_date_hint">Πρόσθεσε ημερομηνία</string>
+    <string name="renew_as_on_paper">Όπως τη γράφει το χαρτί</string>
+    <string name="renew_past_error">Αυτή η ημερομηνία πέρασε. Γράψε τη νέα λήξη.</string>
+    <string name="renew_clear">Βγάλε την ημερομηνία</string>
+    <string name="renew_done_title">%1$s ως %2$s</string>
+    <string name="renew_done_body">Θα σου θυμίσω έναν μήνα πριν</string>
+    <string name="home_month_cost">Κόστος %1$s</string>
+    <string name="home_change">%1$s από %2$s</string>
+    <string name="home_previous_month">%1$s: %2$s €</string>
+    <string name="home_no_entries">Καμία κίνηση ακόμη</string>
+    <plurals name="entries_count">
+        <item quantity="one">%1$d κίνηση</item>
+        <item quantity="other">%1$d κινήσεις</item>
+    </plurals>
+    <string name="home_consumption">Κατανάλωση</string>
+    <string name="home_consumption_one">Από έναν ανεφοδιασμό</string>
+    <string name="home_fuel_per_km">Καύσιμα ανά km</string>
+    <string name="home_latest">Τελευταίες κινήσεις</string>
+    <string name="home_latest_all">Όλες</string>
+    <string name="home_first_title">Γράψε τον πρώτο ανεφοδιασμό</string>
+    <string name="home_first_body">Μηδένισε το trip τώρα. Στον επόμενο θα γράψεις πόσα έκανες και θα δεις πόσο καίει.</string>
+    <string name="home_empty_title">Πόσο σου κοστίζει το αυτοκίνητο;</string>
+    <string name="home_empty_body">Πρόσθεσε το πρώτο σου και γράψε τον επόμενο ανεφοδιασμό.</string>
+    <string name="home_empty_point_offline">Δουλεύει και χωρίς δίκτυο</string>
+    <string name="home_empty_point_reminders">Σου θυμίζει ασφάλεια, ΚΤΕΟ και τέλη</string>
+    <string name="home_empty_account">Έχω ήδη λογαριασμό</string>
+    <string name="home_error_title">Δεν μπόρεσα να διαβάσω τα στοιχεία σου</string>
+    <string name="home_error_body">Δεν χάθηκε τίποτα. Δοκίμασε ξανά.</string>
+    <string name="home_retry">Δοκίμασε ξανά</string>
+    <string name="home_bar_cd">%1$s: %2$s</string>
+    <string name="cars_sheet_title">Τα αυτοκίνητά σου</string>
+    <string name="cars_sheet_add">Πρόσθεσε αυτοκίνητο</string>
+    <string name="cars_sheet_details">Στοιχεία: %1$s</string>
+    <string name="sync_now">μόλις τώρα</string>
+    <string name="sync_minutes">πριν %1$d λ.</string>
+    <string name="sync_hours">πριν %1$d ώ.</string>
+    <string name="sync_syncing">συγχρονίζω</string>
+    <string name="sync_offline">χωρίς δίκτυο</string>
+    <string name="sync_failed">δεν στάλθηκε</string>
+    <string name="add_car_failed">Το αυτοκίνητο δεν αποθηκεύτηκε. Δοκίμασε ξανά.</string>
+    <string name="group_all">Όλα</string>
+    <string name="group_fuel">Καύσιμα</string>
+    <string name="group_service">Service</string>
+    <string name="group_papers">Χαρτιά</string>
+    <string name="group_other">Άλλα</string>
+    <string name="entry_refill">Ανεφοδιασμός</string>
+    <string name="home_car_details">Στοιχεία, ελαστικά, ταξίδια και αρχεία</string>
 </resources>

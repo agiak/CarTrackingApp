@@ -781,8 +781,8 @@
     <string name="others_short">Others:</string>
 
     <!-- Bottom Navigation -->
-    <string name="nav_cars">Cars</string>
-    <string name="nav_transactions">Transactions</string>
+    <string name="nav_cars">Car</string>
+    <string name="nav_transactions">Entries</string>
     <string name="nav_statistics">Statistics</string>
     <string name="nav_settings">Settings</string>
 
@@ -1699,4 +1699,145 @@
 
     <!-- Redesign -->
     <string name="car_no_plate">No plate</string>
+    <string name="nav_write">Write</string>
+    <string name="nav_alerts_cd">%1$d need attention</string>
+    <string name="stats_filter_reset">Clear the filters</string>
+    <string name="paper_insurance">Insurance</string>
+    <string name="paper_kteo">Inspection (KTEO)</string>
+    <string name="paper_emissions">Emissions card</string>
+    <string name="paper_road_tax">Road tax</string>
+    <string name="paper_subject_insurance">Insurance</string>
+    <string name="paper_subject_kteo">Inspection</string>
+    <string name="paper_subject_emissions">The emissions card</string>
+    <string name="paper_subject_road_tax">Road tax</string>
+    <plurals name="paper_due_in">
+        <item quantity="one">%2$s expires tomorrow</item>
+        <item quantity="other">%2$s expires in %1$d days</item>
+    </plurals>
+    <plurals name="paper_due_in_plural">
+        <item quantity="one">%2$s expires tomorrow</item>
+        <item quantity="other">%2$s expires in %1$d days</item>
+    </plurals>
+    <string name="paper_due_today">%1$s expires today</string>
+    <string name="paper_due_today_plural">%1$s expires today</string>
+    <plurals name="paper_expired">
+        <item quantity="one">%2$s expired yesterday</item>
+        <item quantity="other">%2$s expired %1$d days ago</item>
+    </plurals>
+    <plurals name="paper_expired_plural">
+        <item quantity="one">%2$s expired yesterday</item>
+        <item quantity="other">%2$s expired %1$d days ago</item>
+    </plurals>
+    <plurals name="reminder_due_in">
+        <item quantity="one">%2$s tomorrow</item>
+        <item quantity="other">%2$s in %1$d days</item>
+    </plurals>
+    <string name="reminder_due_today">%1$s today</string>
+    <plurals name="reminder_late">
+        <item quantity="one">%2$s was due yesterday</item>
+        <item quantity="other">%2$s was due %1$d days ago</item>
+    </plurals>
+    <string name="reminder_in_km">%1$s in %2$s km</string>
+    <string name="reminder_late_km">%1$s is %2$s km late</string>
+    <string name="deadline_tag_expired">Expired</string>
+    <string name="deadline_tag_late">Late</string>
+    <string name="deadline_tag_today">Today</string>
+    <plurals name="deadline_tag_days">
+        <item quantity="one">Tomorrow</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <plurals name="deadline_tag_months">
+        <item quantity="one">In %1$d month</item>
+        <item quantity="other">In %1$d months</item>
+    </plurals>
+    <plurals name="deadline_tag_years">
+        <item quantity="one">In %1$d year</item>
+        <item quantity="other">In %1$d years</item>
+    </plurals>
+    <string name="deadline_tag_km">In %1$s km</string>
+    <string name="deadline_tag_add">Add</string>
+    <string name="deadline_expires_on">Expires %1$s</string>
+    <string name="deadline_expired_on">Expired %1$s</string>
+    <string name="deadline_no_date">You have not set a date</string>
+    <string name="deadline_until_date">By %1$s</string>
+    <string name="deadline_until_km">At %1$s km</string>
+    <string name="deadline_until_both">By %1$s or at %2$s km</string>
+    <string name="deadline_on">On %1$s</string>
+    <string name="deadline_today_body">Valid until the end of the day</string>
+    <string name="deadline_expired_body">If you renewed it, write the new date.</string>
+    <string name="deadline_write_new">Write the new date</string>
+    <plurals name="deadline_more">
+        <item quantity="one">%1$d more needs attention</item>
+        <item quantity="other">%1$d more need attention</item>
+    </plurals>
+    <string name="deadline_km_body">At %1$s km, you are at %2$s km</string>
+    <string name="papers_title">Papers and service</string>
+    <string name="papers_attention">Need attention</string>
+    <string name="papers_rest">The rest</string>
+    <string name="papers_footer">I remind you 30, 7 and 1 day before, and on the day it expires.</string>
+    <string name="papers_when_title">When do your papers expire?</string>
+    <string name="papers_when_body">Write it once and I will remind you</string>
+    <string name="papers_muted_title">I cannot notify you</string>
+    <string name="papers_muted_body">Cariboo notifications are off on this phone. Dates only show here.</string>
+    <string name="papers_muted_action">Turn on notifications</string>
+    <string name="papers_all">All</string>
+    <string name="renew_insurance">Renewed your insurance?</string>
+    <string name="renew_kteo">Passed the inspection?</string>
+    <string name="renew_emissions">Renewed the emissions card?</string>
+    <string name="renew_road_tax">Paid the road tax?</string>
+    <string name="renew_when_insurance">When does your insurance expire?</string>
+    <string name="renew_when_kteo">When is the inspection due?</string>
+    <string name="renew_when_emissions">When does the emissions card expire?</string>
+    <string name="renew_when_road_tax">When is the road tax due?</string>
+    <string name="renew_6_months">6 months</string>
+    <string name="renew_1_year">1 year</string>
+    <string name="renew_2_years">2 years</string>
+    <string name="renew_new_date">New expiry</string>
+    <string name="renew_date_hint">Add a date</string>
+    <string name="renew_as_on_paper">As written on the paper</string>
+    <string name="renew_past_error">This date has passed. Write the new expiry.</string>
+    <string name="renew_clear">Remove the date</string>
+    <string name="renew_done_title">%1$s until %2$s</string>
+    <string name="renew_done_body">I will remind you a month before</string>
+    <string name="home_month_cost">Cost in %1$s</string>
+    <string name="home_change">%1$s from %2$s</string>
+    <string name="home_previous_month">%1$s: %2$s €</string>
+    <string name="home_no_entries">No entries yet</string>
+    <plurals name="entries_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="home_consumption">Consumption</string>
+    <string name="home_consumption_one">From one refill</string>
+    <string name="home_fuel_per_km">Fuel per km</string>
+    <string name="home_latest">Latest entries</string>
+    <string name="home_latest_all">All</string>
+    <string name="home_first_title">Write the first refill</string>
+    <string name="home_first_body">Reset the trip meter now. Next time you fill up, write what it says and see how much it burns.</string>
+    <string name="home_empty_title">What does your car cost you?</string>
+    <string name="home_empty_body">Add your first one and write the next refill.</string>
+    <string name="home_empty_point_offline">Works without a network</string>
+    <string name="home_empty_point_reminders">Reminds you of insurance, inspection and road tax</string>
+    <string name="home_empty_account">I already have an account</string>
+    <string name="home_error_title">I could not read your data</string>
+    <string name="home_error_body">Nothing was lost. Try again.</string>
+    <string name="home_retry">Try again</string>
+    <string name="home_bar_cd">%1$s: %2$s</string>
+    <string name="cars_sheet_title">Your cars</string>
+    <string name="cars_sheet_add">Add a car</string>
+    <string name="cars_sheet_details">%1$s details</string>
+    <string name="sync_now">just now</string>
+    <string name="sync_minutes">%1$d min ago</string>
+    <string name="sync_hours">%1$d h ago</string>
+    <string name="sync_syncing">syncing</string>
+    <string name="sync_offline">offline</string>
+    <string name="sync_failed">not synced</string>
+    <string name="add_car_failed">The car was not saved. Try again.</string>
+    <string name="group_all">All</string>
+    <string name="group_fuel">Fuel</string>
+    <string name="group_service">Service</string>
+    <string name="group_papers">Papers</string>
+    <string name="group_other">Other</string>
+    <string name="entry_refill">Refill</string>
+    <string name="home_car_details">Details, tyres, trips and files</string>
 </resources>
