@@ -1,8 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -18,17 +15,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -339,7 +332,8 @@ fun AppNavigation(
         navState.writeCarId?.let { navController.navigate(Screen.NewEntry.createRoute(it)) }
     }
 
-    TabStatusBarIcons(onTab = currentTab != null)
+    val scheme = LocalAppColorScheme.current
+    StatusBarIcons(over = if (currentTab != null) scheme.stage else scheme.backgroundPrimary)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // The tabs draw to the edges of the screen; `animatedComposable` keeps
@@ -352,7 +346,8 @@ fun AppNavigation(
             // Onboarding screen
             animatedComposable(
                 route = Screen.Onboarding.route,
-                animationConfig = NavigationAnimations.FadeOnly
+                animationConfig = NavigationAnimations.FadeOnly,
+                edgeToEdge = true
             ) {
                 OnboardingScreen(
                     onOnboardingComplete = {
@@ -377,7 +372,8 @@ fun AppNavigation(
             // The account question again, after signing out.
             animatedComposable(
                 route = Screen.OnboardingAccount.route,
-                animationConfig = NavigationAnimations.FadeOnly
+                animationConfig = NavigationAnimations.FadeOnly,
+                edgeToEdge = true
             ) {
                 OnboardingScreen(
                     restartAtAccount = true,
@@ -399,10 +395,10 @@ fun AppNavigation(
             // Guide only screen (accessed from settings)
             animatedComposable(
                 route = Screen.GuideOnly.route,
-                animationConfig = NavigationAnimations.HorizontalSlide
+                animationConfig = NavigationAnimations.HorizontalSlide,
+                edgeToEdge = true
             ) {
                 OnboardingGuideScreen(
-                    viewModel = hiltViewModel(),
                     onSkip = {
                         navController.popBackStack()
                     },
@@ -1222,26 +1218,4 @@ fun AppNavigation(
 
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
-}
-
-/**
- * The stage is dark in the light theme too, so over a tab the clock and the
- * battery have to be light. Everywhere else they follow the theme.
- */
-@Composable
-private fun TabStatusBarIcons(onTab: Boolean) {
-    val scheme = LocalAppColorScheme.current
-    val view = LocalView.current
-    val darkIcons = (if (onTab) scheme.stage else scheme.backgroundPrimary).luminance() > 0.5f
-    SideEffect {
-        val window = view.context.findActivity()?.window ?: return@SideEffect
-        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkIcons
-    }
-}
-
-/** Walk up the context wrappers to reach the hosting Activity, if any. */
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

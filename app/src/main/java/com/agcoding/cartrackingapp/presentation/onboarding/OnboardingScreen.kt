@@ -7,18 +7,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.agcoding.cartrackingapp.presentation.cloud.auth.CloudAuthMode
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 
 @Composable
 fun OnboardingScreen(
@@ -53,30 +50,16 @@ fun OnboardingScreen(
     ) { currentState ->
         when (currentState) {
             is OnboardingState.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                // A read of two flags: a spinner here would only be a flicker.
+                Box(Modifier.fillMaxSize())
             }
 
             is OnboardingState.ShowGuide -> {
-                OnboardingGuideScreen(
-                    viewModel = viewModel,
-                    onSkip = {
-                        viewModel.skipGuide()
-                    },
-                    onComplete = {
-                        viewModel.nextSlide()
-                    }
-                )
+                OnboardingGuideScreen(onSkip = viewModel::onGuideFinished, onComplete = viewModel::onGuideFinished)
             }
 
             is OnboardingState.ShowPermissions -> {
-                PermissionsScreen(
-                    viewModel = viewModel
-                )
+                PermissionsScreen(onContinue = viewModel::onPermissionsHandled)
             }
 
             is OnboardingState.ShowTheme -> {
@@ -122,22 +105,8 @@ fun OnboardingScreen(
                 LaunchedEffect(Unit) {
                     onOnboardingComplete()
                 }
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                Box(Modifier.fillMaxSize())
             }
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun OnboardingScreenPreview() {
-    CarTrackingAppTheme {
-        OnboardingScreen(onOnboardingComplete = {})
-    }
-}
-

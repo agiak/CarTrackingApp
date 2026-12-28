@@ -1,543 +1,224 @@
-@file:OptIn(ExperimentalLayoutApi::class)
-
 package com.agcoding.cartrackingapp.presentation.onboarding
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.presentation.components.Kpi
-import com.agcoding.cartrackingapp.presentation.components.KpiGrid
-import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
-import com.agcoding.cartrackingapp.presentation.components.TransferProgress
-import com.agcoding.cartrackingapp.shared.ui.brand.RoadProgressLoop
 import com.agcoding.cartrackingapp.data.export.ImportProgress
 import com.agcoding.cartrackingapp.data.export.ImportStep
+import com.agcoding.cartrackingapp.presentation.components.AppTextButton
+import com.agcoding.cartrackingapp.presentation.components.Banner
+import com.agcoding.cartrackingapp.presentation.components.BannerTone
+import com.agcoding.cartrackingapp.presentation.components.FactRow
+import com.agcoding.cartrackingapp.presentation.components.LinkRow
+import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
+import com.agcoding.cartrackingapp.presentation.components.SectionCard
+import com.agcoding.cartrackingapp.presentation.components.TonalButton
+import com.agcoding.cartrackingapp.presentation.components.TransferProgress
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.detail
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.settings.ImportSummary
 import com.agcoding.cartrackingapp.presentation.settings.SettingsViewModel
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import com.agcoding.cartrackingapp.util.DeviceUtils
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
+import com.agcoding.cartrackingapp.shared.ui.brand.RoadProgress
+import com.agcoding.cartrackingapp.shared.ui.brand.RoadProgressLoop
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import com.agcoding.cartrackingapp.util.formatNumber
+import kotlinx.coroutines.launch
 
-/** The distinct visual phases of the onboarding import flow. */
-private enum class ImportPhase { PROMPT, IMPORTING, SUCCESS, ERROR }
+/** Where the last question stands. */
+sealed interface ImportPhase {
+    data object Ask : ImportPhase
+    data class Bringing(val progress: ImportProgress? = null) : ImportPhase
+    data class Done(val summary: ImportSummary) : ImportPhase
+    data class Failed(val reason: String) : ImportPhase
+}
+
+/** What the template download came to, shown under its button. */
+data class TemplateState(val busy: Boolean = false, val saved: Boolean = false, val error: String? = null)
 
 /**
- * Shown once during onboarding, right after the permissions screen. Returning
- * users who already have a Caribou backup (JSON or Excel/CSV) can import it here
- * to restore their data before entering the app.
- *
- * The screen walks through four phases:
- *  - PROMPT: ask whether the user has previous data.
- *  - IMPORTING: a full-screen loader while the file is processed.
- *  - SUCCESS: an animated confirmation with a summary of what was imported and a
- *    button to enter the app.
- *  - ERROR: a clear error message with the option to try another file or skip.
- *
- * Both the success "continue" and the "start fresh" paths end onboarding via
- * [onFinished].
+ * "Do you already keep these somewhere?" The last question, because it is the
+ * only one that sends the person off to find a file.
  */
 @Composable
-fun OnboardingImportPromptScreen(
-    onFinished: () -> Unit,
-    settingsViewModel: SettingsViewModel = hiltViewModel()
-) {
-    val uiState by settingsViewModel.uiState.collectAsState()
-    val importProgress by settingsViewModel.importProgress.collectAsState()
+fun OnboardingImportPromptScreen(onFinished: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val progress by viewModel.importProgress.collectAsStateWithLifecycle()
 
-    var phase by remember { mutableStateOf(ImportPhase.PROMPT) }
-    var summary by remember { mutableStateOf<ImportSummary?>(null) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    val filePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            phase = ImportPhase.IMPORTING
-            settingsViewModel.resetImportProgress()
-            // Accept any file; the ViewModel detects JSON vs Excel/CSV and routes it.
-            settingsViewModel.importFromFile(uri)
+            viewModel.resetExportImportState()
+            viewModel.importFromFile(uri)
         }
     }
+    val error = uiState.importError ?: uiState.spreadsheetImportError
+    ImportStepScreen(
+        phase = when {
+            uiState.isImporting || uiState.isSpreadsheetImporting -> ImportPhase.Bringing(progress)
+            error != null -> ImportPhase.Failed(error)
+            uiState.importSuccess != null || uiState.spreadsheetImportSuccess != null ->
+                ImportPhase.Done(uiState.importSummary ?: ImportSummary())
+            else -> ImportPhase.Ask
+        },
+        template = TemplateState(
+            uiState.isGeneratingSampleFile, uiState.sampleFileSuccess != null, uiState.sampleFileError,
+        ),
+        // Any file: phones disagree on what type a spreadsheet is, and the
+        // name decides how it is read.
+        onChoose = { picker.launch(arrayOf("*/*")) },
+        onExcelTemplate = viewModel::generateSampleSpreadsheet,
+        onJsonTemplate = viewModel::generateSampleJson,
+        onFinished = onFinished,
+    )
+}
 
-    // Import succeeded -> capture the summary, show the success screen.
-    LaunchedEffect(uiState.importSuccess, uiState.spreadsheetImportSuccess) {
-        val succeeded = uiState.importSuccess != null || uiState.spreadsheetImportSuccess != null
-        if (phase == ImportPhase.IMPORTING && succeeded) {
-            summary = uiState.importSummary ?: ImportSummary()
-            phase = ImportPhase.SUCCESS
-            settingsViewModel.resetExportImportState()
-        }
-    }
-
-    // Import failed -> capture the error, show the error screen.
-    LaunchedEffect(uiState.importError, uiState.spreadsheetImportError) {
-        val error = uiState.importError ?: uiState.spreadsheetImportError
-        if (phase == ImportPhase.IMPORTING && error != null) {
-            errorMessage = error
-            phase = ImportPhase.ERROR
-            settingsViewModel.resetExportImportState()
-        }
-    }
-
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
-        val isTablet = DeviceUtils.isTablet()
-        val isLandscape = DeviceUtils.isLandscape()
-        val maxContentWidth = if (isTablet) 560.dp else 480.dp
-        val constrainWidth = isTablet || isLandscape
-
-        // Fill + scroll + center vertically: the content is centred when it fits and
-        // becomes scrollable on short viewports (e.g. landscape phones). The inner
-        // column caps its width and stays centred on tablets and landscape.
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Column(
-                modifier = if (constrainWidth) {
-                    Modifier.widthIn(max = maxContentWidth).fillMaxWidth()
-                } else {
-                    Modifier.fillMaxWidth()
-                },
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                when (phase) {
-                    ImportPhase.PROMPT -> PromptContent(
-                        onImportClick = { filePickerLauncher.launch(arrayOf("*/*")) },
-                        onSkipClick = onFinished,
-                        onDownloadExcelSample = settingsViewModel::generateSampleSpreadsheet,
-                        onDownloadJsonSample = settingsViewModel::generateSampleJson,
-                        isGeneratingSample = uiState.isGeneratingSampleFile,
-                        sampleSaved = uiState.sampleFileSuccess != null,
-                        sampleError = uiState.sampleFileError,
-                    )
-
-                    ImportPhase.IMPORTING -> ImportingContent(progress = importProgress)
-
-                    ImportPhase.SUCCESS -> SuccessContent(
-                        summary = summary ?: ImportSummary(),
-                        onContinue = onFinished
-                    )
-
-                    ImportPhase.ERROR -> ErrorContent(
-                        message = errorMessage,
-                        onTryAgain = { filePickerLauncher.launch(arrayOf("*/*")) },
-                        onSkip = onFinished
-                    )
+@Composable
+fun ImportStepScreen(
+    phase: ImportPhase,
+    template: TemplateState = TemplateState(),
+    onChoose: () -> Unit = {},
+    onExcelTemplate: () -> Unit = {},
+    onJsonTemplate: () -> Unit = {},
+    onFinished: () -> Unit = {},
+) {
+    val scheme = LocalAppColorScheme.current
+    OnboardingStep(
+        step = SetupStep.DATA,
+        title = stringResource(
+            when (phase) {
+                ImportPhase.Ask -> R.string.start_data_title
+                is ImportPhase.Bringing -> R.string.data_bringing
+                is ImportPhase.Done -> R.string.data_brought
+                is ImportPhase.Failed -> R.string.start_data_failed
+            }
+        ),
+        body = when (phase) {
+            ImportPhase.Ask -> stringResource(R.string.start_data_body)
+            is ImportPhase.Bringing -> stringResource(R.string.data_keep_open)
+            else -> null
+        },
+        bottom = {
+            when (phase) {
+                ImportPhase.Ask -> StartFresh(onFinished)
+                is ImportPhase.Bringing -> Unit
+                is ImportPhase.Done -> PrimaryButton(stringResource(R.string.start_data_see), onFinished)
+                is ImportPhase.Failed -> {
+                    PrimaryButton(stringResource(R.string.start_data_other_file), onChoose, icon = AppIcons.UploadSimple)
+                    StartFresh(onFinished)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PromptContent(
-    onImportClick: () -> Unit,
-    onSkipClick: () -> Unit,
-    onDownloadExcelSample: () -> Unit = {},
-    onDownloadJsonSample: () -> Unit = {},
-    isGeneratingSample: Boolean = false,
-    sampleSaved: Boolean = false,
-    sampleError: String? = null,
-) {
-    HeaderIcon(icon = AppIcons.CloudArrowDown)
-
-    Spacer(modifier = Modifier.height(24.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_title),
-        fontSize = 28.sp,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground,
-        textAlign = TextAlign.Center
-    )
-
-    Spacer(modifier = Modifier.height(12.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_message),
-        fontSize = 16.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        lineHeight = 22.sp
-    )
-
-    Spacer(modifier = Modifier.height(40.dp))
-
-    Button(
-        onClick = onImportClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+        },
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_import_yes),
-            textAlign = TextAlign.Center
-        )
-    }
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    TextButton(
-        onClick = onSkipClick,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(text = stringResource(R.string.onboarding_import_no))
-    }
-
-    Spacer(modifier = Modifier.height(28.dp))
-
-    // For the other half of the audience: people with their records in a
-    // spreadsheet of their own, who do not have a Caribou backup and would
-    // otherwise type several years in by hand. They need to see the columns
-    // before they can fill them, so the template comes first and the import
-    // comes after.
-    Text(
-        text = stringResource(R.string.onboarding_import_sample_title),
-        fontSize = 13.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center
-    )
-
-    Spacer(modifier = Modifier.height(4.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_sample_desc),
-        fontSize = 12.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        lineHeight = 17.sp
-    )
-
-    Spacer(modifier = Modifier.height(10.dp))
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        OutlinedButton(
-            onClick = onDownloadExcelSample,
-            enabled = !isGeneratingSample,
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text(text = stringResource(R.string.onboarding_import_sample_excel), fontSize = 13.sp)
-        }
-        OutlinedButton(
-            onClick = onDownloadJsonSample,
-            enabled = !isGeneratingSample,
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text(text = stringResource(R.string.onboarding_import_sample_json), fontSize = 13.sp)
-        }
-    }
-
-    // Where it went matters more than what it is called: on most phones the
-    // file lands somewhere the user has to go and find with a file manager.
-    if (sampleSaved || sampleError != null) {
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = sampleError ?: stringResource(R.string.onboarding_import_sample_saved),
-            fontSize = 12.sp,
-            textAlign = TextAlign.Center,
-            color = if (sampleError != null) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.primary
+        when (phase) {
+            ImportPhase.Ask -> {
+                LinkRow(
+                    AppIcons.BracketsCurly, stringResource(R.string.start_data_backup), onChoose,
+                    detail = stringResource(R.string.start_data_backup_detail), horizontalPadding = 0,
+                )
+                LinkRow(
+                    AppIcons.FileXls, stringResource(R.string.start_data_sheet), onChoose,
+                    detail = stringResource(R.string.start_data_sheet_detail), horizontalPadding = 0,
+                )
+                Spacer(Modifier.height(20.dp))
+                TemplateCard(template, onExcelTemplate, onJsonTemplate)
             }
-        )
-    }
-}
-
-@Composable
-private fun ImportingContent(progress: ImportProgress? = null) {
-    Spacer(modifier = Modifier.height(24.dp))
-
-    // Determinate once the importer knows how many rows it is dealing with.
-    // Before that — and for a JSON restore, which is one indivisible read —
-    // the car keeps driving without a figure, rather than a number that is
-    // made up.
-    Box(contentAlignment = Alignment.Center) {
-        // The same road as the first sync. Importing a file and pulling an
-        // account down are the same wait from the user's side, and they happen
-        // one after the other on a first run; two different treatments would
-        // read as two different kinds of operation.
-        if (progress != null) {
-            TransferProgress(progress = progress.fraction.coerceIn(0f, 1f))
-        } else {
-            RoadProgressLoop()
-        }
-    }
-
-    Spacer(modifier = Modifier.height(32.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_importing_title),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        textAlign = TextAlign.Center
-    )
-
-    Spacer(modifier = Modifier.height(12.dp))
-
-    Text(
-        text = progress?.let { stringResource(it.step.labelRes()) }
-            ?: stringResource(R.string.onboarding_import_importing_message),
-        fontSize = 15.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        lineHeight = 21.sp
-    )
-}
-
-@Composable
-private fun SuccessContent(
-    summary: ImportSummary,
-    onContinue: () -> Unit
-) {
-    // Animated "pop" for the success check mark.
-    val scale = remember { Animatable(0.4f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow
-            )
-        )
-    }
-
-    Spacer(modifier = Modifier.height(16.dp))
-
-    Box(
-        modifier = Modifier
-            .scale(scale.value)
-            .size(96.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.tertiary),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = AppIcons.Check,
-            contentDescription = null,
-            modifier = Modifier.size(52.dp),
-            tint = Color.White
-        )
-    }
-
-    Spacer(modifier = Modifier.height(24.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_success_title),
-        style = MaterialTheme.typography.displaySmall,
-        color = MaterialTheme.colorScheme.onBackground,
-        textAlign = TextAlign.Center
-    )
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_success_message),
-        fontSize = 16.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
-    )
-
-    val stats = buildList {
-        if (summary.cars > 0) add(R.string.onboarding_import_stat_cars to summary.cars)
-        if (summary.refills > 0) add(R.string.onboarding_import_stat_refills to summary.refills)
-        if (summary.expenses > 0) add(R.string.onboarding_import_stat_expenses to summary.expenses)
-        if (summary.trips > 0) add(R.string.onboarding_import_stat_trips to summary.trips)
-        if (summary.reminders > 0) add(R.string.onboarding_import_stat_reminders to summary.reminders)
-    }
-
-    if (stats.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(28.dp))
-        // A grid rather than a row of centred pills. These are the first
-        // figures the user will ever see from their own data, and they are
-        // about to meet the same grid on the statistics screen — so this is
-        // also where that layout gets introduced.
-        KpiGrid(
-            items = stats.map { (labelRes, count) ->
-                Kpi(label = stringResource(labelRes), value = count.toString())
-            },
-        )
-    }
-
-    Spacer(modifier = Modifier.height(40.dp))
-
-    PrimaryButton(
-        label = stringResource(R.string.onboarding_import_continue),
-        onClick = onContinue,
-    )
-}
-
-@Composable
-private fun ErrorContent(
-    message: String?,
-    onTryAgain: () -> Unit,
-    onSkip: () -> Unit
-) {
-    Spacer(modifier = Modifier.height(16.dp))
-
-    Box(
-        modifier = Modifier
-            .size(88.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = AppIcons.WarningCircle,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.error
-        )
-    }
-
-    Spacer(modifier = Modifier.height(24.dp))
-
-    Text(
-        text = stringResource(R.string.onboarding_import_error_title),
-        fontSize = 24.sp,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground,
-        textAlign = TextAlign.Center
-    )
-
-    Spacer(modifier = Modifier.height(12.dp))
-
-    Text(
-        text = message ?: stringResource(R.string.import_unsupported_file),
-        fontSize = 15.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        lineHeight = 21.sp
-    )
-
-    Spacer(modifier = Modifier.height(40.dp))
-
-    Button(
-        onClick = onTryAgain,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-    ) {
-        Text(
-            text = stringResource(R.string.onboarding_import_try_again),
-            textAlign = TextAlign.Center
-        )
-    }
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    TextButton(
-        onClick = onSkip,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(text = stringResource(R.string.onboarding_import_no))
-    }
-}
-
-@Composable
-private fun HeaderIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Box(
-        modifier = Modifier
-            .size(80.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(40.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun OnboardingImportPromptScreenPreview() {
-    CarTrackingAppTheme {
-        OnboardingImportPromptScreen(onFinished = {})
-    }
-}
-
-@Preview(showBackground = true, name = "Success")
-@Composable
-private fun SuccessContentPreview() {
-    CarTrackingAppTheme {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            SuccessContent(
-                summary = ImportSummary(cars = 3, refills = 45, expenses = 15, trips = 8),
-                onContinue = {}
-            )
+            is ImportPhase.Bringing -> SectionCard {
+                Column(Modifier.padding(horizontal = 20.dp)) {
+                    phase.progress?.let {
+                        Text(
+                            stringResource(it.step.labelRes()),
+                            style = MaterialTheme.typography.titleMedium, color = scheme.contentPrimary,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        TransferProgress(it.fraction)
+                    } ?: if (LocalInspectionMode.current) RoadProgress(.5f) else RoadProgressLoop()
+                }
+            }
+            is ImportPhase.Done -> {
+                RoadProgress(1f)
+                Spacer(Modifier.height(20.dp))
+                SectionCard {
+                    listOf(
+                        R.string.cloud_summary_cars to phase.summary.cars,
+                        R.string.cloud_summary_refills to phase.summary.refills,
+                        R.string.cloud_summary_expenses to phase.summary.expenses,
+                        R.string.cloud_summary_trips to phase.summary.trips,
+                        R.string.start_data_reminders to phase.summary.reminders,
+                    ).forEach { (label, count) ->
+                        if (count > 0) FactRow(stringResource(label), count.toDouble().formatNumber(0))
+                    }
+                }
+            }
+            is ImportPhase.Failed ->
+                Banner(phase.reason, AppIcons.WarningCircle, tone = BannerTone.ERROR)
         }
     }
 }
 
-/** The one-line "what is happening now" under the percentage. */
-@androidx.annotation.StringRes
+@Composable
+private fun StartFresh(onClick: () -> Unit) =
+    AppTextButton(stringResource(R.string.start_data_fresh), onClick, Modifier.fillMaxWidth())
+
+@Composable
+private fun TemplateCard(template: TemplateState, onExcel: () -> Unit, onJson: () -> Unit) {
+    val scheme = LocalAppColorScheme.current
+    SectionCard {
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            Text(
+                stringResource(R.string.start_template_title),
+                style = MaterialTheme.typography.titleMedium, color = scheme.contentPrimary,
+            )
+            Text(
+                template.error ?: stringResource(
+                    if (template.saved) R.string.start_template_saved else R.string.start_template_body
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (template.error != null) scheme.statusError else scheme.contentSecondary,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TonalButton(
+                    stringResource(R.string.data_excel), onExcel, Modifier.weight(1f),
+                    enabled = !template.busy, icon = AppIcons.DownloadSimple,
+                )
+                TonalButton(
+                    stringResource(R.string.start_template_json), onJson, Modifier.weight(1f),
+                    enabled = !template.busy, icon = AppIcons.DownloadSimple,
+                )
+            }
+        }
+    }
+}
+
 private fun ImportStep.labelRes(): Int = when (this) {
-    ImportStep.READING -> R.string.onboarding_import_step_reading
-    ImportStep.CARS -> R.string.onboarding_import_step_cars
-    ImportStep.REFILLS -> R.string.onboarding_import_step_refills
-    ImportStep.EXPENSES -> R.string.onboarding_import_step_expenses
-    ImportStep.TRIPS -> R.string.onboarding_import_step_trips
-    ImportStep.FINISHED -> R.string.onboarding_import_step_finishing
+    ImportStep.READING -> R.string.start_reading
+    ImportStep.CARS -> R.string.start_writing_cars
+    ImportStep.REFILLS -> R.string.start_writing_refills
+    ImportStep.EXPENSES -> R.string.start_writing_expenses
+    ImportStep.TRIPS -> R.string.start_writing_trips
+    ImportStep.FINISHED -> R.string.start_finishing
 }

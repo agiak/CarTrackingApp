@@ -1,10 +1,10 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import android.Manifest
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
 /**
  * Data class representing a permission that the app needs.

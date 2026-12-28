@@ -1,213 +1,93 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.components.AppTextButton
+import com.agcoding.cartrackingapp.presentation.components.IconTile
 import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
-import com.agcoding.cartrackingapp.presentation.components.StyledCard
+import com.agcoding.cartrackingapp.presentation.components.SectionCard
 import com.agcoding.cartrackingapp.presentation.components.TonalButton
+import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import com.agcoding.cartrackingapp.util.DeviceUtils
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
 /**
- * The last step of onboarding: with an account, or without one?
+ * With an account, or without one?
  *
- * Both options are spelled out rather than nudged, because "offline" is a
- * perfectly good answer here — the app is built to work that way — and a user
- * who is pushed into an account without being told what it buys them has no
- * way to tell this apart from a sign-up wall.
- *
- * It is shown once. Afterwards the same choice lives in Settings, so skipping
- * it never closes a door.
+ * Both answers say what they bring, because going without is a perfectly good
+ * one: the app is built to work that way. Asked once; afterwards the same
+ * choice lives in the settings.
  */
 @Composable
 fun OnboardingAccountPromptScreen(
     onCreateAccount: () -> Unit,
     onSignIn: () -> Unit,
     onContinueOffline: () -> Unit,
+    /** While nothing is synced an account keeps nothing safe, and must not claim to. */
     dataSyncAvailable: Boolean = true,
 ) {
-    val isTablet = DeviceUtils.isTablet()
-    val scheme = LocalAppColorScheme.current
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentAlignment = if (isTablet) Alignment.TopCenter else Alignment.TopStart
+    OnboardingStep(
+        step = SetupStep.ACCOUNT,
+        title = stringResource(R.string.start_account_title),
+        body = null,
+        bottom = { AppTextButton(stringResource(R.string.account_have_one), onSignIn, Modifier.fillMaxWidth()) },
     ) {
-        Column(
-            modifier = Modifier
-                .then(if (isTablet) Modifier.fillMaxWidth(0.7f) else Modifier.fillMaxWidth())
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        Choice(
+            icon = AppIcons.CloudCheck,
+            title = stringResource(R.string.start_account_with),
+            points = if (dataSyncAvailable) {
+                listOf(R.string.start_account_with_1, R.string.start_account_with_2, R.string.start_account_with_3)
+            } else listOf(R.string.start_account_pending),
         ) {
-            Spacer(modifier = Modifier.height(48.dp))
-
-            Text(
-                text = stringResource(R.string.onboarding_account_title),
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = stringResource(R.string.onboarding_account_subtitle),
-                fontSize = 15.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // The same rule as the status card: while the engine moves
-            // nothing, an account does not yet keep anything safe, and this is
-            // the screen where the user is deciding — the worst possible place
-            // to promise a backup that is not happening.
-            // Two identical cards are two equal options, and these are not
-            // equal — one of them is what the screen is recommending. The
-            // account card is tinted with the accent to say so, except while
-            // the sync engine moves nothing, when there is nothing to
-            // recommend and it goes neutral along with its wording.
-            ChoiceCard(
-                icon = if (dataSyncAvailable) AppIcons.CloudCheck else AppIcons.Info,
-                accent = if (dataSyncAvailable) {
-                    scheme.actionPrimary
-                } else {
-                    scheme.contentSecondary
-                },
-                title = stringResource(R.string.onboarding_account_online_title),
-                body = stringResource(
-                    if (dataSyncAvailable) R.string.onboarding_account_online_body
-                    else R.string.onboarding_account_online_body_pending
-                ),
-                highlighted = dataSyncAvailable,
-            )
-
-            ChoiceCard(
-                icon = AppIcons.DeviceMobile,
-                accent = scheme.contentSecondary,
-                title = stringResource(R.string.onboarding_account_offline_title),
-                body = stringResource(R.string.onboarding_account_offline_body),
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            PrimaryButton(
-                label = stringResource(R.string.cloud_sign_up_action),
-                onClick = onCreateAccount,
-                icon = AppIcons.UserPlus,
-            )
-
-            TonalButton(
-                label = stringResource(R.string.cloud_sign_in_action),
-                onClick = onSignIn,
-                icon = AppIcons.SignIn,
-            )
-
-            AppTextButton(
-                label = stringResource(R.string.onboarding_account_continue_offline),
-                onClick = onContinueOffline,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Text(
-                text = stringResource(R.string.onboarding_account_later_hint),
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
+            PrimaryButton(stringResource(R.string.account_create), onCreateAccount)
+        }
+        Spacer(Modifier.height(12.dp))
+        Choice(
+            icon = AppIcons.DeviceMobile,
+            title = stringResource(R.string.account_none_title),
+            points = listOf(R.string.start_account_without_1, R.string.start_account_without_2),
+        ) {
+            TonalButton(stringResource(R.string.start_account_without), onContinueOffline)
         }
     }
 }
 
 @Composable
-private fun ChoiceCard(
-    icon: ImageVector,
-    accent: Color,
-    title: String,
-    body: String,
-    highlighted: Boolean = false,
-) {
+private fun Choice(icon: ImageVector, title: String, points: List<Int>, action: @Composable () -> Unit) {
     val scheme = LocalAppColorScheme.current
-    StyledCard(
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = if (highlighted) scheme.actionSecondary else scheme.backgroundCard,
-    ) {
-        Row(modifier = Modifier.padding(16.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = accent
-                )
+    SectionCard {
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconTile(icon)
+                Spacer(Modifier.width(12.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium, color = scheme.contentPrimary)
             }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column {
-                Text(
-                    text = title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = body,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Spacer(Modifier.height(12.dp))
+            points.forEach { point ->
+                Row(Modifier.padding(vertical = 4.dp)) {
+                    Icon(AppIcons.Check, null, tint = scheme.actionPrimary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(point), style = MaterialTheme.typography.bodyMedium, color = scheme.contentPrimary)
+                }
             }
+            Spacer(Modifier.height(12.dp))
+            action()
         }
-    }
-}
-
-@Preview(showBackground = true, heightDp = 900)
-@Composable
-private fun PreviewOnboardingAccountPrompt() {
-    CarTrackingAppTheme {
-        OnboardingAccountPromptScreen(
-            onCreateAccount = {},
-            onSignIn = {},
-            onContinueOffline = {},
-            dataSyncAvailable = false,
-        )
     }
 }

@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
  * @param route The route for the destination
  * @param animationConfig The animation configuration to use (defaults to horizontal slide)
  * @param arguments Optional navigation arguments
+ * @param edgeToEdge The screen draws under the system bars and keeps itself clear of them
  * @param content The composable content for this destination
  */
 fun NavGraphBuilder.animatedComposable(
@@ -34,6 +35,7 @@ fun NavGraphBuilder.animatedComposable(
     exitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition)? = null,
     popEnterTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition)? = null,
     popExitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition)? = null,
+    edgeToEdge: Boolean = false,
     content: @androidx.compose.runtime.Composable AnimatedContentScope.(NavBackStackEntry) -> Unit
 ) {
     composable(
@@ -52,7 +54,7 @@ fun NavGraphBuilder.animatedComposable(
             Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.systemBars)
+                .then(if (edgeToEdge) Modifier else Modifier.windowInsetsPadding(WindowInsets.systemBars))
         ) {
             this@composable.content(entry)
         }

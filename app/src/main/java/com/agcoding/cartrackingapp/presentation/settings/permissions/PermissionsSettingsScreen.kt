@@ -127,10 +127,12 @@ fun PermissionList(
     onAsk: (PermissionItem) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Off where the screen around it has already said what this is for. */
+    intro: Boolean = true,
 ) {
     val scheme = LocalAppColorScheme.current
     Column(modifier) {
-        if (states.values.all { it == PermissionState.GRANTED }) {
+        if (!intro) Unit else if (states.values.all { it == PermissionState.GRANTED }) {
             Banner(
                 title = stringResource(R.string.permissions_all_title),
                 body = stringResource(R.string.permissions_all_body),
@@ -143,7 +145,7 @@ fun PermissionList(
                 color = scheme.contentSecondary,
             )
         }
-        Spacer(Modifier.height(16.dp))
+        if (intro) Spacer(Modifier.height(16.dp))
         states.forEach { (item, state) ->
             PermissionEntry(item, state, { onAsk(item) }, onOpenSettings)
         }
