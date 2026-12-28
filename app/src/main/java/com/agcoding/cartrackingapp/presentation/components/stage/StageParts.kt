@@ -203,7 +203,7 @@ fun StageAmount(
 }
 
 @Composable
-private fun splitAmount(amount: Double): AnnotatedString {
+fun splitAmount(amount: Double): AnnotatedString {
     val number = amount.formatNumber(2)
     val whole = stringResource(R.string.currency_eur_format, number)
     val euros = number.dropLast(3)

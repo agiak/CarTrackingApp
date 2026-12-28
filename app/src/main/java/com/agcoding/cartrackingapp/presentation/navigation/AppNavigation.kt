@@ -1,43 +1,33 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
-import java.time.YearMonth
-import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
-import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendScreen
-import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
-import com.agcoding.cartrackingapp.presentation.statistics.StatisticsActions
-import com.agcoding.cartrackingapp.presentation.statistics.MonthsScreen
-import com.agcoding.cartrackingapp.presentation.entry.EntryKind
-import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import androidx.core.view.WindowCompat
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.Alignment
-import androidx.compose.runtime.SideEffect
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Box
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.AnimatedVisibility
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -47,13 +37,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.domain.model.StationPeriod
 import com.agcoding.cartrackingapp.presentation.attachments.AttachmentsScreen
 import com.agcoding.cartrackingapp.presentation.carcomparison.CarComparisonScreen
+import com.agcoding.cartrackingapp.presentation.cardetails.CarDetailsActions
 import com.agcoding.cartrackingapp.presentation.cardetails.CarDetailsScreen
-import com.agcoding.cartrackingapp.presentation.home.HomeActions
-import com.agcoding.cartrackingapp.presentation.home.HomeScreen
-import com.agcoding.cartrackingapp.presentation.papers.PapersScreen
+import com.agcoding.cartrackingapp.presentation.carform.EditCarScreen
+import com.agcoding.cartrackingapp.presentation.carform.NewCarScreen
 import com.agcoding.cartrackingapp.presentation.carstatistics.CarStatisticsScreen
 import com.agcoding.cartrackingapp.presentation.cartransactions.CarTransactionsScreen
 import com.agcoding.cartrackingapp.presentation.cloud.account.CloudAccountScreen
@@ -62,18 +52,23 @@ import com.agcoding.cartrackingapp.presentation.cloud.auth.CloudAuthScreen
 import com.agcoding.cartrackingapp.presentation.cloud.password.ChangePasswordScreen
 import com.agcoding.cartrackingapp.presentation.cloud.sync.CloudSyncDirection
 import com.agcoding.cartrackingapp.presentation.cloud.sync.CloudSyncProgressScreen
-import com.agcoding.cartrackingapp.presentation.editcar.EditCarScreen
 import com.agcoding.cartrackingapp.presentation.editexpense.EditExpenseScreen
 import com.agcoding.cartrackingapp.presentation.editrefill.EditRefillScreen
 import com.agcoding.cartrackingapp.presentation.editreminder.EditReminderScreen
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
+import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
 import com.agcoding.cartrackingapp.presentation.expensecategories.ManageExpenseCategoriesScreen
 import com.agcoding.cartrackingapp.presentation.expensedetails.ExpenseDetailsScreen
 import com.agcoding.cartrackingapp.presentation.expensehistory.ExpenseHistoryScreen
+import com.agcoding.cartrackingapp.presentation.home.HomeActions
+import com.agcoding.cartrackingapp.presentation.home.HomeScreen
 import com.agcoding.cartrackingapp.presentation.insights.InsightsScreen
 import com.agcoding.cartrackingapp.presentation.notifications.NotificationHistoryScreen
 import com.agcoding.cartrackingapp.presentation.notifications.NotificationsScreen
 import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingGuideScreen
 import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingScreen
+import com.agcoding.cartrackingapp.presentation.papers.PapersScreen
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.periodcomparison.FleetComparisonScreen
 import com.agcoding.cartrackingapp.presentation.periodcomparison.PeriodComparisonScreen
 import com.agcoding.cartrackingapp.presentation.refilldetails.RefillDetailsScreen
@@ -85,24 +80,29 @@ import com.agcoding.cartrackingapp.presentation.settings.developer.DeveloperSett
 import com.agcoding.cartrackingapp.presentation.settings.expensecategories.ExpenseCategoriesSettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.helpabout.HelpAboutSettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.permissions.PermissionsSettingsScreen
-import com.agcoding.cartrackingapp.presentation.trash.TrashScreen
-import com.agcoding.cartrackingapp.domain.model.StationPeriod
+import com.agcoding.cartrackingapp.presentation.statistics.FUEL_STATIONS_TAB_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.FuelForecastScreen
 import com.agcoding.cartrackingapp.presentation.statistics.FuelStationsScreen
-import com.agcoding.cartrackingapp.presentation.statistics.FUEL_STATIONS_TAB_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.FuelStationsTab
 import com.agcoding.cartrackingapp.presentation.statistics.MonthDetailsScreen
+import com.agcoding.cartrackingapp.presentation.statistics.MonthsScreen
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_CARS_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_KEY_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_KEY_UNKNOWN
 import com.agcoding.cartrackingapp.presentation.statistics.STATION_PERIOD_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.StationRefillsScreen
+import com.agcoding.cartrackingapp.presentation.statistics.StatisticsActions
 import com.agcoding.cartrackingapp.presentation.statistics.StatisticsScreen
+import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
+import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendScreen
 import com.agcoding.cartrackingapp.presentation.transactions.TransactionsScreen
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionType
+import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
+import com.agcoding.cartrackingapp.presentation.trash.TrashScreen
 import com.agcoding.cartrackingapp.presentation.tripsanalytics.TripsAnalyticsScreen
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.util.PermissionUtil
-import kotlinx.coroutines.launch
+import java.time.YearMonth
 
 sealed class Screen(val route: String) {
     object Onboarding : Screen("onboarding")
@@ -124,6 +124,7 @@ sealed class Screen(val route: String) {
     object Papers : Screen("papers/{carId}") {
         fun createRoute(carId: Long) = "papers/$carId"
     }
+    object NewCar : Screen("new_car")
     object EditCar : Screen("edit_car/{carId}") {
         fun createRoute(carId: Long) = "edit_car/$carId"
     }
@@ -424,6 +425,7 @@ fun AppNavigation(
                         },
                         onPermissions = { navController.navigate(Screen.PermissionsSettings.route) },
                         onCarDetails = { navController.navigate(Screen.CarDetails.createRoute(it)) },
+                        onNewCar = { navController.navigate(Screen.NewCar.route) },
                         onPapers = { navController.navigate(Screen.Papers.createRoute(it)) },
                         onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
                         onEntry = openEntry,
@@ -719,52 +721,19 @@ fun AppNavigation(
                 )
             ) { backStackEntry ->
                 val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
-                val defaultCarUpdatedMsg = stringResource(R.string.default_car_updated)
                 CarDetailsScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onAddRefillClick = {
-                        navController.navigate(Screen.AddRefill.createRoute(carId))
-                    },
-                    onAddExpenseClick = {
-                        navController.navigate(Screen.AddExpense.createRoute(carId))
-                    },
-                    onRefillClick = { refillId ->
-                        navController.navigate(Screen.RefillDetails.createRoute(refillId))
-                    },
-                    onExpenseClick = { expenseId ->
-                        navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
-                    },
-                    onEditCarClick = {
-                        navController.navigate(Screen.EditCar.createRoute(carId))
-                    },
-                    onViewAllTransactionsClick = {
-                        navController.navigate(Screen.CarTransactions.createRoute(carId))
-                    },
-                    onComparePeriodsClick = {
-                        navController.navigate(Screen.PeriodComparison.createRoute(carId))
-                    },
-                    onViewAllTripsClick = {
-                        navController.navigate(Screen.TripsList.createRoute(carId))
-                    },
-                    onTripClick = { tripId ->
-                        navController.navigate(Screen.TripDetails.createRoute(tripId))
-                    },
-                    onCreateTripClick = {
-                        navController.navigate(Screen.CreateTrip.createRoute(carId))
-                    },
-                    onDefaultCarSet = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = defaultCarUpdatedMsg,
-                                duration = androidx.compose.material3.SnackbarDuration.Short
-                            )
-                        }
-                    },
-                    onViewAttachments = {
-                        navController.navigate(Screen.Attachments.createRoute(carId))
-                    }
+                    CarDetailsActions(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { navController.navigate(Screen.EditCar.createRoute(carId)) },
+                        onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                        onPapers = { navController.navigate(Screen.Papers.createRoute(carId)) },
+                        onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
+                        onFiles = { navController.navigate(Screen.Attachments.createRoute(carId)) },
+                        onEntries = { navController.navigate(Screen.CarTransactions.createRoute(carId)) },
+                        onStats = { navController.navigate(Screen.CarStatistics.createRoute(carId)) },
+                        onPeriods = { navController.navigate(Screen.PeriodComparison.createRoute(carId)) },
+                        onTrips = { navController.navigate(Screen.TripsList.createRoute(carId)) },
+                    )
                 )
             }
 
@@ -781,6 +750,13 @@ fun AppNavigation(
                         navController.popBackStack()
                     }
                 )
+            }
+
+            animatedComposable(
+                route = Screen.NewCar.route,
+                animationConfig = NavigationAnimations.HorizontalSlide,
+            ) {
+                NewCarScreen(onDone = { navController.popBackStack() })
             }
 
             animatedComposable(
@@ -956,7 +932,8 @@ fun AppNavigation(
                     },
                     onEditExpense = {
                         navController.navigate(Screen.EditExpense.createRoute(expenseId))
-                    }
+                    },
+                    onReminder = { navController.navigate(Screen.EditReminder.createRoute(expenseId)) },
                 )
             }
 

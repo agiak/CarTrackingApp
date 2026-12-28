@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.compose.foundation.layout.size
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,28 +18,26 @@ import com.agcoding.cartrackingapp.domain.model.ExpiryLevel
 import com.agcoding.cartrackingapp.domain.model.deadlines
 import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
-import com.agcoding.cartrackingapp.domain.usecase.car.AddCarUseCase
 import com.agcoding.cartrackingapp.domain.usecase.car.SetPaperDateUseCase
 import com.agcoding.cartrackingapp.domain.usecase.transaction.GetAllTransactionsUseCase
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
-import com.agcoding.cartrackingapp.shared.domain.result.Result
-import com.agcoding.cartrackingapp.util.parseLocalizedDouble
-import com.agcoding.cartrackingapp.widget.QuickAddWidgetReceiver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDate
+import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.YearMonth
-import javax.inject.Inject
 
 data class MonthCost(val month: YearMonth, val cost: Double)
 
@@ -111,7 +110,6 @@ class HomeViewModel @Inject constructor(
     private val carRepository: CarRepository,
     private val getAllTransactions: GetAllTransactionsUseCase,
     private val selectedCar: SelectedCarPreferences,
-    private val addCarUseCase: AddCarUseCase,
     private val setPaperDate: SetPaperDateUseCase,
     private val permissionBannerPreferences: PermissionBannerPreferences,
     @ApplicationContext private val context: Context,
@@ -134,9 +132,6 @@ class HomeViewModel @Inject constructor(
             !granted && !dismissed
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    private val _addCarFailed = MutableStateFlow(false)
-    val addCarFailed: StateFlow<Boolean> = _addCarFailed.asStateFlow()
-
     fun retry() {
         attempt.value++
     }
@@ -158,25 +153,6 @@ class HomeViewModel @Inject constructor(
             setPaperDate(car.id, paper, date)
             onDone()
         }
-    }
-
-    fun addCar(name: String, plate: String, odometer: String, onSuccess: () -> Unit) {
-        viewModelScope.launch {
-            _addCarFailed.value = false
-            when (val result = addCarUseCase(name, plate, odometer.parseLocalizedDouble() ?: 0.0)) {
-                is Result.Success -> {
-                    QuickAddWidgetReceiver.updateWidgets(context)
-                    // The one just added is the one they want to see.
-                    selectedCar.select(result.data)
-                    onSuccess()
-                }
-                is Result.Error -> _addCarFailed.value = true
-            }
-        }
-    }
-
-    fun clearAddCarError() {
-        _addCarFailed.value = false
     }
 
     private fun allPermissionsGranted(): Boolean = buildList {

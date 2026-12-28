@@ -2,18 +2,25 @@ package com.agcoding.cartrackingapp.widget
 
 import android.content.Context
 import androidx.core.content.edit
+import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.local.database.CarDatabase
 import com.agcoding.cartrackingapp.data.local.database.entity.CarEntity
+import com.agcoding.cartrackingapp.data.mapper.toDomain
+import com.agcoding.cartrackingapp.domain.model.Deadline
+import com.agcoding.cartrackingapp.domain.model.ExpiryLevel
+import com.agcoding.cartrackingapp.domain.model.deadlines
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.presentation.papers.nameRes
 import com.agcoding.cartrackingapp.util.formatNumber
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
-import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
+import timber.log.Timber
 
 /**
  * Everything one widget instance needs to draw itself.
@@ -34,6 +41,8 @@ data class WidgetData(
     val monthLabel: String = "",
     /** "14 Oct · 35,9 L", or null when the car has never been refilled. */
     val lastRefill: String? = null,
+    /** The most pressing date, when there is one: "Ασφάλεια, 5 μέρες". */
+    val alert: String? = null,
 )
 
 /**
@@ -48,16 +57,6 @@ class WidgetDataProvider @Inject constructor(
     companion object {
         private const val PREFS_NAME = "widget_prefs"
         private const val KEY_LAST_SELECTED_CAR_ID = "last_selected_car_id"
-
-        /**
-         * Check if any cars exist in the database
-         */
-        suspend fun hasAnyCars(context: Context): Boolean = try {
-            CarDatabase.getInstance(context).carDao().getAllCars().first().isNotEmpty()
-        } catch (e: Exception) {
-            Timber.e(e, "Error checking cars")
-            false
-        }
 
         /**
          * Data for the car configured on [widgetId], falling back to the last
@@ -127,6 +126,10 @@ class WidgetDataProvider @Inject constructor(
                     lastRefill = latest?.let {
                         "${dayFormat().format(Date(it.timestamp))} · ${it.litersAdded.formatNumber(1)} L"
                     },
+                    alert = car.toDomain(totalDistance = refills.sumOf { it.tripDistance })
+                        .deadlines(expenses.map { it.toDomain() })
+                        .firstOrNull { it.level.needsAttention }
+                        ?.let { alertText(context, it) },
                 )
             }
         } catch (e: Exception) {
@@ -157,6 +160,18 @@ class WidgetDataProvider @Inject constructor(
             SimpleDateFormat("LLLL", Locale.getDefault()).format(Date())
                 .replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
-        private fun dayFormat() = SimpleDateFormat("d MMM", Locale.getDefault())
+        private fun alertText(context: Context, due: Deadline): String {
+            val what = due.paper?.let { context.getString(it.nameRes) } ?: due.reminder?.category.orEmpty()
+            val days = due.daysLeft?.toInt() ?: 0
+            return when {
+                due.level == ExpiryLevel.EXPIRED -> context.getString(R.string.widget_alert_expired, what)
+                due.dueByKm ->
+                    context.getString(R.string.widget_alert_km, what, (due.remainingKm ?: 0).formatNumber())
+                due.level == ExpiryLevel.TODAY -> context.getString(R.string.widget_alert_today, what)
+                else -> context.resources.getQuantityString(R.plurals.widget_alert_days, days, days, what)
+            }
+        }
+
+        private fun dayFormat() = SimpleDateFormat("dd/MM", Locale.getDefault())
     }
 }

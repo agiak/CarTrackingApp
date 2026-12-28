@@ -6,9 +6,12 @@ import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.domain.model.Expense
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.util.formatForDecimalInput
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
 import com.agcoding.cartrackingapp.util.sanitizeDecimalInput
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,24 +22,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import timber.log.Timber
 
 sealed class EditExpenseUiState {
     object Loading : EditExpenseUiState()
 
-    /**
-     * The category cannot be edited here — changing it would move the expense
-     * between the service and other totals, which is a different operation
-     * from correcting an amount — so it is shown rather than offered, with the
-     * car it belongs to beside it.
-     */
-    data class Success(
-        val category: String,
-        val carName: String = "",
-        val carPlate: String = ""
-    ) : EditExpenseUiState()
+    data class Success(val category: String, val carName: String = "") : EditExpenseUiState()
 
-    data class Error(val message: String) : EditExpenseUiState()
+    object Missing : EditExpenseUiState()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,9 +53,6 @@ class EditExpenseViewModel @Inject constructor(
     private val _selectedDate = MutableStateFlow(System.currentTimeMillis())
     val selectedDate: StateFlow<Long> = _selectedDate.asStateFlow()
 
-    private val _showDatePicker = MutableStateFlow(false)
-    val showDatePicker: StateFlow<Boolean> = _showDatePicker.asStateFlow()
-
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
 
@@ -78,29 +68,20 @@ class EditExpenseViewModel @Inject constructor(
      */
     private fun markDirty() {
         val expense = currentExpense ?: return
-        _isDirty.value = _amount.value != expense.amount.toString().replace('.', ',') ||
+        _isDirty.value = _amount.value != expense.amount.formatForDecimalInput() ||
             _notes.value != (expense.notes ?: "") ||
             _selectedDate.value != expense.timestamp
-    }
-
-    /** Puts the form back the way it was loaded. */
-    fun discardChanges() {
-        val expense = currentExpense ?: return
-        _amount.value = expense.amount.toString().replace('.', ',')
-        _notes.value = expense.notes ?: ""
-        _selectedDate.value = expense.timestamp
-        _isDirty.value = false
     }
 
     val uiState: StateFlow<EditExpenseUiState> = expenseRepository.getExpenseById(expenseId)
         .flatMapLatest { expense ->
             if (expense == null) {
-                flowOf(EditExpenseUiState.Error("Expense not found"))
+                flowOf(EditExpenseUiState.Missing)
             } else {
                 // Only seed the fields the first time; a later emission (the
                 // save writing back) must not overwrite what is being typed.
                 if (currentExpense?.id != expense.id) {
-                    _amount.value = expense.amount.toString().replace('.', ',')
+                    _amount.value = expense.amount.formatForDecimalInput()
                     _notes.value = expense.notes ?: ""
                     _selectedDate.value = expense.timestamp
                     _isDirty.value = false
@@ -110,7 +91,6 @@ class EditExpenseViewModel @Inject constructor(
                     EditExpenseUiState.Success(
                         category = expense.category,
                         carName = car?.name.orEmpty(),
-                        carPlate = car?.licensePlate.orEmpty()
                     )
                 }
             }
@@ -137,25 +117,17 @@ class EditExpenseViewModel @Inject constructor(
         markDirty()
     }
 
-    fun showDatePicker() {
-        _showDatePicker.value = true
-    }
-
-    fun hideDatePicker() {
-        _showDatePicker.value = false
-    }
-
-    fun updateExpense(onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun updateExpense(onSuccess: () -> Unit, onError: () -> Unit) {
         val amountValue = amount.value.parseLocalizedDouble()
 
         if (amountValue == null || amountValue <= 0) {
-            onError("Please enter a valid amount")
+            onError()
             return
         }
 
         val expense = currentExpense
         if (expense == null) {
-            onError("Expense not found")
+            onError()
             return
         }
 
@@ -174,7 +146,8 @@ class EditExpenseViewModel @Inject constructor(
                 _isDirty.value = false
                 onSuccess()
             } catch (e: Exception) {
-                onError(e.message ?: "Failed to update expense")
+                Timber.e(e, "Could not update expense %d", expenseId)
+                onError()
             } finally {
                 _isSaving.value = false
             }

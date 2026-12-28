@@ -3,7 +3,7 @@ package com.agcoding.cartrackingapp.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -44,27 +44,19 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.util.formatMoney
 import timber.log.Timber
 
 /**
  * The quick-add widget.
  *
- * It is configured against one car, and it now says so. Before the redesign it
- * drew the app logo and three unlabelled icon buttons — the same picture on
- * every home screen, whichever car it was bound to, while [WidgetData] already
- * carried the car's name and the month's spend and nothing read them.
+ * It is configured against one car, and says so. Three layouts, picked by the
+ * size it has been dragged to: 2×2, 4×2 with room for words, and 4×1. When
+ * something is due, that takes the place of the month or the plate.
  *
- * Three layouts, picked by the size the user has dragged it to:
- *
- *  - **2×2** — car, plate, the month's spend, three icon buttons.
- *  - **4×2** — the same with the last refill beside the spend, and buttons
- *    that carry their labels now that there is room for words.
- *  - **4×1** — a single row: car, spend, two buttons.
- *
- * All three are painted from the palette the user picked in Settings (see
- * [loadWidgetPalette]) rather than from `GlanceTheme`, which is the platform's
- * wallpaper-derived colours and has nothing to do with this app.
+ * Painted from the palette picked in Settings (see [loadWidgetPalette]) rather
+ * than from `GlanceTheme`, which knows only the wallpaper.
  */
 object QuickAddWidget : GlanceAppWidget() {
 
@@ -130,7 +122,7 @@ object QuickAddWidget : GlanceAppWidget() {
         ) {
             when {
                 data.noCarsAvailable -> EmptyState(context, palette)
-                LocalSize.current == WIDE -> ShortLayout(context, data, palette)
+                LocalSize.current == WIDE -> ShortLayout(context, data, palette, showSpend, showVoice)
                 LocalSize.current == LARGE -> WideLayout(context, data, palette, showSpend, showVoice)
                 else -> CompactLayout(context, data, palette, showSpend, showVoice)
             }
@@ -150,21 +142,23 @@ object QuickAddWidget : GlanceAppWidget() {
     ) {
         Column(modifier = GlanceModifier.fillMaxSize().padding(14.dp)) {
             CarName(data.carName, palette, fontSize = 14.sp)
-            if (!data.licensePlate.isNullOrBlank()) {
-                Spacer(GlanceModifier.height(3.dp))
-                Plate(data.licensePlate, palette)
+            Spacer(GlanceModifier.height(2.dp))
+            when {
+                data.alert != null -> Alert(data.alert, palette)
+                showSpend -> Label(data.monthLabel, palette)
+                else -> Label(
+                    data.licensePlate?.ifBlank { null } ?: context.getString(R.string.car_no_plate),
+                    palette,
+                )
             }
 
             Spacer(GlanceModifier.defaultWeight())
-
             if (showSpend) {
-                Label(data.monthLabel, palette)
-                Spacer(GlanceModifier.height(1.dp))
-                Amount(data.monthlyTotal, palette, fontSize = 20.sp)
-                Spacer(GlanceModifier.height(10.dp))
+                Amount(data.monthlyTotal, palette, fontSize = 22.sp)
+                Spacer(GlanceModifier.defaultWeight())
             }
 
-            ActionRow(context, data.carId, palette, showVoice, height = 44.dp)
+            ActionRow(context, data.carId, palette, showVoice)
         }
     }
 
@@ -188,9 +182,10 @@ object QuickAddWidget : GlanceAppWidget() {
                     fontSize = 15.sp,
                     modifier = GlanceModifier.defaultWeight()
                 )
-                if (!data.licensePlate.isNullOrBlank()) {
-                    Spacer(GlanceModifier.width(8.dp))
-                    Plate(data.licensePlate, palette)
+                Spacer(GlanceModifier.width(8.dp))
+                when {
+                    data.alert != null -> Alert(data.alert, palette)
+                    !data.licensePlate.isNullOrBlank() -> Plate(data.licensePlate, palette)
                 }
             }
 
@@ -199,10 +194,7 @@ object QuickAddWidget : GlanceAppWidget() {
             Row(modifier = GlanceModifier.fillMaxWidth()) {
                 if (showSpend) {
                     Column(modifier = GlanceModifier.defaultWeight()) {
-                        Label(
-                            context.getString(R.string.widget_spent_in, data.monthLabel),
-                            palette
-                        )
+                        Label(data.monthLabel, palette)
                         Spacer(GlanceModifier.height(1.dp))
                         Amount(data.monthlyTotal, palette, fontSize = 16.sp)
                     }
@@ -228,38 +220,27 @@ object QuickAddWidget : GlanceAppWidget() {
         }
     }
 
-    /** 4×1: one row, and only the two actions that are used most. */
+    /** 4×1: one row. */
     @Composable
-    private fun ShortLayout(context: Context, data: WidgetData, palette: WidgetPalette) {
+    private fun ShortLayout(
+        context: Context,
+        data: WidgetData,
+        palette: WidgetPalette,
+        showSpend: Boolean,
+        showVoice: Boolean,
+    ) {
         Row(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = GlanceModifier
-                    .size(40.dp)
-                    .background(palette.surface)
-                    .cornerRadius(14.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_refill),
-                    contentDescription = null,
-                    modifier = GlanceModifier.size(20.dp),
-                    colorFilter = ColorFilter.tint(palette.accent)
-                )
-            }
-
-            Spacer(GlanceModifier.width(10.dp))
-
             Column(modifier = GlanceModifier.defaultWeight()) {
-                CarName(data.carName, palette, fontSize = 13.sp)
+                CarName(data.carName, palette, fontSize = 14.sp)
                 Spacer(GlanceModifier.height(1.dp))
-                Text(
-                    text = "${data.monthlyTotal.formatMoney()} · ${data.monthLabel}",
-                    maxLines = 1,
-                    style = TextStyle(color = palette.contentMuted, fontSize = 12.sp)
-                )
+                when {
+                    data.alert != null -> Alert(data.alert, palette)
+                    showSpend -> Label("${data.monthlyTotal.formatMoney()} · ${data.monthLabel}", palette)
+                    !data.licensePlate.isNullOrBlank() -> Label(data.licensePlate, palette)
+                }
             }
 
             Spacer(GlanceModifier.width(8.dp))
@@ -269,7 +250,7 @@ object QuickAddWidget : GlanceAppWidget() {
                 palette = palette,
                 primary = true,
                 onClick = refillAction(data.carId),
-                modifier = GlanceModifier.size(48.dp)
+                modifier = GlanceModifier.size(BUTTON)
             )
             Spacer(GlanceModifier.width(6.dp))
             IconButton(
@@ -278,8 +259,19 @@ object QuickAddWidget : GlanceAppWidget() {
                 palette = palette,
                 primary = false,
                 onClick = expenseAction(data.carId),
-                modifier = GlanceModifier.size(48.dp)
+                modifier = GlanceModifier.size(BUTTON)
             )
+            if (showVoice) {
+                Spacer(GlanceModifier.width(6.dp))
+                IconButton(
+                    icon = R.drawable.ic_mic,
+                    description = context.getString(R.string.widget_voice_entry),
+                    palette = palette,
+                    primary = false,
+                    onClick = voiceAction(data.carId),
+                    modifier = GlanceModifier.size(BUTTON)
+                )
+            }
         }
     }
 
@@ -296,22 +288,14 @@ object QuickAddWidget : GlanceAppWidget() {
                 .clickable(actionRunCallback<OpenAppActionCallback>()),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = GlanceModifier
-                    .size(32.dp)
-                    .background(palette.accent)
-                    .cornerRadius(10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_refill),
-                    contentDescription = null,
-                    modifier = GlanceModifier.size(20.dp),
-                    colorFilter = ColorFilter.tint(palette.onAccent)
-                )
-            }
+            Image(
+                provider = ImageProvider(R.drawable.ic_car),
+                contentDescription = null,
+                modifier = GlanceModifier.size(26.dp),
+                colorFilter = ColorFilter.tint(palette.content)
+            )
 
-            Spacer(GlanceModifier.height(10.dp))
+            Spacer(GlanceModifier.height(6.dp))
 
             Text(
                 text = context.getString(R.string.widget_no_car),
@@ -394,6 +378,25 @@ object QuickAddWidget : GlanceAppWidget() {
         )
     }
 
+    /** What is due, in the place of the month or the plate. */
+    @Composable
+    private fun Alert(text: String, palette: WidgetPalette) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                provider = ImageProvider(R.drawable.ic_warning),
+                contentDescription = null,
+                modifier = GlanceModifier.size(14.dp),
+                colorFilter = ColorFilter.tint(palette.warning)
+            )
+            Spacer(GlanceModifier.width(4.dp))
+            Text(
+                text = text,
+                maxLines = 1,
+                style = TextStyle(color = palette.warning, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            )
+        }
+    }
+
     /** Icon-only buttons, stretched to share the width equally. */
     @Composable
     private fun ActionRow(
@@ -401,7 +404,6 @@ object QuickAddWidget : GlanceAppWidget() {
         carId: Long?,
         palette: WidgetPalette,
         showVoice: Boolean,
-        height: Dp,
     ) {
         Row(modifier = GlanceModifier.fillMaxWidth()) {
             IconButton(
@@ -410,7 +412,7 @@ object QuickAddWidget : GlanceAppWidget() {
                 palette = palette,
                 primary = true,
                 onClick = refillAction(carId),
-                modifier = GlanceModifier.defaultWeight().height(height)
+                modifier = GlanceModifier.defaultWeight().height(BUTTON)
             )
             Spacer(GlanceModifier.width(6.dp))
             IconButton(
@@ -419,7 +421,7 @@ object QuickAddWidget : GlanceAppWidget() {
                 palette = palette,
                 primary = false,
                 onClick = expenseAction(carId),
-                modifier = GlanceModifier.defaultWeight().height(height)
+                modifier = GlanceModifier.defaultWeight().height(BUTTON)
             )
             if (showVoice) {
                 Spacer(GlanceModifier.width(6.dp))
@@ -429,7 +431,7 @@ object QuickAddWidget : GlanceAppWidget() {
                     palette = palette,
                     primary = false,
                     onClick = voiceAction(carId),
-                    modifier = GlanceModifier.defaultWeight().height(height)
+                    modifier = GlanceModifier.defaultWeight().height(BUTTON)
                 )
             }
         }
@@ -446,7 +448,8 @@ object QuickAddWidget : GlanceAppWidget() {
         Row(modifier = GlanceModifier.fillMaxWidth()) {
             LabelledButton(
                 icon = R.drawable.ic_refill,
-                label = context.getString(R.string.widget_add_fuel),
+                // Three across leave no room for the longer word.
+                label = context.getString(if (showVoice) R.string.group_fuel else R.string.widget_add_fuel),
                 palette = palette,
                 primary = true,
                 onClick = refillAction(carId),
@@ -463,13 +466,13 @@ object QuickAddWidget : GlanceAppWidget() {
             )
             if (showVoice) {
                 Spacer(GlanceModifier.width(6.dp))
-                LabelledButton(
+                IconButton(
                     icon = R.drawable.ic_mic,
-                    label = context.getString(R.string.widget_voice_entry),
+                    description = context.getString(R.string.widget_voice_entry),
                     palette = palette,
                     primary = false,
                     onClick = voiceAction(carId),
-                    modifier = GlanceModifier.defaultWeight()
+                    modifier = GlanceModifier.size(BUTTON)
                 )
             }
         }
@@ -487,7 +490,7 @@ object QuickAddWidget : GlanceAppWidget() {
         Box(
             modifier = modifier
                 .background(if (primary) palette.accent else palette.surface)
-                .cornerRadius(14.dp)
+                .cornerRadius(BUTTON / 2)
                 .clickable(onClick),
             contentAlignment = Alignment.Center
         ) {
@@ -495,7 +498,7 @@ object QuickAddWidget : GlanceAppWidget() {
                 provider = ImageProvider(icon),
                 contentDescription = description,
                 modifier = GlanceModifier.size(22.dp),
-                colorFilter = ColorFilter.tint(if (primary) palette.onAccent else palette.accent)
+                colorFilter = ColorFilter.tint(if (primary) palette.onAccent else palette.content)
             )
         }
     }
@@ -511,9 +514,9 @@ object QuickAddWidget : GlanceAppWidget() {
     ) {
         Row(
             modifier = modifier
-                .height(44.dp)
+                .height(BUTTON)
                 .background(if (primary) palette.accent else palette.surface)
-                .cornerRadius(14.dp)
+                .cornerRadius(BUTTON / 2)
                 .clickable(onClick),
             verticalAlignment = Alignment.CenterVertically,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -522,7 +525,7 @@ object QuickAddWidget : GlanceAppWidget() {
                 provider = ImageProvider(icon),
                 contentDescription = null,
                 modifier = GlanceModifier.size(20.dp),
-                colorFilter = ColorFilter.tint(if (primary) palette.onAccent else palette.accent)
+                colorFilter = ColorFilter.tint(if (primary) palette.onAccent else palette.content)
             )
             Spacer(GlanceModifier.width(6.dp))
             Text(
@@ -551,6 +554,7 @@ object QuickAddWidget : GlanceAppWidget() {
     private fun voiceAction(carId: Long?) =
         actionRunCallback<VoiceActionCallback>(carParams(carId))
 
+    private val BUTTON = 40.dp
     private const val EM_DASH = "—"
 }
 

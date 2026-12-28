@@ -32,6 +32,8 @@ internal data class WidgetPalette(
     val onAccent: ColorProvider,
     val content: ColorProvider,
     val contentMuted: ColorProvider,
+    /** Something is due, or already late. */
+    val warning: ColorProvider,
 )
 
 /**
@@ -79,4 +81,5 @@ private fun widgetPalette(day: AppColorScheme, night: AppColorScheme) = WidgetPa
     onAccent = ColorProvider(day = day.actionContent, night = night.actionContent),
     content = ColorProvider(day = day.contentPrimary, night = night.contentPrimary),
     contentMuted = ColorProvider(day = day.contentSecondary, night = night.contentSecondary),
+    warning = ColorProvider(day = day.statusWarning, night = night.statusWarning),
 )

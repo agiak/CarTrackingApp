@@ -17,10 +17,10 @@
       default blue one. The live widget takes its colours from the user's
       choice (see WidgetTheme.kt).
     -->
-    <color name="widget_preview_surface">#EDF4FB</color>
-    <color name="widget_preview_field">#C8DEF4</color>
-    <color name="widget_preview_accent">#1976D2</color>
+    <color name="widget_preview_surface">#FFFFFF</color>
+    <color name="widget_preview_field">#DEEBE7</color>
+    <color name="widget_preview_accent">#00695C</color>
     <color name="widget_preview_on_accent">#FFFFFF</color>
-    <color name="widget_preview_content">#1A1C1E</color>
-    <color name="widget_preview_muted">#5F5E5A</color>
+    <color name="widget_preview_content">#151D1B</color>
+    <color name="widget_preview_muted">#48615B</color>
 </resources>

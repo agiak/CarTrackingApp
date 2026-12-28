@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.domain.model.Trip
 import com.agcoding.cartrackingapp.domain.usecase.refill.DeleteRefillUseCase
-import com.agcoding.cartrackingapp.domain.usecase.refill.RestoreRefillUseCase
 import com.agcoding.cartrackingapp.domain.usecase.refill.GetRefillDetailsUseCase
 import com.agcoding.cartrackingapp.domain.usecase.refill.RefillDetails
+import com.agcoding.cartrackingapp.domain.usecase.refill.RestoreRefillUseCase
 import com.agcoding.cartrackingapp.domain.usecase.trip.AddRefillsToTripUseCase
 import com.agcoding.cartrackingapp.domain.usecase.trip.CreateTripUseCase
 import com.agcoding.cartrackingapp.domain.usecase.trip.GetTripsByCarUseCase
@@ -17,6 +17,7 @@ import com.agcoding.cartrackingapp.shared.domain.result.Result
 import com.agcoding.cartrackingapp.util.GeocodingUtil
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +29,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Outcome of a trip action, consumed once by the screen and then cleared.
@@ -49,7 +49,8 @@ sealed class RefillDetailsUiState {
         val details: RefillDetails,
         val addressString: String? = null
     ) : RefillDetailsUiState()
-    data class Error(val message: String) : RefillDetailsUiState()
+    object Missing : RefillDetailsUiState()
+    object Failed : RefillDetailsUiState()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -106,10 +107,8 @@ class RefillDetailsViewModel @Inject constructor(
             _uiState.value = RefillDetailsUiState.Loading
 
             getRefillDetailsUseCase(refillId)
-                .catch { e ->
-                    _uiState.value = RefillDetailsUiState.Error(
-                        e.message ?: "Failed to load refill details"
-                    )
+                .catch {
+                    _uiState.value = RefillDetailsUiState.Failed
                 }
                 .collect { details ->
                     if (details != null) {
@@ -125,7 +124,7 @@ class RefillDetailsViewModel @Inject constructor(
                             }
                         }
                     } else {
-                        _uiState.value = RefillDetailsUiState.Error("Refill not found")
+                        _uiState.value = RefillDetailsUiState.Missing
                     }
                 }
         }

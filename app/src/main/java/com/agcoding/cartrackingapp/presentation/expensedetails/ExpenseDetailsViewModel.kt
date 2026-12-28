@@ -3,10 +3,14 @@ package com.agcoding.cartrackingapp.presentation.expensedetails
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agcoding.cartrackingapp.domain.model.Deadline
 import com.agcoding.cartrackingapp.domain.model.Expense
+import com.agcoding.cartrackingapp.domain.model.deadlines
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
+import com.agcoding.cartrackingapp.presentation.papers.name
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +20,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import timber.log.Timber
 
 sealed class ExpenseDetailsUiState {
@@ -25,9 +28,11 @@ sealed class ExpenseDetailsUiState {
         val expense: Expense,
         val carName: String,
         /** Shown beside the name on the details row, so two cars of the same model are told apart. */
-        val carPlate: String? = null
+        val carPlate: String? = null,
+        /** When it comes round again, if a reminder was set with it. */
+        val next: Deadline? = null,
     ) : ExpenseDetailsUiState()
-    data class Error(val message: String) : ExpenseDetailsUiState()
+    object Missing : ExpenseDetailsUiState()
 }
 
 @HiltViewModel
@@ -45,17 +50,19 @@ class ExpenseDetailsViewModel @Inject constructor(
     val uiState: StateFlow<ExpenseDetailsUiState> = expenseRepository.getExpenseById(expenseId)
         .flatMapLatest { expense ->
             if (expense == null) {
-                flowOf(ExpenseDetailsUiState.Error("Expense not found"))
+                flowOf(ExpenseDetailsUiState.Missing)
             } else {
                 carRepository.getCarById(expense.carId).map { car ->
                     if (car != null) {
                         ExpenseDetailsUiState.Success(
                             expense = expense,
                             carName = car.name,
-                            carPlate = car.licensePlate.takeIf { it.isNotBlank() }
+                            carPlate = car.licensePlate.takeIf { it.isNotBlank() },
+                            // The one rule for "when is it due" decides here too.
+                            next = car.deadlines(listOf(expense)).firstOrNull { it.reminder != null },
                         )
                     } else {
-                        ExpenseDetailsUiState.Error("Car not found")
+                        ExpenseDetailsUiState.Missing
                     }
                 }
             }

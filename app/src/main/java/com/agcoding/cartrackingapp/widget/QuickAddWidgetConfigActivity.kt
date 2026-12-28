@@ -1,20 +1,21 @@
 package com.agcoding.cartrackingapp.widget
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,66 +24,64 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
-import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
-import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
+import com.agcoding.cartrackingapp.presentation.components.CarChoices
+import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.LicensePlateBadge
+import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.presentation.components.SkeletonBlock
+import com.agcoding.cartrackingapp.presentation.components.SwitchRow
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.util.formatMoney
-import com.agcoding.cartrackingapp.util.formatNumber
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import javax.inject.Inject
 
 /**
  * What the widget is for, asked once when it is dropped on the home screen.
  *
- * It used to be a bare list of car names under a stock top bar — no indication
- * of what picking one would do, and no sign of what the widget would end up
- * looking like. Now the choice sits under a live preview of the widget itself,
- * so the two switches below it ("spend", "voice") show their effect as they
- * are flipped rather than describing it.
+ * The choice sits under a live preview, so the two switches below show their
+ * effect as they are flipped rather than describing it.
  */
 @AndroidEntryPoint
 class QuickAddWidgetConfigActivity : AppCompatActivity() {
@@ -184,377 +183,199 @@ class QuickAddWidgetConfigActivity : AppCompatActivity() {
 private fun WidgetConfigScreen(
     viewModel: WidgetConfigViewModel,
     onConfirm: (carId: Long, showSpend: Boolean, showVoice: Boolean) -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
 ) {
-    val cars by viewModel.cars.collectAsState()
-    val preview by viewModel.preview.collectAsState()
-    val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
+    val cars by viewModel.cars.collectAsStateWithLifecycle()
+    val preview by viewModel.preview.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-    var selectedCarId by remember { mutableLongStateOf(-1L) }
-    var showSpend by remember { mutableStateOf(true) }
-    var showVoice by remember { mutableStateOf(true) }
+    var pickedId by rememberSaveable { mutableLongStateOf(-1L) }
+    var showSpend by rememberSaveable { mutableStateOf(true) }
+    var showVoice by rememberSaveable { mutableStateOf(WidgetPermissionChecker.hasMicrophonePermission(context)) }
+    var denied by rememberSaveable { mutableStateOf(false) }
+    val askForMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        showVoice = granted
+        denied = !granted
+    }
 
-    // The default car if there is one, otherwise the first: the widget always
-    // opens with something chosen, so Add is never dead on arrival.
-    val selected = cars.firstOrNull { it.id == selectedCarId }
-        ?: cars.firstOrNull { it.isDefault }
-        ?: cars.firstOrNull()
+    // Always opens with something chosen, so the button is never dead on arrival.
+    val selected = cars?.let { all ->
+        all.firstOrNull { it.id == pickedId } ?: all.firstOrNull { it.isDefault } ?: all.firstOrNull()
+    }
+    LaunchedEffect(selected?.id) { selected?.let { viewModel.loadPreview(it.id) } }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(scheme.backgroundPrimary)
-            // Below the status bar, above the gesture pill. The screen is
-            // launched by the launcher rather than from inside the app, so it
-            // gets no insets from anywhere else — without this the close
-            // button sits under the clock.
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = dimens.spacing.screenHorizontal)
-            .padding(top = 12.dp, bottom = 28.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(dimens.size.headerAction)
-                .clip(CircleShape)
-                .clickable(onClick = onCancel),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = AppIcons.X,
-                contentDescription = stringResource(R.string.cancel),
-                tint = scheme.contentPrimary
-            )
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        Text(
-            text = stringResource(R.string.widget_config_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = scheme.contentPrimary
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.widget_config_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = scheme.contentSecondary
-        )
-
-        Spacer(Modifier.height(18.dp))
-
-        if (cars.isEmpty()) {
-            NoCarsNotice()
-        } else {
-            // The preview carries the car's real month-to-date spend, so it is
-            // worth a look even once the shape of the widget is familiar.
-            LaunchedEffect(selected?.id) {
-                selected?.let { viewModel.loadPreview(it.id) }
+    WidgetConfigContent(
+        cars = cars,
+        selected = selected,
+        preview = preview,
+        showSpend = showSpend,
+        showVoice = showVoice,
+        voiceNote = stringResource(
+            when {
+                denied -> R.string.widget_config_voice_denied
+                showVoice -> R.string.widget_config_voice_ready
+                else -> R.string.widget_config_voice_description
             }
+        ),
+        onCar = { pickedId = it.id },
+        onSpend = { showSpend = it },
+        onVoice = { on ->
+            if (on && !WidgetPermissionChecker.hasMicrophonePermission(context)) {
+                askForMic.launch(Manifest.permission.RECORD_AUDIO)
+            } else {
+                showVoice = on
+            }
+        },
+        onConfirm = { selected?.let { onConfirm(it.id, showSpend, showVoice) } },
+        onCancel = onCancel,
+    )
+}
 
-            WidgetPreview(data = preview, showSpend = showSpend, showVoice = showVoice)
-
-            Spacer(Modifier.height(dimens.spacing.sectionTop))
-            SectionLabel(stringResource(R.string.widget_config_car))
-            Spacer(Modifier.height(10.dp))
-
-            GroupedListContainer {
-                cars.forEachIndexed { index, car ->
-                    if (index > 0) GroupedDivider(startInset = false)
-                    CarChoiceRow(
-                        car = car,
-                        selected = car.id == selected?.id,
-                        onClick = { selectedCarId = car.id }
+@Composable
+internal fun WidgetConfigContent(
+    cars: List<Car>?,
+    selected: Car?,
+    preview: WidgetData?,
+    showSpend: Boolean,
+    showVoice: Boolean,
+    voiceNote: String,
+    onCar: (Car) -> Unit,
+    onSpend: (Boolean) -> Unit,
+    onVoice: (Boolean) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val scheme = LocalAppColorScheme.current
+    // The launcher starts this screen, so it gets no insets from anywhere else.
+    Column(Modifier.fillMaxSize().background(scheme.backgroundPrimary).safeDrawingPadding()) {
+        Page(
+            title = stringResource(R.string.widget_config_title),
+            onBack = onCancel,
+            modifier = Modifier.weight(1f),
+        ) {
+            if (cars == null) {
+                item { SkeletonBlock(Modifier.fillMaxWidth().height(180.dp)) }
+            } else if (cars.isEmpty()) {
+                item {
+                    EmptyMessage(
+                        icon = AppIcons.CarProfile,
+                        title = stringResource(R.string.widget_no_car),
+                        body = stringResource(R.string.widget_add_car_first),
+                    )
+                }
+            } else {
+                item { WidgetPreview(preview, showSpend, showVoice) }
+                item { SectionLabel(stringResource(R.string.widget_config_car), Modifier.padding(top = 16.dp)) }
+                item { CarChoices(cars, selected, onCar) }
+                item { SectionLabel(stringResource(R.string.widget_config_shown), Modifier.padding(top = 16.dp)) }
+                item {
+                    SwitchRow(
+                        AppIcons.Receipt,
+                        stringResource(R.string.widget_config_spend),
+                        stringResource(R.string.widget_config_spend_description),
+                        showSpend,
+                        onSpend,
+                    )
+                }
+                item {
+                    SwitchRow(
+                        AppIcons.Microphone,
+                        stringResource(R.string.widget_config_voice),
+                        voiceNote,
+                        showVoice,
+                        onVoice,
                     )
                 }
             }
-
-            Spacer(Modifier.height(dimens.spacing.sectionTop))
-            SectionLabel(stringResource(R.string.widget_config_shown))
-            Spacer(Modifier.height(10.dp))
-
-            GroupedListContainer {
-                SwitchRow(
-                    icon = AppIcons.GasPump,
-                    title = stringResource(R.string.widget_config_spend),
-                    subtitle = stringResource(R.string.widget_config_spend_description),
-                    checked = showSpend,
-                    onCheckedChange = { showSpend = it }
-                )
-                GroupedDivider(startInset = false)
-                SwitchRow(
-                    icon = AppIcons.Microphone,
-                    title = stringResource(R.string.widget_config_voice),
-                    subtitle = stringResource(R.string.widget_config_voice_description),
-                    checked = showVoice,
-                    onCheckedChange = { showVoice = it }
-                )
-            }
-
-            Spacer(Modifier.height(24.dp))
-
+        }
+        if (selected != null) {
             PrimaryButton(
                 label = stringResource(R.string.widget_config_add),
-                onClick = { selected?.let { onConfirm(it.id, showSpend, showVoice) } },
-                enabled = selected != null,
-                modifier = Modifier.fillMaxWidth()
+                onClick = onConfirm,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             )
         }
     }
 }
 
-/**
- * The widget as it will look.
- *
- * Not a picture: the same values from [WidgetDataProvider] that the widget
- * itself will draw, in the same colour roles, so the two switches underneath
- * show their effect rather than describing it.
- */
+/** The widget as it will look: the same values, in the same colours. */
 @Composable
 private fun WidgetPreview(data: WidgetData?, showSpend: Boolean, showVoice: Boolean) {
     val scheme = LocalAppColorScheme.current
-
     Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(scheme.backgroundSecondary)
-            .padding(vertical = 22.dp),
-        contentAlignment = Alignment.Center
+            .clip(RoundedCornerShape(LocalAppDimens.current.radius.hero))
+            .background(scheme.stage)
+            .padding(horizontal = 12.dp, vertical = 24.dp),
     ) {
         Column(
-            modifier = Modifier
-                .width(172.dp)
-                .height(172.dp)
+            Modifier
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
                 .background(scheme.backgroundCard)
-                .border(1.dp, scheme.borderDefault, RoundedCornerShape(24.dp))
-                .padding(14.dp)
+                .padding(14.dp),
         ) {
-            Text(
-                text = data?.carName.orEmpty(),
-                style = MaterialTheme.typography.titleSmall,
-                color = scheme.contentPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (!data?.licensePlate.isNullOrBlank()) {
-                Spacer(Modifier.height(4.dp))
-                LicensePlateBadge(data?.licensePlate.orEmpty())
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            if (showSpend) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = data?.monthLabel.orEmpty(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.contentSecondary
+                    data?.carName.orEmpty(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scheme.contentPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                Text(
-                    text = (data?.monthlyTotal ?: 0.0).formatMoney(),
-                    style = AppNumbers.value,
-                    color = scheme.contentPrimary
-                )
-                Spacer(Modifier.height(10.dp))
+                if (!data?.licensePlate.isNullOrBlank()) LicensePlateBadge(data?.licensePlate.orEmpty())
             }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PreviewButton(AppIcons.GasPump, primary = true, modifier = Modifier.weight(1f))
-                PreviewButton(AppIcons.Receipt, primary = false, modifier = Modifier.weight(1f))
-                if (showVoice) {
-                    PreviewButton(AppIcons.Microphone, primary = false, modifier = Modifier.weight(1f))
+            Spacer(Modifier.height(12.dp))
+            Row {
+                if (showSpend) {
+                    PreviewFigure(data?.monthLabel.orEmpty(), (data?.monthlyTotal ?: 0.0).formatMoney())
                 }
+                PreviewFigure(stringResource(R.string.widget_last_refill), data?.lastRefill ?: "—")
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PreviewButton(
+                    AppIcons.GasPump,
+                    stringResource(if (showVoice) R.string.group_fuel else R.string.widget_add_fuel),
+                    true,
+                    Modifier.weight(1f),
+                )
+                PreviewButton(AppIcons.Receipt, stringResource(R.string.widget_add_expense), false, Modifier.weight(1f))
+                if (showVoice) PreviewButton(AppIcons.Microphone, null, false, Modifier.width(40.dp))
             }
         }
     }
 }
 
 @Composable
-private fun PreviewButton(icon: ImageVector, primary: Boolean, modifier: Modifier = Modifier) {
+private fun RowScope.PreviewFigure(label: String, value: String) {
     val scheme = LocalAppColorScheme.current
-    Box(
+    Column(Modifier.weight(1f)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = scheme.contentSecondary)
+        Text(value, style = MaterialTheme.typography.titleSmall, color = scheme.contentPrimary)
+    }
+}
+
+@Composable
+private fun PreviewButton(icon: ImageVector, label: String?, primary: Boolean, modifier: Modifier) {
+    val scheme = LocalAppColorScheme.current
+    val ink = if (primary) scheme.actionContent else scheme.contentPrimary
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .height(40.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (primary) scheme.actionPrimary else scheme.backgroundSecondary),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (primary) scheme.actionContent else scheme.actionPrimary,
-            modifier = Modifier.size(19.dp)
-        )
-    }
-}
-
-@Composable
-private fun CarChoiceRow(car: Car, selected: Boolean, onClick: () -> Unit) {
-    val scheme = LocalAppColorScheme.current
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        RadioDot(selected = selected)
-        Spacer(Modifier.width(14.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = car.name,
-                style = MaterialTheme.typography.titleSmall,
-                color = scheme.contentPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (car.averageConsumption > 0) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = "${car.averageConsumption.formatNumber(1)} L/100 km",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.contentSecondary
-                )
-            }
-        }
-
-        LicensePlateBadge(car.licensePlate)
-    }
-}
-
-/**
- * A radio, drawn the way the rest of the app draws selection: an accent ring
- * with a filled core, rather than Material's own control, which in several of
- * the palettes comes out as a grey circle nobody reads as "chosen".
- */
-@Composable
-private fun RadioDot(selected: Boolean) {
-    val scheme = LocalAppColorScheme.current
-    Box(
-        modifier = Modifier
-            .size(22.dp)
             .clip(CircleShape)
-            .border(
-                width = 2.dp,
-                color = if (selected) scheme.actionPrimary else scheme.contentDisabled,
-                shape = CircleShape
-            ),
-        contentAlignment = Alignment.Center
+            .background(if (primary) scheme.actionPrimary else scheme.backgroundSecondary),
     ) {
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .size(11.dp)
-                    .clip(CircleShape)
-                    .background(scheme.actionPrimary)
-            )
+        Icon(icon, null, tint = ink, modifier = Modifier.size(20.dp))
+        if (label != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1)
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(dimens.size.iconTile)
-                .clip(RoundedCornerShape(dimens.radius.iconTile))
-                .background(scheme.actionSecondary),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = scheme.actionPrimary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        Spacer(Modifier.width(14.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = scheme.contentPrimary
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.contentSecondary
-            )
-        }
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = scheme.actionContent,
-                checkedTrackColor = scheme.actionPrimary,
-            )
-        )
-    }
-}
-
-@Composable
-private fun NoCarsNotice() {
-    val scheme = LocalAppColorScheme.current
-    val dimens = LocalAppDimens.current
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(dimens.radius.card))
-            .background(scheme.backgroundCard)
-            .border(1.dp, scheme.borderDefault, RoundedCornerShape(dimens.radius.card))
-            .padding(dimens.spacing.cardPadding),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(dimens.radius.iconTile))
-                .background(scheme.actionSecondary),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = AppIcons.CarProfile,
-                contentDescription = null,
-                tint = scheme.actionPrimary
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.widget_no_car),
-            style = MaterialTheme.typography.titleMedium,
-            color = scheme.contentPrimary
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.widget_add_car_first),
-            style = MaterialTheme.typography.bodyMedium,
-            color = scheme.contentSecondary
-        )
     }
 }
 
@@ -564,8 +385,8 @@ class WidgetConfigViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-    private val _cars = MutableStateFlow<List<Car>>(emptyList())
-    val cars: StateFlow<List<Car>> = _cars.asStateFlow()
+    private val _cars = MutableStateFlow<List<Car>?>(null)
+    val cars: StateFlow<List<Car>?> = _cars.asStateFlow()
 
     /** Exactly what the widget will show for the car currently highlighted. */
     private val _preview = MutableStateFlow<WidgetData?>(null)
@@ -577,6 +398,7 @@ class WidgetConfigViewModel @Inject constructor(
                 carRepository.getAllCars().collect { _cars.value = it }
             } catch (e: Exception) {
                 Timber.e(e, "Error loading cars for the widget configuration")
+                _cars.value = emptyList()
             }
         }
     }
@@ -584,74 +406,6 @@ class WidgetConfigViewModel @Inject constructor(
     fun loadPreview(carId: Long) {
         viewModelScope.launch {
             _preview.value = WidgetDataProvider.getWidgetDataForCar(context, carId)
-        }
-    }
-}
-
-// ============================================
-// Preview Composables
-// ============================================
-
-private val previewCars = listOf(
-    Car(
-        id = 1,
-        name = "Toyota Corolla",
-        licensePlate = "ABC-1234",
-        currentOdometer = 120_097.0,
-        initialOdometer = 90_000.0,
-        averageConsumption = 7.6,
-        isDefault = true,
-    ),
-    Car(
-        id = 2,
-        name = "Volkswagen Golf",
-        licensePlate = "VWG-9012",
-        currentOdometer = 84_000.0,
-        initialOdometer = 12_000.0,
-        averageConsumption = 7.1,
-    ),
-)
-
-private val previewData = WidgetData(
-    carId = 1,
-    carName = "Toyota Corolla",
-    licensePlate = "ABC-1234",
-    monthlyTotal = 214.6,
-    monthLabel = "October",
-    lastRefill = "14 Oct · 35,9 L",
-)
-
-@Preview(name = "Widget preview — both on", showBackground = true, widthDp = 390)
-@Composable
-private fun PreviewWidgetPreviewBoth() {
-    CarTrackingAppTheme(darkTheme = true) {
-        Column(Modifier.padding(18.dp)) {
-            WidgetPreview(data = previewData, showSpend = true, showVoice = true)
-        }
-    }
-}
-
-@Preview(name = "Widget preview — stripped", showBackground = true, widthDp = 390)
-@Composable
-private fun PreviewWidgetPreviewStripped() {
-    CarTrackingAppTheme(darkTheme = false) {
-        Column(Modifier.padding(18.dp)) {
-            WidgetPreview(data = previewData, showSpend = false, showVoice = false)
-        }
-    }
-}
-
-@Preview(name = "Car choices", showBackground = true, widthDp = 390)
-@Composable
-private fun PreviewCarChoices() {
-    CarTrackingAppTheme(darkTheme = true) {
-        Column(Modifier.padding(18.dp)) {
-            GroupedListContainer {
-                previewCars.forEachIndexed { index, car ->
-                    if (index > 0) GroupedDivider(startInset = false)
-                    CarChoiceRow(car = car, selected = index == 0, onClick = {})
-                }
-            }
         }
     }
 }

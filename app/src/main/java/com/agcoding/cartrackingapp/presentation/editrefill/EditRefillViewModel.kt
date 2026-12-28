@@ -1,33 +1,36 @@
 package com.agcoding.cartrackingapp.presentation.editrefill
 
 import android.content.Context
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.local.LocationProvider
 import com.agcoding.cartrackingapp.domain.model.Location
 import com.agcoding.cartrackingapp.domain.usecase.refill.GetRefillDetailsUseCase
 import com.agcoding.cartrackingapp.domain.usecase.refill.UpdateRefillUseCase
+import com.agcoding.cartrackingapp.domain.validation.RefillValidator
 import com.agcoding.cartrackingapp.shared.domain.result.Result
-import com.agcoding.cartrackingapp.shared.ui.utils.simpleMessage
 import com.agcoding.cartrackingapp.util.GeocodingUtil
+import com.agcoding.cartrackingapp.util.formatForDecimalInput
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
 import com.agcoding.cartrackingapp.util.sanitizeDecimalInput
-import com.agcoding.cartrackingapp.util.sanitizeIntInput
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class EditRefillUiState(
     val amountPaid: String = "",
     val litersAdded: String = "",
     val tripDistance: String = "",
-    val odometerReading: String = "",
     val notes: String = "",
     val selectedDateMillis: Long = System.currentTimeMillis(),
     val location: Location? = null,
@@ -36,27 +39,15 @@ data class EditRefillUiState(
     val carId: Long = 0L,
     /** Named in the header, so the form says which car it is editing. */
     val carName: String = "",
-    val carPlate: String = "",
-    /**
-     * The odometer at the refill before this one, derived from the stored
-     * reading and trip distance. The form checks the typed odometer against
-     * this plus the typed distance and says so when they disagree — a
-     * mistyped odometer is the one error here that silently corrupts every
-     * consumption figure after it.
-     */
-    val previousOdometer: Double? = null,
+    /** The odometer at the refill before this one: what the new reading is worked out from. */
+    val previousOdometer: Double = 0.0,
+    val averageConsumption: Double? = null,
+    val fieldErrors: Map<String, String> = emptyMap(),
+    val missing: Boolean = false,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
-    val errorMessage: String? = null
-) {
-    /** The odometer the typed trip distance implies. */
-    val expectedOdometer: Double?
-        get() {
-            val previous = previousOdometer ?: return null
-            val distance = tripDistance.parseLocalizedDouble() ?: return null
-            return if (distance > 0) previous + distance else null
-        }
-}
+    val errorMessage: String? = null,
+)
 
 @HiltViewModel
 class EditRefillViewModel @Inject constructor(
@@ -72,18 +63,7 @@ class EditRefillViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(EditRefillUiState())
     val uiState: StateFlow<EditRefillUiState> = _uiState.asStateFlow()
 
-    private val _showDatePicker = MutableStateFlow(false)
-    val showDatePicker: StateFlow<Boolean> = _showDatePicker.asStateFlow()
-
-    /**
-     * The form as it was loaded.
-     *
-     * Save is pointless until something differs from this, and Discard has
-     * nothing to go back to without it. Comparing the edited state against a
-     * snapshot is cheaper and more honest than a scattering of per-field
-     * "touched" flags, which get out of step the moment a field is edited back
-     * to its original value.
-     */
+    /** The form as it was loaded. Typing a change and typing it back leaves Save quiet again. */
     private val _original = MutableStateFlow<EditRefillUiState?>(null)
 
     private val _isDirty = MutableStateFlow(false)
@@ -95,19 +75,10 @@ class EditRefillViewModel @Inject constructor(
         _isDirty.value = original.amountPaid != now.amountPaid ||
             original.litersAdded != now.litersAdded ||
             original.tripDistance != now.tripDistance ||
-            original.odometerReading != now.odometerReading ||
             original.notes != now.notes ||
             original.locationName != now.locationName ||
             original.selectedDateMillis != now.selectedDateMillis ||
             original.location != now.location
-    }
-
-    /** Puts every field back as it was loaded. */
-    fun discardChanges() {
-        _original.value?.let {
-            _uiState.value = it
-            _isDirty.value = false
-        }
     }
 
     init {
@@ -123,19 +94,17 @@ class EditRefillViewModel @Inject constructor(
                 if (details != null) {
                     val refill = details.refill
                     val loaded = EditRefillUiState(
-                        amountPaid = refill.amountPaid.toString().replace('.', ','),
-                        litersAdded = refill.litersAdded.toString().replace('.', ','),
-                        tripDistance = refill.tripDistance.toString().replace('.', ','),
-                        odometerReading = refill.odometerReading.toInt().toString(),
+                        amountPaid = refill.amountPaid.formatForDecimalInput(),
+                        litersAdded = refill.litersAdded.formatForDecimalInput(),
+                        tripDistance = refill.tripDistance.formatForDecimalInput(),
                         notes = refill.notes ?: "",
                         selectedDateMillis = refill.timestamp,
                         location = refill.location,
                         locationName = refill.locationName ?: "",
                         carId = refill.carId,
                         carName = details.car?.name.orEmpty(),
-                        carPlate = details.car?.licensePlate.orEmpty(),
-                        previousOdometer = (refill.odometerReading - refill.tripDistance)
-                            .takeIf { it > 0 },
+                        previousOdometer = (refill.odometerReading - refill.tripDistance).coerceAtLeast(0.0),
+                        averageConsumption = details.car?.averageConsumption?.takeIf { it > 0 },
                         isLoading = false
                     )
                     _uiState.value = loaded
@@ -150,35 +119,36 @@ class EditRefillViewModel @Inject constructor(
                 } else {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = "Refill not found"
+                        missing = true
                     )
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = e.message ?: "Failed to load refill"
+                    missing = true
                 )
             }
         }
     }
 
     fun updateAmountPaid(value: String) {
-        _uiState.value = _uiState.value.copy(amountPaid = sanitizeDecimalInput(value), errorMessage = null)
+        _uiState.update {
+            it.copy(amountPaid = sanitizeDecimalInput(value), fieldErrors = it.fieldErrors - "cost", errorMessage = null)
+        }
         markDirty()
     }
 
     fun updateLitersAdded(value: String) {
-        _uiState.value = _uiState.value.copy(litersAdded = sanitizeDecimalInput(value), errorMessage = null)
+        _uiState.update {
+            it.copy(litersAdded = sanitizeDecimalInput(value), fieldErrors = it.fieldErrors - "liters", errorMessage = null)
+        }
         markDirty()
     }
 
     fun updateTripDistance(value: String) {
-        _uiState.value = _uiState.value.copy(tripDistance = sanitizeDecimalInput(value), errorMessage = null)
-        markDirty()
-    }
-
-    fun updateOdometerReading(value: String) {
-        _uiState.value = _uiState.value.copy(odometerReading = sanitizeIntInput(value), errorMessage = null)
+        _uiState.update {
+            it.copy(tripDistance = sanitizeDecimalInput(value), fieldErrors = it.fieldErrors - "distance", errorMessage = null)
+        }
         markDirty()
     }
 
@@ -187,18 +157,9 @@ class EditRefillViewModel @Inject constructor(
         markDirty()
     }
 
-    fun showDatePicker() {
-        _showDatePicker.value = true
-    }
-
-    fun hideDatePicker() {
-        _showDatePicker.value = false
-    }
-
     fun updateDate(dateMillis: Long) {
         _uiState.value = _uiState.value.copy(selectedDateMillis = dateMillis)
         markDirty()
-        hideDatePicker()
     }
 
     fun updateLocationName(value: String) {
@@ -243,29 +204,12 @@ class EditRefillViewModel @Inject constructor(
     fun saveRefill(onSuccess: () -> Unit) {
         val state = _uiState.value
 
-        // Validation
+        val check = RefillValidator.validateRefill(context, state.litersAdded, state.amountPaid, state.tripDistance)
         val amount = state.amountPaid.parseLocalizedDouble()
         val liters = state.litersAdded.parseLocalizedDouble()
         val distance = state.tripDistance.parseLocalizedDouble()
-        val odometer = state.odometerReading.parseLocalizedDouble()
-
-        if (amount == null || amount <= 0) {
-            _uiState.value = state.copy(errorMessage = "Please enter a valid amount")
-            return
-        }
-
-        if (liters == null || liters <= 0) {
-            _uiState.value = state.copy(errorMessage = "Please enter valid liters")
-            return
-        }
-
-        if (distance == null || distance < 0) {
-            _uiState.value = state.copy(errorMessage = "Please enter valid distance")
-            return
-        }
-
-        if (odometer == null || odometer < 0) {
-            _uiState.value = state.copy(errorMessage = "Please enter valid odometer reading")
+        if (!check.isValid || amount == null || liters == null || distance == null) {
+            _uiState.value = state.copy(fieldErrors = check.errors)
             return
         }
 
@@ -278,7 +222,8 @@ class EditRefillViewModel @Inject constructor(
                 amountPaid = amount,
                 litersAdded = liters,
                 tripDistance = distance,
-                odometerReading = odometer,
+                // Never typed: the last reading plus the trip.
+                odometerReading = state.previousOdometer + distance,
                 timestamp = state.selectedDateMillis,
                 location = state.location,
                 locationName = state.locationName.takeIf { it.isNotBlank() },
@@ -295,7 +240,7 @@ class EditRefillViewModel @Inject constructor(
                 }
                 is Result.Error -> _uiState.value = state.copy(
                     isSaving = false,
-                    errorMessage = result.error.simpleMessage,
+                    errorMessage = context.getString(R.string.edit_failed),
                 )
             }
         }

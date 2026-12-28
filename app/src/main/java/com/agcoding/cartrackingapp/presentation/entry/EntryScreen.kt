@@ -5,17 +5,9 @@ package com.agcoding.cartrackingapp.presentation.entry
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,36 +15,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
-import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.domain.model.VoiceRefillData
-import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
-import com.agcoding.cartrackingapp.presentation.components.AppTextButton
-import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
+import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.presentation.components.SavedKind
-import com.agcoding.cartrackingapp.presentation.components.SheetHeader
 import com.agcoding.cartrackingapp.presentation.components.SuccessOverlay
+import com.agcoding.cartrackingapp.presentation.components.rememberDiscard
 import com.agcoding.cartrackingapp.presentation.expense.AddExpenseViewModel
 import com.agcoding.cartrackingapp.presentation.expense.CategoryPickerSheet
 import com.agcoding.cartrackingapp.presentation.papers.asDay
 import com.agcoding.cartrackingapp.presentation.refill.AddRefillUiState
 import com.agcoding.cartrackingapp.presentation.refill.AddRefillViewModel
 import com.agcoding.cartrackingapp.presentation.refill.VoiceRefillState
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.util.PermissionUtil
 import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
 import com.agcoding.cartrackingapp.util.parseLocalizedInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class EntryKind { REFILL, EXPENSE }
 
@@ -75,6 +61,8 @@ fun EntryScreen(
     initialKind: EntryKind,
     canSwitch: Boolean,
     onClose: () -> Unit,
+    listenAtOnce: Boolean = false,
+    carField: (@Composable () -> Unit)? = null,
     refillModel: AddRefillViewModel = hiltViewModel(),
     expenseModel: AddExpenseViewModel = hiltViewModel(),
 ) {
@@ -99,7 +87,6 @@ fun EntryScreen(
 
     var kind by rememberSaveable { mutableStateOf(initialKind) }
     var pickingCategory by rememberSaveable { mutableStateOf(false) }
-    var discarding by rememberSaveable { mutableStateOf(false) }
     var micBlocked by rememberSaveable { mutableStateOf(false) }
     var heard by remember { mutableStateOf<Heard?>(null) }
     var expenseFailed by remember { mutableStateOf<String?>(null) }
@@ -118,6 +105,14 @@ fun EntryScreen(
         if (granted) refillModel.startVoiceEntry() else askForMic.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    // From the widget's microphone. Not in the first frame: the recogniser would
+    // be listening, and its silence timer running, before the form is there.
+    LaunchedEffect(listenAtOnce) {
+        if (!listenAtOnce || !refillModel.isVoiceAvailable) return@LaunchedEffect
+        delay(450)
+        if (refillModel.voiceState.value is VoiceRefillState.Idle) startVoice()
+    }
+
     // What was understood goes straight into the fields, where it can be read
     // and corrected, instead of into a dialog that asks for a yes first.
     LaunchedEffect(voice) {
@@ -130,12 +125,12 @@ fun EntryScreen(
         EntryKind.REFILL -> listOf(refill.amountPaid, refill.litersAdded, refill.tripDistance, refill.notes)
         EntryKind.EXPENSE -> listOf(amount, category, notes, remindKm)
     }.any { it.isNotBlank() }
-    val close = { if (dirty) discarding = true else onClose() }
-    BackHandler(enabled = dirty) { discarding = true }
+    val close = rememberDiscard(dirty, onClose)
 
     EntryForm(
         kind = kind,
-        carName = refill.carName,
+        carName = if (carField == null) refill.carName else "",
+        carField = carField,
         canSwitch = canSwitch,
         onKind = { next ->
             if (next != kind) {
@@ -242,12 +237,6 @@ fun EntryScreen(
         )
     }
 
-    if (discarding) {
-        AppBottomSheet(onDismissRequest = { discarding = false }) {
-            DiscardContent(onKeep = { discarding = false }, onDiscard = onClose)
-        }
-    }
-
     SuccessOverlay(
         visible = saved != null,
         message = stringResource(if (kind == EntryKind.REFILL) R.string.refill_saved else R.string.expense_saved),
@@ -270,23 +259,4 @@ private fun Context.savedLine(refill: AddRefillUiState): String {
         else -> R.string.entry_saved_usual
     }
     return getString(text, consumption.formatNumber(1))
-}
-
-@Composable
-fun DiscardContent(onKeep: () -> Unit, onDiscard: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp),
-    ) {
-        SheetHeader(title = stringResource(R.string.entry_discard_title))
-        Text(
-            stringResource(R.string.entry_discard_body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = LocalAppColorScheme.current.contentSecondary,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(20.dp))
-        PrimaryButton(stringResource(R.string.entry_discard_keep), onKeep)
-        AppTextButton(stringResource(R.string.entry_discard_yes), onDiscard)
-    }
 }

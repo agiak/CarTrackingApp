@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import kotlin.math.max
 
 /** A screen you go into: back, a title, a list no wider than is comfortable to read. */
 @Composable
@@ -48,6 +49,7 @@ fun Page(
     pinned: (@Composable () -> Unit)? = null,
     listState: LazyListState = rememberLazyListState(),
     spacing: Int = 8,
+    bottom: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val scheme = LocalAppColorScheme.current
@@ -64,6 +66,9 @@ fun Page(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 content = content,
             )
+            if (bottom != null) {
+                Box(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 12.dp)) { bottom() }
+            }
         }
     }
 }

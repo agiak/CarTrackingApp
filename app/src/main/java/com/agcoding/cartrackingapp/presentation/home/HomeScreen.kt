@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,8 +37,11 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -49,7 +50,7 @@ import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.CarPaper
 import com.agcoding.cartrackingapp.domain.model.Deadline
 import com.agcoding.cartrackingapp.domain.model.ExpiryLevel
-import com.agcoding.cartrackingapp.presentation.carlist.components.AddCarDialog
+import com.agcoding.cartrackingapp.domain.model.deadlines
 import com.agcoding.cartrackingapp.presentation.carlist.components.PermissionsBanner
 import com.agcoding.cartrackingapp.presentation.components.Banner
 import com.agcoding.cartrackingapp.presentation.components.BannerTone
@@ -59,8 +60,8 @@ import com.agcoding.cartrackingapp.presentation.components.GroupedRow
 import com.agcoding.cartrackingapp.presentation.components.Kpi
 import com.agcoding.cartrackingapp.presentation.components.KpiGrid
 import com.agcoding.cartrackingapp.presentation.components.SkeletonBlock
-import com.agcoding.cartrackingapp.presentation.components.SuccessOverlay
 import com.agcoding.cartrackingapp.presentation.components.TransactionRow
+import com.agcoding.cartrackingapp.presentation.components.consumption
 import com.agcoding.cartrackingapp.presentation.components.stage.StageAmount
 import com.agcoding.cartrackingapp.presentation.components.stage.StageBar
 import com.agcoding.cartrackingapp.presentation.components.stage.StageBars
@@ -75,9 +76,9 @@ import com.agcoding.cartrackingapp.presentation.papers.asDay
 import com.agcoding.cartrackingapp.presentation.papers.icon
 import com.agcoding.cartrackingapp.presentation.papers.nameRes
 import com.agcoding.cartrackingapp.presentation.papers.sentence
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.util.accusative
 import com.agcoding.cartrackingapp.util.appLocale
@@ -86,6 +87,7 @@ import com.agcoding.cartrackingapp.util.genitive
 import com.agcoding.cartrackingapp.util.nominative
 import com.agcoding.cartrackingapp.util.short
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Where the home screen can send you. */
@@ -95,6 +97,7 @@ data class HomeActions(
     val onSignIn: () -> Unit = {},
     val onPermissions: () -> Unit = {},
     val onCarDetails: (Long) -> Unit = {},
+    val onNewCar: () -> Unit = {},
     val onPapers: (Long) -> Unit = {},
     val onReminder: (Long) -> Unit = {},
     val onEntry: (TransactionWithData) -> Unit = {},
@@ -110,7 +113,6 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val permissionBanner by viewModel.showPermissionBanner.collectAsStateWithLifecycle()
-    val addCarFailed by viewModel.addCarFailed.collectAsStateWithLifecycle()
     val sync = rememberStageSync(actions.onAccount)
 
     LifecycleResumeEffect(Unit) {
@@ -120,11 +122,7 @@ fun HomeScreen(
     }
 
     var pickingCar by rememberSaveable { mutableStateOf(false) }
-    var addingCar by rememberSaveable { mutableStateOf(false) }
     var renewing by rememberSaveable { mutableStateOf<CarPaper?>(null) }
-    var saved by remember { mutableStateOf<String?>(null) }
-
-    val carAdded = stringResource(R.string.car_added_successfully)
 
     HomeContent(
         state = state,
@@ -133,7 +131,7 @@ fun HomeScreen(
         actions = actions,
         onPickCar = { pickingCar = true },
         onSelectCar = viewModel::selectCar,
-        onAddCar = { addingCar = true },
+        onAddCar = actions.onNewCar,
         onRenew = { renewing = it },
         onDismissPermissions = viewModel::dismissPermissionBanner,
         onRetry = viewModel::retry,
@@ -150,29 +148,13 @@ fun HomeScreen(
             },
             onAdd = {
                 pickingCar = false
-                addingCar = true
+                actions.onNewCar()
             },
             onDetails = {
                 pickingCar = false
                 actions.onCarDetails(it.id)
             },
             onDismiss = { pickingCar = false },
-        )
-    }
-
-    if (addingCar) {
-        AddCarDialog(
-            onDismiss = {
-                addingCar = false
-                viewModel.clearAddCarError()
-            },
-            onConfirm = { name, plate, odometer ->
-                viewModel.addCar(name, plate, odometer) {
-                    addingCar = false
-                    saved = carAdded
-                }
-            },
-            error = if (addCarFailed) stringResource(R.string.add_car_failed) else null,
         )
     }
 
@@ -188,11 +170,6 @@ fun HomeScreen(
         }
     }
 
-    SuccessOverlay(
-        visible = saved != null,
-        message = saved.orEmpty(),
-        onFinished = { saved = null },
-    )
 }
 
 @Composable

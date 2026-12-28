@@ -1,130 +1,70 @@
 package com.agcoding.cartrackingapp.presentation.expensedetails
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.datastore.preferences.core.edit
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.components.AppConfirmDialog
 import com.agcoding.cartrackingapp.presentation.components.DeletedSheet
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.presentation.expensedetails.components.ExpenseDetailsContent
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
+import com.agcoding.cartrackingapp.presentation.components.Page
+import com.agcoding.cartrackingapp.presentation.components.detailGone
+import com.agcoding.cartrackingapp.presentation.components.detailSkeleton
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.expensedetails.components.expenseDetails
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseDetailsScreen(
     onNavigateBack: () -> Unit,
     onEditExpense: () -> Unit,
+    onReminder: () -> Unit,
     viewModel: ExpenseDetailsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val showDeleteDialog by viewModel.showDeleteDialog.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val showDeleteDialog by viewModel.showDeleteDialog.collectAsStateWithLifecycle()
     var showDeleted by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            StyledTopAppBar(
-                title = { Text(stringResource(R.string.expense_details_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = AppIcons.ArrowLeft,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onEditExpense) {
-                        Icon(
-                            imageVector = AppIcons.PencilSimple,
-                            contentDescription = stringResource(R.string.edit)
-                        )
-                    }
-                    IconButton(onClick = { viewModel.showDeleteDialog() }) {
-                        Icon(
-                            imageVector = AppIcons.Trash,
-                            contentDescription = stringResource(R.string.delete),
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-            )
-        }
-    ) { paddingValues ->
-        when (val state = uiState) {
-            is ExpenseDetailsUiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+    val loaded = uiState as? ExpenseDetailsUiState.Success
+    Box(Modifier.fillMaxSize()) {
+        Page(
+            title = stringResource(R.string.detail_expense),
+            onBack = onNavigateBack,
+            actions = {
+                if (loaded != null) {
+                    HeaderIconButton(AppIcons.PencilSimple, stringResource(R.string.edit), onEditExpense)
+                    HeaderIconButton(AppIcons.Trash, stringResource(R.string.delete), viewModel::showDeleteDialog)
                 }
-            }
-
-            is ExpenseDetailsUiState.Success -> {
-                ExpenseDetailsContent(
-                    expense = state.expense,
-                    carName = state.carName,
-                    carPlate = state.carPlate,
-                    onEdit = onEditExpense,
-                    onDelete = { viewModel.showDeleteDialog() },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                )
-            }
-
-            is ExpenseDetailsUiState.Error -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = state.message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalAppColorScheme.current.contentSecondary
-                    )
-                }
+            },
+        ) {
+            when (val state = uiState) {
+                ExpenseDetailsUiState.Loading -> detailSkeleton()
+                ExpenseDetailsUiState.Missing -> detailGone(onNavigateBack)
+                is ExpenseDetailsUiState.Success ->
+                    expenseDetails(state.expense, state.carName, state.carPlate, state.next, onReminder)
             }
         }
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 
     DeletedSheet(
@@ -167,15 +107,3 @@ fun ExpenseDetailsScreen(
         )
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun ExpenseDetailsScreenPreview() {
-    CarTrackingAppTheme {
-        ExpenseDetailsScreen(
-            onNavigateBack = {},
-            onEditExpense = {}
-        )
-    }
-}
-

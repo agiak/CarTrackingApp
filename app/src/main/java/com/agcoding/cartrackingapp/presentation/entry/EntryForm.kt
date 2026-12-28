@@ -9,34 +9,29 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
@@ -49,15 +44,18 @@ import com.agcoding.cartrackingapp.presentation.components.BannerTone
 import com.agcoding.cartrackingapp.presentation.components.DateChoice
 import com.agcoding.cartrackingapp.presentation.components.FailedKind
 import com.agcoding.cartrackingapp.presentation.components.FailureNotice
-import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
+import com.agcoding.cartrackingapp.presentation.components.FormScreen
 import com.agcoding.cartrackingapp.presentation.components.SegmentedControl
-import com.agcoding.cartrackingapp.presentation.components.SheetHeader
 import com.agcoding.cartrackingapp.presentation.components.StyledDatePickerField
+import com.agcoding.cartrackingapp.presentation.components.ThousandsSeparatorTransformation
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.consumption
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.refill.AddRefillUiState
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import com.agcoding.cartrackingapp.presentation.components.ThousandsSeparatorTransformation
 import com.agcoding.cartrackingapp.util.formatForDecimalInput
 import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
@@ -69,6 +67,8 @@ data class RefillActions(
     val onDate: (Long) -> Unit = {},
     val onStation: (String) -> Unit = {},
     val onNotes: (String) -> Unit = {},
+    /** Only when correcting: a new refill looks for the station by itself. */
+    val onLocate: (() -> Unit)? = null,
 )
 
 data class ExpenseFormState(
@@ -109,6 +109,7 @@ fun EntryForm(
     saving: Boolean,
     onVoice: (() -> Unit)?,
     onSave: () -> Unit,
+    carField: (@Composable () -> Unit)? = null,
 ) {
     val scheme = LocalAppColorScheme.current
     val missing = missingFields(kind, refill, expense)
@@ -117,91 +118,65 @@ fun EntryForm(
         EntryKind.EXPENSE -> expense.amountError != null
     }
 
-    Box(Modifier.fillMaxSize().background(scheme.backgroundPrimary), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding()) {
-            SheetHeader(
-                title = stringResource(
-                    when {
-                        canSwitch -> R.string.entry_title
-                        kind == EntryKind.REFILL -> R.string.add_fuel_refill_title
-                        else -> R.string.add_expense_title
-                    }
+    FormScreen(
+        title = stringResource(
+            when {
+                canSwitch -> R.string.entry_title
+                kind == EntryKind.REFILL -> R.string.add_fuel_refill_title
+                else -> R.string.add_expense_title
+            }
+        ),
+        subtitle = carName.ifBlank { null },
+        onClose = onClose,
+        hint = when {
+            broken -> stringResource(R.string.entry_fix)
+            missing.isNotEmpty() -> stringResource(R.string.entry_missing, missing.joinToString(", "))
+            else -> null
+        },
+        saveLabel = stringResource(R.string.entry_save),
+        canSave = missing.isEmpty() && !broken,
+        saving = saving,
+        onSave = onSave,
+        besideSave = {
+            if (kind == EntryKind.REFILL && onVoice != null) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(scheme.selected)
+                        .clickable(onClick = onVoice),
+                ) {
+                    Icon(
+                        AppIcons.Microphone,
+                        stringResource(R.string.voice_open),
+                        tint = scheme.onSelected,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+        },
+    ) {
+        carField?.invoke()
+        if (canSwitch) {
+            SegmentedControl(
+                options = listOf(
+                    stringResource(R.string.entry_kind_refill),
+                    stringResource(R.string.entry_kind_expense),
                 ),
-                subtitle = carName.ifBlank { null },
-                onClose = onClose,
-                modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp),
+                selectedIndex = kind.ordinal,
+                onSelect = { onKind(EntryKind.entries[it]) },
             )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-            ) {
-                if (canSwitch) {
-                    SegmentedControl(
-                        options = listOf(
-                            stringResource(R.string.entry_kind_refill),
-                            stringResource(R.string.entry_kind_expense),
-                        ),
-                        selectedIndex = kind.ordinal,
-                        onSelect = { onKind(EntryKind.entries[it]) },
-                    )
-                }
-                when (kind) {
-                    EntryKind.REFILL -> RefillFields(refill, refillActions, heard)
-                    EntryKind.EXPENSE -> ExpenseFields(expense, expenseActions)
-                }
-            }
-            // Always in reach, and never silent about why it will not press.
-            Column(Modifier.padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp)) {
-                val hint = when {
-                    broken -> stringResource(R.string.entry_fix)
-                    missing.isNotEmpty() -> stringResource(R.string.entry_missing, missing.joinToString(", "))
-                    else -> null
-                }
-                if (hint != null) {
-                    Text(
-                        hint,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.contentSecondary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton(
-                        label = stringResource(R.string.entry_save),
-                        onClick = onSave,
-                        enabled = missing.isEmpty() && !broken,
-                        isBusy = saving,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (kind == EntryKind.REFILL && onVoice != null) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(scheme.selected)
-                                .clickable(onClick = onVoice),
-                        ) {
-                            Icon(
-                                AppIcons.Microphone,
-                                stringResource(R.string.voice_open),
-                                tint = scheme.onSelected,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
-                }
-            }
+        }
+        when (kind) {
+            EntryKind.REFILL -> RefillFields(refill, refillActions, heard)
+            EntryKind.EXPENSE -> ExpenseFields(expense, expenseActions)
         }
     }
 }
 
 @Composable
-private fun missingFields(kind: EntryKind, refill: AddRefillUiState, expense: ExpenseFormState): List<String> =
+internal fun missingFields(kind: EntryKind, refill: AddRefillUiState, expense: ExpenseFormState): List<String> =
     when (kind) {
         EntryKind.REFILL -> listOfNotNull(
             stringResource(R.string.entry_missing_amount).takeIf { refill.amountPaid.isBlank() },
@@ -215,7 +190,7 @@ private fun missingFields(kind: EntryKind, refill: AddRefillUiState, expense: Ex
     }
 
 @Composable
-private fun NumberField(
+internal fun NumberField(
     value: String,
     onChange: (String) -> Unit,
     label: String,
@@ -245,7 +220,7 @@ private fun NumberField(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RefillFields(state: AddRefillUiState, actions: RefillActions, heard: Heard?) {
+internal fun RefillFields(state: AddRefillUiState, actions: RefillActions, heard: Heard? = null) {
     val liters = state.litersAdded.parseLocalizedDouble()
     val amount = state.amountPaid.parseLocalizedDouble()
     val trip = state.tripDistance.parseLocalizedDouble()?.takeIf { it > 0 && "distance" !in state.fieldErrors }
@@ -335,6 +310,13 @@ private fun RefillFields(state: AddRefillUiState, actions: RefillActions, heard:
             onValueChange = actions.onStation,
             label = { Text(stringResource(R.string.entry_station)) },
             singleLine = true,
+            trailingIcon = actions.onLocate?.let { locate ->
+                {
+                    IconButton(onClick = locate, enabled = !locating) {
+                        Icon(AppIcons.Crosshair, stringResource(R.string.edit_locate), Modifier.size(20.dp))
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -344,7 +326,7 @@ private fun RefillFields(state: AddRefillUiState, actions: RefillActions, heard:
 }
 
 @Composable
-private fun NoteField(value: String, onChange: (String) -> Unit) {
+internal fun NoteField(value: String, onChange: (String) -> Unit) {
     AppTextField(
         value = value,
         onValueChange = onChange,

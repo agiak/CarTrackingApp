@@ -1,15 +1,16 @@
 package com.agcoding.cartrackingapp.presentation.components
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -23,8 +24,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.domain.model.toLocalDate
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
 
@@ -41,8 +50,11 @@ fun StyledDatePickerField(
     modifier: Modifier = Modifier,
     placeholder: @Composable (() -> Unit)? = null,
     dateFormatter: SimpleDateFormat = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) },
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    clearable: Boolean = false,
+    warning: String? = null,
 ) {
+    val error = LocalAppColorScheme.current.statusError
     var showDatePicker by remember { mutableStateOf(false) }
 
     Box(
@@ -65,28 +77,46 @@ fun StyledDatePickerField(
             singleLine = true,
             enabled = false, // Disabled to prevent internal click handling
             trailingIcon = {
-                Icon(
-                    imageVector = AppIcons.CalendarBlank,
-                    contentDescription = stringResource(R.string.edit_car_cd_select_date)
-                )
+                if (clearable && value != null) {
+                    IconButton(onClick = { onDateSelected(null) }) {
+                        Icon(AppIcons.X, stringResource(R.string.date_clear), Modifier.size(20.dp))
+                    }
+                } else {
+                    Icon(AppIcons.CalendarBlank, stringResource(R.string.date_add))
+                }
             },
+            supportingText = warning?.let { { Text(it) } },
+            isError = warning != null,
             modifier = Modifier.fillMaxWidth(),
             // Disabled only so the field stops swallowing the tap that opens
             // the dialog — it is available, so it must not look greyed out.
-            colors = appTextFieldColors(disabledLooksEnabled = true)
+            colors = appTextFieldColors(disabledLooksEnabled = true).let { colors ->
+                if (warning == null) colors else colors.copy(
+                    disabledIndicatorColor = error,
+                    disabledLabelColor = error,
+                    disabledSupportingTextColor = error,
+                )
+            }
         )
     }
 
     // Date Picker Dialog
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = value ?: System.currentTimeMillis()
+            // The calendar thinks in UTC days, the app in the user's own.
+            initialSelectedDateMillis = (value?.toLocalDate() ?: LocalDate.now())
+                .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    onDateSelected(datePickerState.selectedDateMillis)
+                    onDateSelected(
+                        datePickerState.selectedDateMillis?.let {
+                            Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                                .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                        }
+                    )
                     showDatePicker = false
                 }) {
                     Text(stringResource(R.string.ok_label))

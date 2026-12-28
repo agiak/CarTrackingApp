@@ -2,6 +2,7 @@ package com.agcoding.cartrackingapp.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
@@ -77,8 +78,8 @@ internal fun ShortcutTile(
         modifier = GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(if (filled) palette.accent else palette.background)
-            .cornerRadius(22.dp)
+            .background(if (filled) palette.accent else palette.surface)
+            .cornerRadius(24.dp)
             .clickable(onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -86,7 +87,7 @@ internal fun ShortcutTile(
             provider = ImageProvider(icon),
             contentDescription = description,
             modifier = GlanceModifier.size(30.dp),
-            colorFilter = ColorFilter.tint(if (filled) palette.onAccent else palette.accent)
+            colorFilter = ColorFilter.tint(if (filled) palette.onAccent else palette.content)
         )
     }
 }

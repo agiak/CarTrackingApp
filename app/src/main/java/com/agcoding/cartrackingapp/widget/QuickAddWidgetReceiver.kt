@@ -27,10 +27,7 @@ class QuickAddWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
 
-        when (intent.action) {
-            ACTION_UPDATE_WIDGET,
-            QuickEntryActivity.ACTION_WIDGET_DATA_CHANGED -> updateWidgets(context)
-        }
+        if (intent.action == ACTION_UPDATE_WIDGET) updateWidgets(context)
     }
 
     companion object {

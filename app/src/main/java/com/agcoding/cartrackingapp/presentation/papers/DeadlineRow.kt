@@ -71,7 +71,7 @@ fun DeadlineRow(
                 deadline.name(),
                 style = MaterialTheme.typography.titleSmall,
                 color = scheme.contentPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
