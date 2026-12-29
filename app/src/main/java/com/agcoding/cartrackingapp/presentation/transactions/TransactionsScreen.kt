@@ -57,6 +57,7 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
 import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
+import com.agcoding.cartrackingapp.presentation.statistics.filter.writeAction
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
@@ -90,10 +91,11 @@ fun TransactionsScreen(
     onAccount: () -> Unit = {},
     /** Set when it was opened for one car and not as a tab. */
     onBack: (() -> Unit)? = null,
+    initialGroup: CostGroup? = null,
     viewModel: StatsScopeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var group by rememberSaveable { mutableStateOf<CostGroup?>(null) }
+    var group by rememberSaveable { mutableStateOf(initialGroup) }
     var sort by rememberSaveable { mutableStateOf(SortOption.DATE_NEWEST) }
     var sorting by rememberSaveable { mutableStateOf(false) }
 
@@ -140,7 +142,7 @@ fun TransactionsContent(
     if (onBack != null) StatusBarIcons(over = LocalAppColorScheme.current.stage)
     val topBar = @Composable {
         if (onBack != null) StageBackBar(state.carName() ?: stringResource(R.string.entries_title), onBack)
-        else StageTopBar(onSettings, sync) { StageTitle(stringResource(R.string.entries_title)) }
+        else StageTopBar(onSettings, sync, writeAction(state, onWrite)) { StageTitle(stringResource(R.string.entries_title)) }
     }
     val scope = when (state) {
         StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
@@ -177,7 +179,7 @@ fun TransactionsContent(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             )
         },
-        filters = { if (scope.everything.isNotEmpty()) StageFilter(scope, filters, sheets) },
+        filters = { if (scope.everything.isNotEmpty()) StageFilter(scope, filters, sheets, oneCar = onBack != null && state.carName() != null) },
     ) { margin ->
         if (scope.everything.isEmpty()) {
             item {

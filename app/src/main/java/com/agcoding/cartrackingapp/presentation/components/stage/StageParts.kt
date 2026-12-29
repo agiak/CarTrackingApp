@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -31,9 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -48,6 +52,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.selectionColor
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
@@ -61,6 +66,8 @@ data class StageSync(val icon: ImageVector, val label: String, val onClick: () -
 fun StageTopBar(
     onSettings: () -> Unit,
     sync: StageSync? = null,
+    /** One more thing to do here. It takes the room of the words beside the sync icon. */
+    action: (@Composable () -> Unit)? = null,
     leading: @Composable RowScope.() -> Unit,
 ) {
     val scheme = LocalAppColorScheme.current
@@ -81,16 +88,24 @@ fun StageTopBar(
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 8.dp),
             ) {
-                Icon(sync.icon, null, tint = scheme.stageMuted, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    sync.label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.stageMuted,
-                    maxLines = 1,
+                Icon(
+                    sync.icon,
+                    if (action != null) sync.label else null,
+                    tint = scheme.stageMuted,
+                    modifier = Modifier.size(if (action != null) 22.dp else 18.dp),
                 )
+                if (action == null) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        sync.label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.stageMuted,
+                        maxLines = 1,
+                    )
+                }
             }
         }
+        action?.invoke()
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -105,6 +120,80 @@ fun StageTopBar(
                 modifier = Modifier.size(24.dp),
             )
         }
+    }
+}
+
+/**
+ * The one thing people open the app to do, on every tab at the same corner.
+ *
+ * It carries its word: a bare plus could have meant a car, a trip or a file.
+ */
+@Composable
+fun WriteButton(onClick: () -> Unit) {
+    val scheme = LocalAppColorScheme.current
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .padding(start = 4.dp)
+            .size(width = 56.dp, height = 48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(scheme.selected)
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Icon(AppIcons.Plus, null, tint = scheme.onSelected, modifier = Modifier.size(20.dp))
+        Text(
+            stringResource(R.string.nav_write),
+            style = TextStyle(
+                fontFamily = MaterialTheme.typography.labelSmall.fontFamily,
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = scheme.onSelected,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+        )
+    }
+}
+
+/** One line over the bar: something is due. What exactly opens on a tap. */
+@Composable
+fun StageNotice(text: String, icon: ImageVector, onClick: () -> Unit, more: Int = 0) {
+    val scheme = LocalAppColorScheme.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(scheme.stageChip)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp),
+    ) {
+        Icon(icon, null, tint = scheme.selected, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = scheme.onStage,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (more > 0) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "+$more",
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.stageMuted,
+                maxLines = 1,
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Icon(AppIcons.CaretRight, null, tint = scheme.stageMuted, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -244,22 +333,26 @@ fun splitAmount(amount: Double): AnnotatedString {
 
 data class StageBar(val label: String, val value: Double, val description: String)
 
-/** Twelve months on the stage. The last one is the month in the amount above. */
+/** Twelve months on the stage. The lit one is the month in the amount above. */
 @Composable
-fun StageBars(bars: List<StageBar>, modifier: Modifier = Modifier) {
+fun StageBars(bars: List<StageBar>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val scheme = LocalAppColorScheme.current
     val max = bars.maxOfOrNull { it.value }?.takeIf { it > 0 } ?: 1.0
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().selectableGroup(),
     ) {
         bars.forEachIndexed { index, bar ->
-            val last = index == bars.lastIndex
+            val on = index == selected
+            // The whole column answers, empty part and name included: a quiet
+            // month would otherwise be a target four pixels high.
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .weight(1f)
-                    .clearAndSetSemantics { contentDescription = bar.description },
+                    .clip(RoundedCornerShape(8.dp))
+                    .selectable(on, role = Role.Tab) { onSelect(index) }
+                    .padding(horizontal = 2.dp)
+                    .semantics { contentDescription = bar.description },
             ) {
                 Box(Modifier.height(92.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                     Box(
@@ -267,7 +360,7 @@ fun StageBars(bars: List<StageBar>, modifier: Modifier = Modifier) {
                             .fillMaxWidth()
                             .fillMaxHeight((bar.value / max).toFloat().coerceIn(0.04f, 1f))
                             .clip(RoundedCornerShape(4.dp))
-                            .background(if (last) scheme.selected else scheme.stageBar)
+                            .background(selectionColor(on, scheme.selected, scheme.stageBar))
                     )
                 }
                 Spacer(Modifier.height(4.dp))
@@ -277,12 +370,13 @@ fun StageBars(bars: List<StageBar>, modifier: Modifier = Modifier) {
                         fontFamily = MaterialTheme.typography.labelSmall.fontFamily,
                         fontSize = 10.sp,
                         lineHeight = 14.sp,
-                        fontWeight = if (last) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                     ),
-                    color = if (last) scheme.onStage else scheme.stageMuted,
+                    color = if (on) scheme.onStage else scheme.stageMuted,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Visible,
+                    modifier = Modifier.clearAndSetSemantics {},
                 )
             }
         }

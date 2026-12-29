@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
@@ -39,10 +40,16 @@ import com.agcoding.cartrackingapp.presentation.components.DateFilterSheet
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
 import com.agcoding.cartrackingapp.presentation.components.asEntryDay
+import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
+import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.stage.StatsFilterRow
+import com.agcoding.cartrackingapp.presentation.components.stage.WriteButton
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import kotlin.math.max
 
 data class FilterActions(
     val onCars: (Set<Long>) -> Unit = {},
@@ -72,13 +79,19 @@ fun StatsScope.carsLabel(): String = when (filter.carIds.size) {
 
 /** The filter on a coloured stage. */
 @Composable
-fun StageFilter(scope: StatsScope, actions: FilterActions, sheets: FilterSheets) {
+fun StageFilter(
+    scope: StatsScope,
+    actions: FilterActions,
+    sheets: FilterSheets,
+    /** Opened for the car in the title: there is no other car to choose here. */
+    oneCar: Boolean = false,
+) {
     StatsFilterRow(
-        carLabel = if (scope.cars.size > 1) scope.carsLabel() else null,
+        carLabel = if (scope.cars.size > 1 && !oneCar) scope.carsLabel() else null,
         periodLabel = dateFilterLabel(scope.filter.period),
         onCar = { sheets.cars = true },
         onPeriod = { sheets.period = true },
-        onReset = actions.onReset.takeIf { scope.filter.isActive },
+        onReset = actions.onReset.takeIf { scope.filter.isActive && !oneCar },
     )
 }
 
@@ -100,7 +113,8 @@ fun PageFilter(
             if (showCars && scope.cars.size > 1) DropPill(scope.carsLabel(), { sheets.cars = true })
             if (showPeriod) DropPill(dateFilterLabel(scope.filter.period), { sheets.period = true })
         }
-        val active = showPeriod && scope.filter.period.isActive || showCars && scope.filter.carIds.isNotEmpty()
+        val active = showPeriod && scope.filter.period != scope.filter.opened.period ||
+            showCars && scope.filter.carIds != scope.filter.opened.carIds
         if (active) {
             HeaderIconButton(
                 AppIcons.ArrowCounterClockwise,
@@ -184,3 +198,7 @@ fun NothingInFilter(scope: StatsScope, onReset: () -> Unit, modifier: Modifier =
         modifier = modifier,
     )
 }
+
+/** An entry belongs to a car, so there is nothing to write until there is one. */
+fun writeAction(state: StatsState, onWrite: () -> Unit): (@Composable () -> Unit)? =
+    if ((state as? StatsState.Ready)?.scope?.cars?.isEmpty() == true) null else { { WriteButton(onWrite) } }

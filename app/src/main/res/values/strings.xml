@@ -860,15 +860,6 @@
     <string name="deadline_until_date">By %1$s</string>
     <string name="deadline_until_km">At %1$s km</string>
     <string name="deadline_until_both">By %1$s or at %2$s km</string>
-    <string name="deadline_on">On %1$s</string>
-    <string name="deadline_today_body">Valid until the end of the day</string>
-    <string name="deadline_expired_body">If you renewed it, write the new date.</string>
-    <string name="deadline_write_new">Write the new date</string>
-    <plurals name="deadline_more">
-        <item quantity="one">%1$d more needs attention</item>
-        <item quantity="other">%1$d more need attention</item>
-    </plurals>
-    <string name="deadline_km_body">At %1$s km, you are at %2$s km</string>
     <string name="papers_title">Papers and service</string>
     <string name="papers_attention">Need attention</string>
     <string name="papers_rest">The rest</string>
@@ -1395,7 +1386,7 @@
     <string name="alerts_done_detail">It leaves the list</string>
     <string name="alerts_stop">Stop it for now</string>
     <string name="alerts_stop_detail">You can turn it back on from here</string>
-    <string name="categories_intro">The coloured ones come first when you add an expense. Tap to change them.</string>
+    <string name="categories_intro">Tap the ones you want first.</string>
     <string name="categories_yours">Yours</string>
     <string name="categories_new">New category</string>
     <string name="categories_name">Name</string>
@@ -1644,4 +1635,8 @@
     <string name="forecast_none_body">It takes three months of refills to say what comes next.</string>
     <string name="start_permissions_grant">Allow all</string>
     <string name="home_no_car_title">No car yet</string>
+    <string name="see_all">See all</string>
+    <string name="due_none">Nothing is due</string>
+    <string name="due_all">All papers and services</string>
+    <string name="home_month_details">See month</string>
 </resources>

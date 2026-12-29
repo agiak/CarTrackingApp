@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.stateIn
  * @property writeCarId the car a new entry goes to. Null while there is no car,
  *   and then there is nothing to navigate between either, unless
  *   [lookingAround]: they skipped the first car to see the app without one.
- * @property alerts what is overdue or close to it, over all the cars.
+ * @property alerts what is overdue or close to it, for the car on the home screen.
  */
 data class NavState(val writeCarId: Long? = null, val alerts: Int = 0, val lookingAround: Boolean = false)
 
@@ -39,9 +39,10 @@ class NavigationViewModel @Inject constructor(
             carRepository.getAllCars(), selectedCar.carId, getAllTransactions(), onboarding.isFirstCarSkipped,
         ) { cars, id, entries, skipped ->
             val expenses = entries.filterIsInstance<TransactionWithData.ExpenseTransaction>().map { it.expense }
+            val car = cars.selectedCar(id)
             NavState(
-                writeCarId = cars.selectedCar(id)?.id,
-                alerts = cars.sumOf { car -> car.deadlines(expenses).count { it.level.needsAttention } },
+                writeCarId = car?.id,
+                alerts = car?.deadlines(expenses)?.count { it.level.needsAttention } ?: 0,
                 lookingAround = cars.isEmpty() && skipped,
             )
         }

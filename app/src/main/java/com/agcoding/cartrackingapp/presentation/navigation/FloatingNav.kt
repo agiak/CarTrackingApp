@@ -1,7 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,70 +42,36 @@ import com.agcoding.cartrackingapp.presentation.components.selectionColor
 import com.agcoding.cartrackingapp.presentation.components.stage.StageNavHeight
 import com.agcoding.cartrackingapp.presentation.components.stage.StageNavMargin
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import kotlin.math.max
 
-/**
- * The three places, and the one thing people open the app to do.
- *
- * "Γράψε" stands beside the bar rather than in it because it is not a place:
- * it opens the entry form and brings you back. It carries its word, since a
- * bare plus could have meant a car, a trip or a file.
- */
+/** The three places. What you do there is up in the bar of each one. */
 @Composable
 fun FloatingNav(
     current: String?,
     alerts: Int,
     onSelect: (BottomNavItem) -> Unit,
-    onWrite: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val scheme = LocalAppColorScheme.current
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
-            .widthIn(max = 480.dp)
+            .padding(StageNavMargin)
+            .widthIn(max = 448.dp)
             .fillMaxWidth()
-            .padding(horizontal = StageNavMargin, vertical = StageNavMargin),
+            .height(StageNavHeight)
+            .shadow(6.dp, CircleShape)
+            .background(scheme.backgroundCard, CircleShape)
+            .padding(4.dp)
+            .selectableGroup(),
     ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .height(StageNavHeight)
-                .shadow(6.dp, CircleShape)
-                .background(scheme.backgroundCard, CircleShape)
-                .padding(4.dp)
-                .selectableGroup(),
-        ) {
-            bottomNavItems.forEach { item ->
-                NavItem(
-                    item = item,
-                    selected = current == item.route,
-                    alerts = if (item is BottomNavItem.Cars) alerts else 0,
-                    onClick = { onSelect(item) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        if (onWrite != null) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .size(StageNavHeight)
-                    .shadow(6.dp, CircleShape)
-                    .background(scheme.actionPrimary, CircleShape)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onWrite),
-            ) {
-                Icon(AppIcons.Plus, null, tint = scheme.actionContent, modifier = Modifier.size(24.dp))
-                Text(
-                    stringResource(R.string.nav_write),
-                    style = navLabel(),
-                    color = scheme.actionContent,
-                    maxLines = 1,
-                )
-            }
+        bottomNavItems.forEach { item ->
+            NavItem(
+                item = item,
+                selected = current == item.route,
+                alerts = if (item is BottomNavItem.Cars) alerts else 0,
+                onClick = { onSelect(item) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

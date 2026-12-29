@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,12 +52,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.CarPaper
-import com.agcoding.cartrackingapp.domain.model.Deadline
 import com.agcoding.cartrackingapp.domain.model.ExpiryLevel
 import com.agcoding.cartrackingapp.domain.model.deadlines
 import com.agcoding.cartrackingapp.presentation.carlist.components.PermissionsBanner
 import com.agcoding.cartrackingapp.presentation.components.Banner
-import com.agcoding.cartrackingapp.presentation.components.BannerTone
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
 import com.agcoding.cartrackingapp.presentation.components.GroupedRow
@@ -68,17 +67,20 @@ import com.agcoding.cartrackingapp.presentation.components.consumption
 import com.agcoding.cartrackingapp.presentation.components.stage.StageAmount
 import com.agcoding.cartrackingapp.presentation.components.stage.StageBar
 import com.agcoding.cartrackingapp.presentation.components.stage.StageBars
+import com.agcoding.cartrackingapp.presentation.components.stage.StageChip
+import com.agcoding.cartrackingapp.presentation.components.stage.StageNotice
 import com.agcoding.cartrackingapp.presentation.components.stage.StagePill
 import com.agcoding.cartrackingapp.presentation.components.stage.StageScreen
 import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
+import com.agcoding.cartrackingapp.presentation.components.stage.WriteButton
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
 import com.agcoding.cartrackingapp.presentation.papers.DeadlineRow
 import com.agcoding.cartrackingapp.presentation.papers.RenewSheet
-import com.agcoding.cartrackingapp.presentation.papers.asDay
 import com.agcoding.cartrackingapp.presentation.papers.icon
 import com.agcoding.cartrackingapp.presentation.papers.nameRes
 import com.agcoding.cartrackingapp.presentation.papers.sentence
+import com.agcoding.cartrackingapp.presentation.statistics.latest
 import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -89,6 +91,7 @@ import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.genitive
 import com.agcoding.cartrackingapp.util.nominative
 import com.agcoding.cartrackingapp.util.short
+import java.time.YearMonth
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -107,6 +110,8 @@ data class HomeActions(
     val onAllEntries: (Long) -> Unit = {},
     val onConsumption: (Long) -> Unit = {},
     val onCost: (Long) -> Unit = {},
+    val onMonth: (YearMonth, Long) -> Unit = { _, _ -> },
+    val onWrite: () -> Unit = {},
 )
 
 @Composable
@@ -125,6 +130,7 @@ fun HomeScreen(
     }
 
     var pickingCar by rememberSaveable { mutableStateOf(false) }
+    var showingDue by rememberSaveable { mutableStateOf(false) }
     var renewing by rememberSaveable { mutableStateOf<CarPaper?>(null) }
 
     HomeContent(
@@ -133,7 +139,7 @@ fun HomeScreen(
         showPermissionBanner = permissionBanner,
         actions = actions,
         onPickCar = { pickingCar = true },
-        onSelectCar = viewModel::selectCar,
+        onDue = { showingDue = true },
         onAddCar = actions.onNewCar,
         onRenew = { renewing = it },
         onDismissPermissions = viewModel::dismissPermissionBanner,
@@ -162,6 +168,22 @@ fun HomeScreen(
         )
     }
 
+    if (showingDue && ready != null) {
+        DueSheet(
+            car = ready.car.name,
+            due = ready.attention,
+            onOpen = {
+                showingDue = false
+                it.open({ paper -> renewing = paper }, actions.onReminder)
+            },
+            onAll = {
+                showingDue = false
+                actions.onPapers(ready.car.id)
+            },
+            onDismiss = { showingDue = false },
+        )
+    }
+
     renewing?.let { paper ->
         if (ready != null) {
             val name = stringResource(paper.nameRes)
@@ -183,7 +205,7 @@ fun HomeContent(
     sync: StageSync? = null,
     showPermissionBanner: Boolean = false,
     onPickCar: () -> Unit = {},
-    onSelectCar: (Long) -> Unit = {},
+    onDue: () -> Unit = {},
     onAddCar: () -> Unit = {},
     onRenew: (CarPaper) -> Unit = {},
     onDismissPermissions: () -> Unit = {},
@@ -226,28 +248,40 @@ fun HomeContent(
         }
         is HomeUiState.Ready -> StageScreen(
             topBar = {
-                StageTopBar(actions.onSettings, sync) {
-                    StagePill(state.car.name, onPickCar, large = true)
+                Column {
+                    val due = state.attention
+                    due.firstOrNull()?.let {
+                        StageNotice(it.sentence(), it.icon, onDue, more = due.size - 1)
+                    }
+                    StageTopBar(actions.onSettings, sync, action = { WriteButton(actions.onWrite) }) {
+                        StagePill(state.car.name, onPickCar, large = true)
+                    }
                 }
             },
-            hero = { MonthHero(state) },
+            hero = { MonthHero(state) { actions.onMonth(it, state.car.id) } },
         ) { margin ->
             readyItems(
-                state, margin, showPermissionBanner, actions, onSelectCar, onRenew, onDismissPermissions,
+                state, margin, showPermissionBanner, actions, onAddCar, onRenew, onDismissPermissions,
             )
         }
     }
 }
 
+/** The month's cost. Another column brings its own month up here. */
 @Composable
-private fun MonthHero(state: HomeUiState.Ready) {
+private fun MonthHero(state: HomeUiState.Ready, onMonth: (YearMonth) -> Unit) {
     val locale = appLocale()
-    val now = state.thisMonth
-    val before = state.previousMonth
-    val change = if (before.cost > 0) ((now.cost - before.cost) / before.cost * 100).roundToInt() else null
+    val scheme = LocalAppColorScheme.current
+    // Back to this month with another car, and when the month turns.
+    var selected by rememberSaveable(state.car.id, state.months.last().month.toString()) {
+        mutableIntStateOf(state.months.lastIndex)
+    }
+    val now = state.months[selected]
+    val before = state.months.getOrNull(selected - 1)
+    val change = before?.takeIf { it.cost > 0 }?.let { ((now.cost - it.cost) / it.cost * 100).roundToInt() }
     val chip = when {
-        state.entryCount == 0 -> stringResource(R.string.home_no_entries)
-        change == null -> pluralStringResource(R.plurals.entries_count, state.entryCount, state.entryCount)
+        now.entries == 0 && selected == state.months.lastIndex -> stringResource(R.string.home_no_entries)
+        change == null || before == null -> pluralStringResource(R.plurals.entries_count, now.entries, now.entries)
         // "+4.660%" is noise. Past double, the amount itself says more.
         abs(change) >= 100 -> stringResource(
             R.string.home_previous_month, before.month.nominative(locale), before.cost.formatNumber(0),
@@ -263,13 +297,34 @@ private fun MonthHero(state: HomeUiState.Ready) {
             label = stringResource(R.string.home_month_cost, now.month.genitive(locale)),
             amount = now.cost,
             large = true,
-            chip = chip,
         )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            StageChip(chip)
+            Spacer(Modifier.weight(1f))
+            if (now.entries > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button) { onMonth(now.month) }
+                        .heightIn(min = 48.dp)
+                        .padding(start = 12.dp, end = 4.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.home_month_details),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.onStage,
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(AppIcons.CaretRight, null, tint = scheme.onStage, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
         // Bars need something to be compared with.
         if (state.months.count { it.cost > 0 } > 1) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             StageBars(
-                state.months.map {
+                bars = state.months.map {
                     StageBar(
                         label = it.month.short(locale),
                         value = it.cost,
@@ -279,7 +334,9 @@ private fun MonthHero(state: HomeUiState.Ready) {
                             stringResource(R.string.currency_eur_format, it.cost.formatNumber(0)),
                         ),
                     )
-                }
+                },
+                selected = selected,
+                onSelect = { selected = it },
             )
         }
     }
@@ -290,15 +347,11 @@ private fun LazyListScope.readyItems(
     margin: Dp,
     showPermissionBanner: Boolean,
     actions: HomeActions,
-    onSelectCar: (Long) -> Unit,
+    onAddCar: () -> Unit,
     onRenew: (CarPaper) -> Unit,
     onDismissPermissions: () -> Unit,
 ) {
     val inset = Modifier.padding(horizontal = margin).padding(bottom = 12.dp)
-    val open: (Deadline) -> Unit = { deadline ->
-        val paper = deadline.paper
-        if (paper != null) onRenew(paper) else deadline.reminder?.let { actions.onReminder(it.id) }
-    }
 
     if (showPermissionBanner) {
         item(key = "permissions") {
@@ -309,38 +362,6 @@ private fun LazyListScope.readyItems(
             )
         }
     }
-
-    val first = state.attention.firstOrNull()
-    if (first != null) {
-        item(key = "attention") { AttentionBanner(first, { open(first) }, inset) }
-        val more = state.attention.size - 1
-        if (more > 0) {
-            item(key = "attention-more") {
-                Banner(
-                    title = pluralStringResource(R.plurals.deadline_more, more, more),
-                    icon = AppIcons.CalendarBlank,
-                    tone = BannerTone.QUIET,
-                    onClick = { actions.onPapers(state.car.id) },
-                    modifier = inset,
-                )
-            }
-        }
-    }
-
-    // The badge counts every car, so what it counts has to be findable here.
-    state.cars.filter { it.car.id != state.car.id && it.next?.level?.needsAttention == true }
-        .forEach { other ->
-            item(key = "other-${other.car.id}") {
-                Banner(
-                    title = other.car.name,
-                    body = other.next?.sentence(),
-                    icon = AppIcons.CarProfile,
-                    tone = BannerTone.QUIET,
-                    onClick = { onSelectCar(other.car.id) },
-                    modifier = inset,
-                )
-            }
-        }
 
     if (!state.hasAnyDate) {
         item(key = "no-dates") {
@@ -380,7 +401,9 @@ private fun LazyListScope.readyItems(
         }
     }
 
-    if (state.hasAnyDate) {
+    // What is due now is over the car's name. Here is what comes after it.
+    val later = state.deadlines.filter { it.level != ExpiryLevel.NONE && !it.level.needsAttention }
+    if (later.isNotEmpty()) {
         item(key = "deadlines") {
             GroupedListContainer(inset) {
                 CardHeader(
@@ -388,9 +411,7 @@ private fun LazyListScope.readyItems(
                     stringResource(R.string.papers_all),
                     Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp),
                 ) { actions.onPapers(state.car.id) }
-                state.deadlines.filter { it.level != ExpiryLevel.NONE }.take(3).forEach {
-                    DeadlineRow(it, { open(it) })
-                }
+                later.take(3).forEach { DeadlineRow(it, { it.open(onRenew, actions.onReminder) }) }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -431,32 +452,13 @@ private fun LazyListScope.readyItems(
                 icon = AppIcons.CarProfile,
                 onClick = { actions.onCarDetails(state.car.id) },
             )
+            GroupedRow(
+                title = stringResource(R.string.cars_sheet_add),
+                icon = AppIcons.Plus,
+                onClick = onAddCar,
+            )
         }
     }
-}
-
-@Composable
-private fun AttentionBanner(deadline: Deadline, onClick: () -> Unit, modifier: Modifier) {
-    val expired = deadline.level == ExpiryLevel.EXPIRED
-    val paper = deadline.paper
-    val target = deadline.targetKm
-    val left = deadline.remainingKm
-    Banner(
-        title = deadline.sentence(),
-        icon = deadline.icon,
-        tone = if (expired) BannerTone.ERROR else BannerTone.WARNING,
-        body = when {
-            deadline.dueByKm && target != null && left != null -> stringResource(
-                R.string.deadline_km_body, target.formatNumber(), (target - left).formatNumber(),
-            )
-            paper != null && expired -> stringResource(R.string.deadline_expired_body)
-            deadline.level == ExpiryLevel.TODAY && paper != null -> stringResource(R.string.deadline_today_body)
-            else -> deadline.date?.let { stringResource(R.string.deadline_on, it.asDay()) }
-        },
-        actionLabel = if (paper != null && expired) stringResource(R.string.deadline_write_new) else null,
-        onClick = onClick,
-        modifier = modifier,
-    )
 }
 
 /** A card's title with the way to the rest of what it shows. */

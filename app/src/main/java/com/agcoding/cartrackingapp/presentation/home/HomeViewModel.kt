@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class MonthCost(val month: YearMonth, val cost: Double)
+data class MonthCost(val month: YearMonth, val cost: Double, val entries: Int = 0)
 
 /** Another car in the switcher, with the first thing it needs. */
 data class CarOption(val car: Car, val next: Deadline?)
@@ -56,15 +56,12 @@ sealed interface HomeUiState {
         val cars: List<CarOption>,
         /** Twelve months ending with this one. */
         val months: List<MonthCost>,
-        val entryCount: Int,
         val refillCount: Int,
         val consumption: Double?,
         val fuelPerKm: Double?,
         val deadlines: List<Deadline>,
         val latest: List<TransactionWithData>,
     ) : HomeUiState {
-        val thisMonth: MonthCost get() = months.last()
-        val previousMonth: MonthCost get() = months[months.lastIndex - 1]
         val attention: List<Deadline> get() = deadlines.filter { it.level.needsAttention }
         val hasAnyDate: Boolean get() = deadlines.any { it.level != ExpiryLevel.NONE }
     }
@@ -96,9 +93,9 @@ fun homeState(
         },
         months = (11 downTo 0).map { back ->
             val month = current.minusMonths(back.toLong())
-            MonthCost(month, byMonth[month].orEmpty().sumOf { it.transaction.amount })
+            val entries = byMonth[month].orEmpty()
+            MonthCost(month, entries.sumOf { it.transaction.amount }, entries.size)
         },
-        entryCount = byMonth[current].orEmpty().size,
         refillCount = refills.size,
         consumption = if (km > 0) refills.sumOf { it.litersAdded } / km * 100 else null,
         fuelPerKm = if (km > 0) refills.sumOf { it.amountPaid } / km else null,

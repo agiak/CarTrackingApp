@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.domain.model.CostGroup
 import com.agcoding.cartrackingapp.presentation.components.BarRow
 import com.agcoding.cartrackingapp.presentation.components.CostSegment
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
@@ -39,6 +40,7 @@ import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
 import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
+import com.agcoding.cartrackingapp.presentation.home.open
 import com.agcoding.cartrackingapp.presentation.navigation.StatusBarIcons
 import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
@@ -46,12 +48,14 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHos
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheets
 import com.agcoding.cartrackingapp.presentation.statistics.filter.NothingInFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StageFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScope
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
 import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
+import com.agcoding.cartrackingapp.presentation.statistics.filter.writeAction
 import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
 import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
@@ -79,6 +83,9 @@ data class StatisticsActions(
     val onStations: () -> Unit = {},
     val onTopRefills: () -> Unit = {},
     val onTrips: () -> Unit = {},
+    val onEntry: (TransactionWithData) -> Unit = {},
+    /** Every entry of a category, under the filter that was counting. */
+    val onAll: (StatsFilter, CostGroup?) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -117,7 +124,7 @@ fun StatisticsContent(
     if (onBack != null) StatusBarIcons(over = LocalAppColorScheme.current.stage)
     val topBar = @Composable {
         if (onBack != null) StageBackBar(state.carName() ?: stringResource(R.string.stats_title), onBack)
-        else StageTopBar(actions.onSettings, sync) { StageTitle(stringResource(R.string.stats_title)) }
+        else StageTopBar(actions.onSettings, sync, writeAction(state, actions.onWrite)) { StageTitle(stringResource(R.string.stats_title)) }
     }
     val scope = when (state) {
         StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
@@ -149,7 +156,7 @@ fun StatisticsContent(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             )
         },
-        filters = { if (scope.everything.isNotEmpty()) StageFilter(scope, filters, sheets) },
+        filters = { if (scope.everything.isNotEmpty()) StageFilter(scope, filters, sheets, oneCar = onBack != null && state.carName() != null) },
     ) { margin ->
         fun section(key: String, content: @Composable () -> Unit) = item(key = key) {
             Column(Modifier.padding(horizontal = margin).padding(bottom = 8.dp)) { content() }
@@ -172,7 +179,13 @@ fun StatisticsContent(
             return@StageScreen
         }
 
-        section("where") { SplitCard(totals, title = stringResource(R.string.stats_where)) }
+        section("where") { SplitSection(
+                entries = scope.entries,
+                showCar = scope.countedCars.size > 1,
+                onEntry = actions.onEntry,
+                onAll = { actions.onAll(scope.filter, it) },
+            )
+        }
         section("figures") { Figures(scope, totals, actions) }
         if (scope.countedCars.size > 1) section("cars") { ByCar(scope, actions.onCar) }
         section("months") { MonthsCard(months, actions) }
@@ -184,7 +197,7 @@ fun StatisticsContent(
 
 /** One bar for the whole, then each category against the largest. */
 @Composable
-fun SplitCard(totals: Totals, title: String, modifier: Modifier = Modifier) {
+fun SplitCard(totals: Totals, title: String, modifier: Modifier = Modifier, onGroup: ((CostGroup) -> Unit)? = null) {
     val percent = remember(totals) { shares(totals.groups.map { it.amount }) }
     val largest = totals.groups.maxOf { it.amount }.coerceAtLeast(0.01)
     SectionCard(modifier, title = title) {
@@ -207,6 +220,7 @@ fun SplitCard(totals: Totals, title: String, modifier: Modifier = Modifier) {
                         if (percent[index] == 0) "<1" else percent[index].toString(),
                         pluralStringResource(R.plurals.entries_count, group.count, group.count),
                     ),
+                    onClick = onGroup?.let { open -> { open(group.group) } },
                 )
             }
         }

@@ -13,6 +13,7 @@ import com.agcoding.cartrackingapp.domain.usecase.transaction.GetAllTransactions
 import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,8 +34,13 @@ import kotlinx.coroutines.flow.update
 data class StatsFilter(
     val carIds: Set<Long> = emptySet(),
     val period: DateFilter = DateFilter.None,
+    /** What the screen was opened for. Going back to it is what a reset means. */
+    val opened: Opened = Opened(),
 ) {
-    val isActive: Boolean get() = carIds.isNotEmpty() || period.isActive
+    data class Opened(val carIds: Set<Long> = emptySet(), val period: DateFilter = DateFilter.None)
+
+    /** Something here was changed by hand, and can be put back. */
+    val isActive: Boolean get() = carIds != opened.carIds || period != opened.period
 }
 
 /**
@@ -78,8 +84,9 @@ data class StatsScope(
 
 /** A car that is gone, or every car ticked one by one, is the same as no choice. */
 fun StatsFilter.cleaned(cars: List<Car>): StatsFilter {
-    val known = carIds.intersect(cars.mapTo(mutableSetOf()) { it.id })
-    return copy(carIds = if (known.size == cars.size) emptySet() else known)
+    val ids = cars.mapTo(mutableSetOf()) { it.id }
+    fun Set<Long>.orAll() = intersect(ids).let { if (it.size == ids.size) emptySet() else it }
+    return copy(carIds = carIds.orAll(), opened = opened.copy(carIds = opened.carIds.orAll()))
 }
 
 sealed interface StatsState {
@@ -96,9 +103,10 @@ fun StatsState.carName(): String? =
 /**
  * Feeds a screen that counts entries.
  *
- * Opened for one car (a "carId" in the route) it starts on that car and keeps
- * the choice to itself: looking at one car's chart should not quietly narrow
- * the statistics tab behind it. The period stays shared.
+ * Opened for some cars (a "carId" in the route, or several with commas) it
+ * starts on them and keeps the choice to itself: looking at one car's chart
+ * should not quietly narrow the statistics tab behind it. The period stays
+ * shared, unless it was opened for a "month" of its own.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -110,12 +118,23 @@ class StatsScopeViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val ownCars = MutableStateFlow(
-        savedStateHandle.get<Any>("carId")?.toString()?.toLongOrNull()?.let { setOf(it) }
-    )
+    private val openedCars: Set<Long>? = savedStateHandle.get<Any>("carId")?.toString()
+        ?.split(",")?.mapNotNull { it.toLongOrNull() }?.toSet()?.takeIf { it.isNotEmpty() }
 
-    private val filter: Flow<StatsFilter> = combine(store.filter, ownCars) { shared, own ->
-        if (own == null) shared else shared.copy(carIds = own)
+    // "2026-12". The month's own page has an Int by that name, which is not it.
+    private val openedPeriod: DateFilter? = (savedStateHandle.get<Any>("month") as? String)
+        ?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+        ?.let { DateFilter(setOf(it.year), setOf(it.monthValue)) }
+
+    private val ownCars = MutableStateFlow(openedCars)
+    private val ownPeriod = MutableStateFlow(openedPeriod)
+
+    private val filter: Flow<StatsFilter> = combine(store.filter, ownCars, ownPeriod) { shared, cars, period ->
+        StatsFilter(
+            carIds = cars ?: shared.carIds,
+            period = period ?: shared.period,
+            opened = StatsFilter.Opened(openedCars.orEmpty(), openedPeriod ?: DateFilter.None),
+        )
     }
 
     private val attempt = MutableStateFlow(0)
@@ -135,11 +154,21 @@ class StatsScopeViewModel @Inject constructor(
         if (ownCars.value != null) ownCars.value = ids else store.update { it.copy(carIds = ids) }
     }
 
-    fun setPeriod(period: DateFilter) = store.update { it.copy(period = period.normalized) }
+    fun setPeriod(period: DateFilter) {
+        if (ownPeriod.value != null) ownPeriod.value = period.normalized
+        else store.update { it.copy(period = period.normalized) }
+    }
 
     fun reset() {
-        if (ownCars.value != null) ownCars.value = emptySet()
-        store.update { StatsFilter() }
+        ownCars.value = openedCars
+        ownPeriod.value = openedPeriod
+        // What is not this screen's own is the shared choice, and is cleared there.
+        store.update {
+            StatsFilter(
+                carIds = if (openedCars == null) emptySet() else it.carIds,
+                period = if (openedPeriod == null) DateFilter.None else it.period,
+            )
+        }
     }
 
     fun retry() {

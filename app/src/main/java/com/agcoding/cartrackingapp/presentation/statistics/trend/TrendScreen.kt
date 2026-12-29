@@ -1,16 +1,16 @@
 package com.agcoding.cartrackingapp.presentation.statistics.trend
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,23 +24,29 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.domain.model.CostGroup
 import com.agcoding.cartrackingapp.presentation.components.AppTextButton
-import com.agcoding.cartrackingapp.presentation.components.FactRow
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
+import com.agcoding.cartrackingapp.presentation.components.FactRow
 import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.SectionCard
-import com.agcoding.cartrackingapp.presentation.components.TransactionRow
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.consumption
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
-import com.agcoding.cartrackingapp.presentation.statistics.SplitCard
+import com.agcoding.cartrackingapp.presentation.statistics.SplitSection
 import com.agcoding.cartrackingapp.presentation.statistics.StatsError
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHost
 import com.agcoding.cartrackingapp.presentation.statistics.filter.NothingInFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.PageFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
+import com.agcoding.cartrackingapp.presentation.statistics.latestEntries
 import com.agcoding.cartrackingapp.presentation.statistics.totals
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -53,6 +59,7 @@ fun TrendScreen(
     metric: TrendMetric,
     onBack: () -> Unit,
     onEntry: (TransactionWithData) -> Unit,
+    onAll: (StatsFilter, CostGroup?) -> Unit,
     viewModel: StatsScopeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -62,6 +69,7 @@ fun TrendScreen(
         filters = remember(viewModel) { viewModel.filterActions() },
         onBack = onBack,
         onEntry = onEntry,
+        onAll = onAll,
         onRetry = viewModel::retry,
     )
 }
@@ -81,6 +89,7 @@ fun TrendContent(
     filters: FilterActions = FilterActions(),
     onBack: () -> Unit = {},
     onEntry: (TransactionWithData) -> Unit = {},
+    onAll: (StatsFilter, CostGroup?) -> Unit = { _, _ -> },
     onRetry: () -> Unit = {},
     startWithTable: Boolean = false,
 ) {
@@ -114,26 +123,13 @@ fun TrendContent(
                 item(key = "facts") { Facts(metric, points, scope.entries) }
                 if (metric == TrendMetric.COST) {
                     item(key = "split") {
-                        SplitCard(remember(scope) { scope.entries.totals() }, stringResource(R.string.stats_where))
+                        SplitSection(scope.entries, scope.countedCars.size > 1, onEntry) { onAll(scope.filter, it) }
                     }
                 }
                 val source = if (metric == TrendMetric.COST) scope.entries else
                     scope.entries.filter { it is TransactionWithData.RefillTransaction }
-                item(key = "entries") {
-                    Text(
-                        stringResource(R.string.trend_entries),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = LocalAppColorScheme.current.contentSecondary,
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                }
-                items(source, key = { "${it.transaction.type}-${it.transaction.id}" }) { entry ->
-                    TransactionRow(
-                        entry,
-                        showCar = scope.countedCars.size > 1,
-                        horizontalPadding = 0.dp,
-                        modifier = Modifier.clickable { onEntry(entry) },
-                    )
+                latestEntries(source, scope.countedCars.size > 1, onEntry) {
+                    onAll(scope.filter, if (metric == TrendMetric.COST) null else CostGroup.FUEL)
                 }
             }
         }

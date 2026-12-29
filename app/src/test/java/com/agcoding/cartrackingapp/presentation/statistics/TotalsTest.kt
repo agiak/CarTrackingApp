@@ -122,4 +122,13 @@ class TotalsTest {
         assertEquals(emptySet<Long>(), StatsFilter(setOf(1, 2)).cleaned(cars).carIds)
         assertEquals(setOf(2L), StatsFilter(setOf(2, 9)).cleaned(cars).carIds)
     }
+
+    @Test
+    fun `what a screen was opened for is not a filter to reset`() {
+        val opened = StatsFilter.Opened(setOf(1), DateFilter.of(2026))
+        val filter = StatsFilter(setOf(1), DateFilter.of(2026), opened)
+        assertEquals(false, filter.isActive)
+        assertEquals(true, filter.copy(period = DateFilter.None).isActive)
+        assertEquals(true, StatsFilter(setOf(1)).isActive)
+    }
 }

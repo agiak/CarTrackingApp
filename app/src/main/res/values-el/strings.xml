@@ -847,15 +847,6 @@
     <string name="deadline_until_date">Ως %1$s</string>
     <string name="deadline_until_km">Στα %1$s km</string>
     <string name="deadline_until_both">Ως %1$s ή στα %2$s km</string>
-    <string name="deadline_on">Στις %1$s</string>
-    <string name="deadline_today_body">Ισχύει ως το τέλος της μέρας</string>
-    <string name="deadline_expired_body">Αν την ανανέωσες, γράψε τη νέα λήξη.</string>
-    <string name="deadline_write_new">Γράψε τη νέα λήξη</string>
-    <plurals name="deadline_more">
-        <item quantity="one">Ακόμη %1$d θέλει προσοχή</item>
-        <item quantity="other">Ακόμη %1$d θέλουν προσοχή</item>
-    </plurals>
-    <string name="deadline_km_body">Στα %1$s km, τώρα είσαι στα %2$s km</string>
     <string name="papers_title">Χαρτιά και service</string>
     <string name="papers_attention">Θέλουν προσοχή</string>
     <string name="papers_rest">Τα υπόλοιπα</string>
@@ -1382,7 +1373,7 @@
     <string name="alerts_done_detail">Φεύγει από τη λίστα</string>
     <string name="alerts_stop">Σταμάτα την προσωρινά</string>
     <string name="alerts_stop_detail">Την ανοίγεις ξανά από εδώ</string>
-    <string name="categories_intro">Οι χρωματιστές βγαίνουν πρώτες όταν γράφεις έξοδο. Πάτα για να τις αλλάξεις.</string>
+    <string name="categories_intro">Πάτα όσες θέλεις να βγαίνουν πρώτες.</string>
     <string name="categories_yours">Δικές σου</string>
     <string name="categories_new">Νέα κατηγορία</string>
     <string name="categories_name">Όνομα</string>
@@ -1631,4 +1622,8 @@
     <string name="forecast_none_body">Χρειάζονται τρεις μήνες ανεφοδιασμών για να πω τι έρχεται.</string>
     <string name="start_permissions_grant">Δώσε τις άδειες</string>
     <string name="home_no_car_title">Δεν έχεις αυτοκίνητο ακόμα</string>
+    <string name="see_all">Δες όλα</string>
+    <string name="due_none">Όλα εντάξει</string>
+    <string name="due_all">Όλα τα χαρτιά και service</string>
+    <string name="home_month_details">Δες τον μήνα</string>
 </resources>

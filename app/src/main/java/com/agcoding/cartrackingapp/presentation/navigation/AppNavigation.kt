@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.agcoding.cartrackingapp.domain.model.CostGroup
 import com.agcoding.cartrackingapp.domain.model.StationPeriod
 import com.agcoding.cartrackingapp.presentation.attachments.AttachmentsScreen
 import com.agcoding.cartrackingapp.presentation.carcomparison.CarComparisonScreen
@@ -81,6 +82,7 @@ import com.agcoding.cartrackingapp.presentation.statistics.STATION_PERIOD_ARG
 import com.agcoding.cartrackingapp.presentation.statistics.StationRefillsScreen
 import com.agcoding.cartrackingapp.presentation.statistics.StatisticsActions
 import com.agcoding.cartrackingapp.presentation.statistics.StatisticsScreen
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsFilter
 import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
 import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendScreen
 import com.agcoding.cartrackingapp.presentation.transactions.TransactionsScreen
@@ -115,9 +117,14 @@ sealed class Screen(val route: String) {
     object EditCar : Screen("edit_car/{carId}") {
         fun createRoute(carId: Long) = "edit_car/$carId"
     }
-    /** Unified refills + expenses history for one car ("See all" from car details). */
-    object CarTransactions : Screen("car_transactions/{carId}") {
-        fun createRoute(carId: Long) = "car_transactions/$carId"
+    /** Every entry behind something shown elsewhere: some cars, a month, a category. */
+    object Entries : Screen("entries?carId={carId}&month={month}&group={group}") {
+        fun createRoute(carIds: Set<Long>, group: CostGroup? = null, month: YearMonth? = null) =
+            listOfNotNull(
+                carIds.takeIf { it.isNotEmpty() }?.let { "carId=" + it.joinToString(",") },
+                month?.let { "month=$it" },
+                group?.let { "group=$it" },
+            ).joinToString("&").let { if (it.isEmpty()) "entries" else "entries?$it" }
     }
     /** Dedicated statistics for one car (from the per-car breakdown on Statistics). */
     object CarStatistics : Screen("car_statistics/{carId}") {
@@ -318,6 +325,10 @@ fun AppNavigation(
             }
         )
     }
+    // The entries behind a figure, under the filter that counted them.
+    val openAll: (StatsFilter, CostGroup?) -> Unit = { filter, group ->
+        navController.navigate(Screen.Entries.createRoute(filter.carIds, group))
+    }
     // An entry belongs to a car, so without one that comes first.
     val onWrite: () -> Unit = {
         navController.navigate(navState.writeCarId?.let { Screen.NewEntry.createRoute(it) } ?: Screen.NewCar.route)
@@ -414,9 +425,11 @@ fun AppNavigation(
                         onPapers = { navController.navigate(Screen.Papers.createRoute(it)) },
                         onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
                         onEntry = openEntry,
-                        onAllEntries = { navController.navigate(Screen.CarTransactions.createRoute(it)) },
+                        onAllEntries = { navController.navigate(Screen.Entries.createRoute(setOf(it))) },
                         onConsumption = { navController.navigate(Screen.Trend.createRoute(TrendMetric.CONSUMPTION, it)) },
                         onCost = { navController.navigate(Screen.Trend.createRoute(TrendMetric.COST, it)) },
+                        onMonth = { month, car -> navController.navigate(Screen.MonthDetails.createRoute(month, car)) },
+                        onWrite = onWrite,
                     )
                 )
             }
@@ -447,6 +460,8 @@ fun AppNavigation(
                         onSettings = { navController.navigate(Screen.Settings.route) },
                         onAccount = { navController.navigate(Screen.CloudAccountSettings.route) },
                         onWrite = onWrite,
+                        onEntry = openEntry,
+                        onAll = openAll,
                         onTrend = { navController.navigate(Screen.Trend.createRoute(it)) },
                         onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it)) },
                         onMonths = { navController.navigate(Screen.MonthlyTrends.createRoute()) },
@@ -677,7 +692,7 @@ fun AppNavigation(
                         onPapers = { navController.navigate(Screen.Papers.createRoute(carId)) },
                         onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
                         onFiles = { navController.navigate(Screen.Attachments.createRoute(carId)) },
-                        onEntries = { navController.navigate(Screen.CarTransactions.createRoute(carId)) },
+                        onEntries = { navController.navigate(Screen.Entries.createRoute(setOf(carId))) },
                         onStats = { navController.navigate(Screen.CarStatistics.createRoute(carId)) },
                         onPeriods = { navController.navigate(Screen.FleetComparison.createRoute(carId)) },
                         onTrips = { navController.navigate(Screen.TripsList.createRoute(carId)) },
@@ -733,6 +748,8 @@ fun AppNavigation(
                     onBack = { navController.popBackStack() },
                     actions = StatisticsActions(
                         onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                        onEntry = openEntry,
+                        onAll = openAll,
                         onTrend = { navController.navigate(Screen.Trend.createRoute(it, carId)) },
                         onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it, carId)) },
                         onMonths = { navController.navigate(Screen.MonthlyTrends.createRoute(carId)) },
@@ -743,16 +760,19 @@ fun AppNavigation(
             }
 
             animatedComposable(
-                route = Screen.CarTransactions.route,
+                route = Screen.Entries.route,
                 animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(navArgument("carId") { type = NavType.LongType }),
+                arguments = listOf("carId", "month", "group").map(::optional),
                 edgeToEdge = true
             ) { entry ->
-                val carId = entry.arguments?.getLong("carId") ?: 0L
+                val car = entry.arguments?.getString("carId")?.toLongOrNull()
                 TransactionsScreen(
                     onEntry = openEntry,
-                    onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                    onWrite = {
+                        if (car != null) navController.navigate(Screen.NewEntry.createRoute(car)) else onWrite()
+                    },
                     onBack = { navController.popBackStack() },
+                    initialGroup = entry.arguments?.getString("group")?.let(CostGroup::valueOf),
                 )
             }
 
@@ -790,6 +810,7 @@ fun AppNavigation(
                     metric = TrendMetric.valueOf(entry.arguments?.getString("metric") ?: TrendMetric.COST.name),
                     onBack = { navController.popBackStack() },
                     onEntry = openEntry,
+                    onAll = openAll,
                 )
             }
 
@@ -862,13 +883,17 @@ fun AppNavigation(
                 )
             ) { entry ->
                 val now = YearMonth.now()
+                val month = YearMonth.of(
+                    entry.arguments?.getInt("year") ?: now.year,
+                    entry.arguments?.getInt("month") ?: now.monthValue,
+                )
                 MonthDetailsScreen(
-                    month = YearMonth.of(
-                        entry.arguments?.getInt("year") ?: now.year,
-                        entry.arguments?.getInt("month") ?: now.monthValue,
-                    ),
+                    month = month,
                     onBack = { navController.popBackStack() },
                     onEntry = openEntry,
+                    onAll = { filter, group ->
+                        navController.navigate(Screen.Entries.createRoute(filter.carIds, group, month))
+                    },
                 )
             }
 
@@ -1134,7 +1159,6 @@ fun AppNavigation(
                 current = currentTab?.route,
                 alerts = navState.alerts,
                 onSelect = selectTab,
-                onWrite = onWrite,
             )
         }
 
@@ -1143,7 +1167,9 @@ fun AppNavigation(
 }
 
 /** The one car a statistics page was opened for. Left out, it counts them all. */
-private val optionalCar = navArgument("carId") {
+private val optionalCar = optional("carId")
+
+private fun optional(name: String) = navArgument(name) {
     type = NavType.StringType
     nullable = true
 }

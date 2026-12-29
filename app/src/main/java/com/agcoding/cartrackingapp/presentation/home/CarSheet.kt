@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.Car
@@ -26,7 +28,12 @@ import com.agcoding.cartrackingapp.presentation.components.AppTextButton
 import com.agcoding.cartrackingapp.presentation.components.CarChoiceRow
 import com.agcoding.cartrackingapp.presentation.components.SheetHeader
 import com.agcoding.cartrackingapp.presentation.components.TonalButton
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.papers.sentence
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
 @Composable
 fun CarSheet(
@@ -54,13 +61,19 @@ fun CarSheetContent(
     Column(
         Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
             .padding(bottom = 24.dp)
     ) {
         SheetHeader(title = stringResource(R.string.cars_sheet_title), onClose = onDismiss)
         Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
+        // Only the cars scroll: with many of them, adding one was out of sight.
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .selectableGroup(),
+        ) {
             cars.forEach { option ->
                 CarChoiceRow(
                     car = option.car,
@@ -78,6 +91,7 @@ fun CarSheetContent(
         TonalButton(
             label = stringResource(R.string.cars_sheet_add),
             onClick = onAdd,
+            icon = AppIcons.Plus,
             modifier = Modifier.fillMaxWidth(),
         )
         AppTextButton(

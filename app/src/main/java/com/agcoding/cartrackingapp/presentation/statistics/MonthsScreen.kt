@@ -1,13 +1,11 @@
 package com.agcoding.cartrackingapp.presentation.statistics
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.domain.model.CostGroup
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.FactRow
@@ -34,7 +33,6 @@ import com.agcoding.cartrackingapp.presentation.components.KpiGrid
 import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.ScrollingChips
 import com.agcoding.cartrackingapp.presentation.components.SectionCard
-import com.agcoding.cartrackingapp.presentation.components.TransactionRow
 import com.agcoding.cartrackingapp.presentation.components.asEntryDay
 import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.consumption
@@ -45,6 +43,7 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHost
 import com.agcoding.cartrackingapp.presentation.statistics.filter.NothingInFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.PageFilter
+import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
@@ -141,11 +140,12 @@ fun MonthDetailsScreen(
     month: YearMonth,
     onBack: () -> Unit,
     onEntry: (TransactionWithData) -> Unit,
+    onAll: (StatsFilter, CostGroup?) -> Unit,
     viewModel: StatsScopeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     MonthDetailsContent(
-        month, state, remember(viewModel) { viewModel.filterActions() }, onBack, onEntry, viewModel::retry,
+        month, state, remember(viewModel) { viewModel.filterActions() }, onBack, onEntry, onAll, viewModel::retry,
     )
 }
 
@@ -156,6 +156,7 @@ fun MonthDetailsContent(
     filters: FilterActions = FilterActions(),
     onBack: () -> Unit = {},
     onEntry: (TransactionWithData) -> Unit = {},
+    onAll: (StatsFilter, CostGroup?) -> Unit = { _, _ -> },
     onRetry: () -> Unit = {},
 ) {
     val scope = (state as? StatsState.Ready)?.scope
@@ -194,18 +195,13 @@ fun MonthDetailsContent(
                         }
                     }
                 }
-                item { SplitCard(totals, stringResource(R.string.stats_where)) }
+                item {
+                    SplitSection(entries, scope.countedCars.size > 1, onEntry) { onAll(scope.filter, it) }
+                }
                 if (before != null && before.cost > 0) item { AgainstLastMonth(totals.cost, before.cost) }
                 item { MonthFigures(totals) }
                 item { Largest(entries) }
-                items(entries, key = { "${it.transaction.type}-${it.transaction.id}" }) { entry ->
-                    TransactionRow(
-                        entry,
-                        showCar = scope.countedCars.size > 1,
-                        horizontalPadding = 0.dp,
-                        modifier = Modifier.clickable { onEntry(entry) },
-                    )
-                }
+                latestEntries(entries, scope.countedCars.size > 1, onEntry) { onAll(scope.filter, null) }
             }
         }
     }

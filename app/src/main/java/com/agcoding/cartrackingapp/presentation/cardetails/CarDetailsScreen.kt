@@ -1,6 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.cardetails
 
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,7 +85,7 @@ data class CarDetailsActions(
     val onTrips: () -> Unit = {},
 )
 
-/** One car: what is due, what is known about it, and where its records are. */
+/** One car: what is due, where its records are, and what is known about it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CarDetailsScreen(actions: CarDetailsActions, viewModel: CarDetailsViewModel = hiltViewModel()) {
@@ -201,10 +201,10 @@ fun CarDetailsContent(
                         state.deadlines.forEach { DeadlineRow(it, { onDeadline(it) }) }
                     }
                 }
-                item { SectionLabel(stringResource(R.string.car_facts), Modifier.padding(top = 16.dp)) }
-                item { Facts(state, actions) }
                 item { SectionLabel(stringResource(R.string.car_see), Modifier.padding(top = 16.dp)) }
                 item { Links(state, actions) }
+                item { SectionLabel(stringResource(R.string.car_facts), Modifier.padding(top = 16.dp)) }
+                item { Facts(state, actions) }
             }
         }
     }
