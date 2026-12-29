@@ -1,6 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,10 +23,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +59,10 @@ fun FloatingNav(
     modifier: Modifier = Modifier,
 ) {
     val scheme = LocalAppColorScheme.current
+    // Going to a screen without the bar picks nothing. The pill waits where it was while the bar fades.
+    var place by remember { mutableIntStateOf(0) }
+    val index = bottomNavItems.indexOfFirst { it.route == current }
+    if (index >= 0) place = index
     Row(
         modifier = modifier
             .padding(StageNavMargin)
@@ -62,12 +72,13 @@ fun FloatingNav(
             .shadow(6.dp, CircleShape)
             .background(scheme.backgroundCard, CircleShape)
             .padding(4.dp)
+            .travellingPill(place, bottomNavItems.size, scheme.selected)
             .selectableGroup(),
     ) {
-        bottomNavItems.forEach { item ->
+        bottomNavItems.forEachIndexed { i, item ->
             NavItem(
                 item = item,
-                selected = current == item.route,
+                selected = i == place,
                 alerts = if (item is BottomNavItem.Cars) alerts else 0,
                 onClick = { onSelect(item) },
                 modifier = Modifier.weight(1f),
@@ -85,23 +96,37 @@ private fun NavItem(
     modifier: Modifier = Modifier,
 ) {
     val scheme = LocalAppColorScheme.current
-    val container = selectionColor(selected, scheme.selected, scheme.selected.copy(alpha = 0f), 180)
-    val ink = if (selected) scheme.onSelected else scheme.contentSecondary
+    val ink = selectionColor(selected, scheme.onSelected, scheme.contentSecondary)
+    val touch = remember { MutableInteractionSource() }
+    val press = pressScale(touch)
+    val pop = iconPop(selected)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxHeight()
             .clip(CircleShape)
-            .background(container)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+            .selectable(
+                selected = selected,
+                interactionSource = touch,
+                indication = LocalIndication.current,
+                role = Role.Tab,
+                onClick = onClick,
+            )
+            .graphicsLayer {
+                scaleX = press.value
+                scaleY = press.value
+            },
     ) {
         val icon = @Composable {
             Icon(
                 if (selected) item.selectedIcon else item.unselectedIcon,
                 null,
                 tint = ink,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(24.dp).graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                },
             )
         }
         if (alerts > 0) {
