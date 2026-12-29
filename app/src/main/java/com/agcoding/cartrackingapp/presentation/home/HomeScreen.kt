@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,7 +38,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -134,6 +137,7 @@ fun HomeScreen(
         onAddCar = actions.onNewCar,
         onRenew = { renewing = it },
         onDismissPermissions = viewModel::dismissPermissionBanner,
+        onSkipCar = viewModel::skipFirstCar,
         onRetry = viewModel::retry,
     )
 
@@ -184,9 +188,23 @@ fun HomeContent(
     onRenew: (CarPaper) -> Unit = {},
     onDismissPermissions: () -> Unit = {},
     onRetry: () -> Unit = {},
+    onSkipCar: () -> Unit = {},
 ) {
     when (state) {
-        HomeUiState.NoCars -> FirstRun(onAddCar, actions.onSignIn.takeIf { sync == null })
+        HomeUiState.NoCars -> FirstRun(onAddCar, actions.onSignIn.takeIf { sync == null }, onSkipCar)
+        HomeUiState.LookingAround -> StageScreen(
+            topBar = { StageTopBar(actions.onSettings, sync) {} },
+        ) {
+            item {
+                EmptyMessage(
+                    icon = AppIcons.CarProfile,
+                    title = stringResource(R.string.home_no_car_title),
+                    body = stringResource(R.string.home_empty_body),
+                    actionLabel = stringResource(R.string.cars_sheet_add),
+                    onAction = onAddCar,
+                )
+            }
+        }
         HomeUiState.Loading -> StageScreen(
             topBar = { StageTopBar(actions.onSettings, sync) {} },
             hero = { HeroSkeleton() },
@@ -467,7 +485,7 @@ fun CardHeader(title: String, action: String, modifier: Modifier = Modifier, onA
 
 /** No car yet: the one screen with the deer, and one thing to do. */
 @Composable
-private fun FirstRun(onAdd: () -> Unit, onSignIn: (() -> Unit)?) {
+private fun FirstRun(onAdd: () -> Unit, onSignIn: (() -> Unit)?, onSkip: () -> Unit) {
     val scheme = LocalAppColorScheme.current
     Box(Modifier.fillMaxSize().background(scheme.stage).systemBarsPadding(), contentAlignment = Alignment.Center) {
         Column(
@@ -524,22 +542,26 @@ private fun FirstRun(onAdd: () -> Unit, onSignIn: (() -> Unit)?) {
                     color = scheme.onSelected,
                 )
             }
-            if (onSignIn != null) {
-                Text(
-                    stringResource(R.string.home_empty_account),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = scheme.onStage,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onSignIn)
-                        .padding(vertical = 16.dp),
-                )
-            }
+            Spacer(Modifier.height(4.dp))
+            if (onSignIn != null) FirstRunLink(stringResource(R.string.home_empty_account), onSignIn)
+            FirstRunLink(stringResource(R.string.skip), onSkip)
         }
     }
+}
+
+@Composable
+private fun FirstRunLink(label: String, onClick: () -> Unit) {
+    Text(
+        label,
+        style = MaterialTheme.typography.labelLarge,
+        color = LocalAppColorScheme.current.onStage,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 16.dp),
+    )
 }
 
 @Composable

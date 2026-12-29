@@ -1,8 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.components
 
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,16 +74,8 @@ fun SegmentedControl(
 private fun RowScope.Segment(label: String, selected: Boolean, onClick: () -> Unit) {
     val scheme = LocalAppColorScheme.current
 
-    val container by animateColorAsState(
-        targetValue = if (selected) scheme.selected else scheme.surfaceInset,
-        animationSpec = tween(150),
-        label = "segmentContainer",
-    )
-    val content by animateColorAsState(
-        targetValue = if (selected) scheme.onSelected else scheme.contentSecondary,
-        animationSpec = tween(150),
-        label = "segmentContent",
-    )
+    val container = selectionColor(selected, scheme.selected, scheme.surfaceInset)
+    val content = selectionColor(selected, scheme.onSelected, scheme.contentSecondary)
 
     Box(
         contentAlignment = Alignment.Center,

@@ -1,13 +1,12 @@
 package com.agcoding.cartrackingapp.presentation.home
 
-import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.compose.foundation.layout.size
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agcoding.cartrackingapp.data.preferences.OnboardingPreferences
 import com.agcoding.cartrackingapp.data.preferences.PermissionBannerPreferences
 import com.agcoding.cartrackingapp.data.preferences.SelectedCarPreferences
 import com.agcoding.cartrackingapp.data.preferences.selectedCar
@@ -20,6 +19,7 @@ import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.usecase.car.SetPaperDateUseCase
 import com.agcoding.cartrackingapp.domain.usecase.transaction.GetAllTransactionsUseCase
+import com.agcoding.cartrackingapp.presentation.onboarding.AppPermissions
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -47,6 +47,9 @@ data class CarOption(val car: Car, val next: Deadline?)
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data object NoCars : HomeUiState
+
+    /** Still no car, but they asked to look around first. */
+    data object LookingAround : HomeUiState
     data object Error : HomeUiState
     data class Ready(
         val car: Car,
@@ -112,6 +115,7 @@ class HomeViewModel @Inject constructor(
     private val selectedCar: SelectedCarPreferences,
     private val setPaperDate: SetPaperDateUseCase,
     private val permissionBannerPreferences: PermissionBannerPreferences,
+    private val onboarding: OnboardingPreferences,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -119,8 +123,11 @@ class HomeViewModel @Inject constructor(
 
     val uiState: StateFlow<HomeUiState> = attempt
         .flatMapLatest {
-            combine(carRepository.getAllCars(), selectedCar.carId, getAllTransactions()) { cars, id, entries ->
-                homeState(cars, id, entries)
+            combine(
+                carRepository.getAllCars(), selectedCar.carId, getAllTransactions(), onboarding.isFirstCarSkipped,
+            ) { cars, id, entries, skipped ->
+                val state = homeState(cars, id, entries)
+                if (state == HomeUiState.NoCars && skipped) HomeUiState.LookingAround else state
             }.catch { emit(HomeUiState.Error) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState.Loading)
@@ -140,6 +147,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { selectedCar.select(carId) }
     }
 
+    fun skipFirstCar() {
+        viewModelScope.launch { onboarding.skipFirstCar() }
+    }
+
     fun refreshPermissions() {
         permissionsGranted.value = allPermissionsGranted()
     }
@@ -155,9 +166,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun allPermissionsGranted(): Boolean = buildList {
-        add(Manifest.permission.ACCESS_FINE_LOCATION)
-        add(Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-    }.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    private fun allPermissionsGranted(): Boolean = AppPermissions.onThisPhone.all { item ->
+        item.all.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    }
 }

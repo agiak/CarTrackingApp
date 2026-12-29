@@ -1,11 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.navigation
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +29,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,10 +38,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.selectionColor
 import com.agcoding.cartrackingapp.presentation.components.stage.StageNavHeight
 import com.agcoding.cartrackingapp.presentation.components.stage.StageNavMargin
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import kotlin.math.max
 
 /**
  * The three places, and the one thing people open the app to do.
@@ -118,9 +120,7 @@ private fun NavItem(
     modifier: Modifier = Modifier,
 ) {
     val scheme = LocalAppColorScheme.current
-    val container by animateColorAsState(
-        if (selected) scheme.selected else scheme.selected.copy(alpha = 0f), tween(180), label = "navItem",
-    )
+    val container = selectionColor(selected, scheme.selected, scheme.selected.copy(alpha = 0f), 180)
     val ink = if (selected) scheme.onSelected else scheme.contentSecondary
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

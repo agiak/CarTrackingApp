@@ -1514,7 +1514,7 @@
     <string name="start_step_data">Your data</string>
     <string name="start_continue">Continue</string>
     <string name="start_permissions_title">What I can do for you</string>
-    <string name="start_permissions_body">Choose what you need. The phone will ask for each one.</string>
+    <string name="start_permissions_body">These need your permission. I work without them too.</string>
     <string name="start_permissions_all">All open</string>
     <string name="start_permissions_all_body">You can change them any time from Settings.</string>
     <string name="start_look_title">Make it yours</string>
@@ -1642,4 +1642,6 @@
     <string name="forecast_off_body">You turn them on in Settings, under "Data and backups".</string>
     <string name="forecast_none">Not enough to go on yet</string>
     <string name="forecast_none_body">It takes three months of refills to say what comes next.</string>
+    <string name="start_permissions_grant">Allow all</string>
+    <string name="home_no_car_title">No car yet</string>
 </resources>

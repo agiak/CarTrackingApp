@@ -21,6 +21,7 @@ class OnboardingPreferences @Inject constructor(
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val PERMISSIONS_REQUESTED = booleanPreferencesKey("permissions_requested")
         val ACCOUNT_STEP_PENDING = booleanPreferencesKey("account_step_pending")
+        val FIRST_CAR_SKIPPED = booleanPreferencesKey("first_car_skipped")
     }
 
     val isOnboardingCompleted: Flow<Boolean> = context.onboardingDataStore.data
@@ -46,6 +47,16 @@ class OnboardingPreferences @Inject constructor(
         .map { preferences ->
             preferences[PreferencesKeys.ACCOUNT_STEP_PENDING] ?: false
         }
+
+    /** "Skip" on the page that asks for the first car: let me look around first. */
+    val isFirstCarSkipped: Flow<Boolean> = context.onboardingDataStore.data
+        .map { preferences -> preferences[PreferencesKeys.FIRST_CAR_SKIPPED] ?: false }
+
+    suspend fun skipFirstCar() {
+        context.onboardingDataStore.edit { preferences ->
+            preferences[PreferencesKeys.FIRST_CAR_SKIPPED] = true
+        }
+    }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.onboardingDataStore.edit { preferences ->

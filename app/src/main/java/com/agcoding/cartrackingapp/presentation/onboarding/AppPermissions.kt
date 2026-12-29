@@ -1,6 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.onboarding
 
 import android.Manifest
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.agcoding.cartrackingapp.R
@@ -17,8 +18,12 @@ data class PermissionItem(
     val icon: ImageVector,
     val isRequired: Boolean = false, // true = app won't work properly without it
     /** Concrete app features that rely on this permission (shown in the settings screen). */
-    val featureRes: List<Int> = emptyList()
-)
+    val featureRes: List<Int> = emptyList(),
+    /** What the phone is asked for, when that is more than [permission] itself. */
+    val alongside: List<String> = emptyList(),
+) {
+    val all: List<String> get() = listOf(permission) + alongside
+}
 
 /**
  * List of permissions the app needs - easily extensible.
@@ -35,7 +40,11 @@ object AppPermissions {
             featureRes = listOf(
                 R.string.permission_location_feature_refill_location,
                 R.string.permission_location_feature_widget
-            )
+            ),
+            // Android 12 ignores a request for the exact location on its own:
+            // the person must be able to answer "approximate", which is enough
+            // to find the station.
+            alongside = listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
         ),
         PermissionItem(
             permission = Manifest.permission.POST_NOTIFICATIONS,
@@ -59,6 +68,13 @@ object AppPermissions {
             )
         )
     )
+
+    /** Before Android 13 notifications are simply on, and there is nothing to ask. */
+    val onThisPhone: List<PermissionItem>
+        get() = permissions.filter {
+            it.permission != Manifest.permission.POST_NOTIFICATIONS ||
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        }
 
     // Get just the permission strings for requesting
     val permissionStrings: List<String>

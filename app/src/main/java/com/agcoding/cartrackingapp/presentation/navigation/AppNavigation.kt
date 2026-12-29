@@ -283,8 +283,8 @@ fun AppNavigation(
     val navState by navigationViewModel.state.collectAsStateWithLifecycle()
 
     val currentTab = bottomNavItems.firstOrNull { it.route == currentDestination?.route }
-    // With no car there is nowhere to go and nothing to write to.
-    val showNav = currentTab != null && navState.writeCarId != null
+    // With no car there is nowhere to go, unless they skipped it to look around.
+    val showNav = currentTab != null && (navState.writeCarId != null || navState.lookingAround)
 
     // A single system-Back press on the home tab must close the app. The NavHost
     // start destination is the onboarding gate rather than the home tab, so
@@ -318,8 +318,9 @@ fun AppNavigation(
             }
         )
     }
+    // An entry belongs to a car, so without one that comes first.
     val onWrite: () -> Unit = {
-        navState.writeCarId?.let { navController.navigate(Screen.NewEntry.createRoute(it)) }
+        navController.navigate(navState.writeCarId?.let { Screen.NewEntry.createRoute(it) } ?: Screen.NewCar.route)
     }
 
     val scheme = LocalAppColorScheme.current
@@ -1133,9 +1134,7 @@ fun AppNavigation(
                 current = currentTab?.route,
                 alerts = navState.alerts,
                 onSelect = selectTab,
-                onWrite = {
-                    navState.writeCarId?.let { navController.navigate(Screen.NewEntry.createRoute(it)) }
-                },
+                onWrite = onWrite,
             )
         }
 

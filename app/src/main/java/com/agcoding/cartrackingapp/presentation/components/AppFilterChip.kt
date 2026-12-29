@@ -1,11 +1,8 @@
 package com.agcoding.cartrackingapp.presentation.components
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
 /** How long a chip takes to change colour. Long enough to see, short enough not to wait for. */
 private const val CHIP_TRANSITION_MILLIS = 150
@@ -58,16 +58,8 @@ fun AppFilterChip(
     val scheme = LocalAppColorScheme.current
     val dimens = LocalAppDimens.current
 
-    val container by animateColorAsState(
-        targetValue = if (selected) scheme.selected else scheme.backgroundCard,
-        animationSpec = tween(CHIP_TRANSITION_MILLIS),
-        label = "chipContainer",
-    )
-    val content by animateColorAsState(
-        targetValue = if (selected) scheme.onSelected else scheme.contentSecondary,
-        animationSpec = tween(CHIP_TRANSITION_MILLIS),
-        label = "chipContent",
-    )
+    val container = selectionColor(selected, scheme.selected, scheme.backgroundCard, CHIP_TRANSITION_MILLIS)
+    val content = selectionColor(selected, scheme.onSelected, scheme.contentSecondary, CHIP_TRANSITION_MILLIS)
 
     Box(
         contentAlignment = Alignment.Center,

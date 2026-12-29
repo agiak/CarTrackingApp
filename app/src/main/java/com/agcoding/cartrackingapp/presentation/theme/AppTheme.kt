@@ -7,19 +7,31 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.agcoding.cartrackingapp.data.preferences.ColorPalette
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppShapes
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppTypography
+import com.agcoding.cartrackingapp.shared.ui.tokens.brand.DefaultBrandTokens
 import com.agcoding.cartrackingapp.shared.ui.tokens.buildAppColorSchemeFromPrimary
 import com.agcoding.cartrackingapp.shared.ui.tokens.caribooScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.toMaterial3ColorScheme
-import com.agcoding.cartrackingapp.shared.ui.tokens.brand.DefaultBrandTokens
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+
+/**
+ * The language, as something the whole tree depends on.
+ *
+ * Numbers and dates are formatted by plain functions that ask for the default
+ * locale, and Compose cannot see that they do. A static local redraws everything
+ * under it when it changes, which is what a change of language needs now that it
+ * no longer rebuilds the activity.
+ */
+private val LocalAppLanguage = staticCompositionLocalOf { "" }
 
 /**
  * Root theme composable. Provides [LocalAppColorScheme] and [LocalAppDimens],
@@ -41,6 +53,7 @@ fun AppTheme(
     CompositionLocalProvider(
         LocalAppColorScheme provides appColorScheme,
         LocalAppDimens      provides AppDimens(),
+        LocalAppLanguage    provides LocalConfiguration.current.locales.toLanguageTags(),
     ) {
         MaterialTheme(
             colorScheme = appColorScheme.toMaterial3ColorScheme(),

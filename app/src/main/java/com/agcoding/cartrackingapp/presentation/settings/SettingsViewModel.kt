@@ -150,7 +150,7 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SettingsUiState())
+    private val _uiState = MutableStateFlow(SettingsUiState(appSettings = settingsPreferences.latest))
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
 
@@ -297,7 +297,8 @@ class SettingsViewModel @Inject constructor(
             // Save the language preference first
             settingsPreferences.updateLanguage(language)
 
-            // Apply the locale immediately - this will recreate the activity
+            // The activity handles this itself (see its configChanges), so the
+            // words change in place instead of the screen being built again.
             withContext(Dispatchers.Main) {
                 val localeList = LocaleListCompat.forLanguageTags(language.code)
                 AppCompatDelegate.setApplicationLocales(localeList)

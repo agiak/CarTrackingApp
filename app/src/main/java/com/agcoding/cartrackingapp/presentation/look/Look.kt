@@ -1,7 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.look
 
-import com.agcoding.cartrackingapp.data.preferences.AppTheme
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -46,11 +43,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.preferences.AppLanguage
+import com.agcoding.cartrackingapp.data.preferences.AppTheme
 import com.agcoding.cartrackingapp.data.preferences.ColorPalette
 import com.agcoding.cartrackingapp.presentation.components.AppTextButton
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
 import com.agcoding.cartrackingapp.presentation.components.SegmentedControl
 import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.selectionColor
 import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.theme.resolveAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -146,7 +145,7 @@ private fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: () 
     val dark = current.backgroundPrimary.luminance() < 0.5f
     val colours = remember(palette, dark) { resolveAppColorScheme(context, palette, dark) }
     val name = stringResource(palette.nameRes)
-    val ring by animateColorAsState(if (selected) current.contentPrimary else Color.Transparent, label = "ring")
+    val ring = selectionColor(selected, current.contentPrimary, current.contentPrimary.copy(alpha = 0f))
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier

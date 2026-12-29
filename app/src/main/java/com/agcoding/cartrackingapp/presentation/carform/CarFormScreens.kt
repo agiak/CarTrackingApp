@@ -2,7 +2,6 @@ package com.agcoding.cartrackingapp.presentation.carform
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +53,7 @@ import com.agcoding.cartrackingapp.presentation.components.SuccessOverlay
 import com.agcoding.cartrackingapp.presentation.components.TonalButton
 import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.rememberDiscard
+import com.agcoding.cartrackingapp.presentation.components.selectionColor
 import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -289,9 +289,7 @@ private fun Steps(step: Int) {
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(STEPS) { index ->
-                val color by animateColorAsState(
-                    if (index <= step) scheme.actionPrimary else scheme.surfaceTrack, label = "step",
-                )
+                val color = selectionColor(index <= step, scheme.actionPrimary, scheme.surfaceTrack)
                 Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(color))
             }
         }

@@ -1501,7 +1501,7 @@
     <string name="start_step_data">Τα στοιχεία σου</string>
     <string name="start_continue">Συνέχεια</string>
     <string name="start_permissions_title">Τι μπορώ να κάνω για σένα</string>
-    <string name="start_permissions_body">Διάλεξε όσα σου χρειάζονται. Το κινητό θα ρωτήσει για το καθένα.</string>
+    <string name="start_permissions_body">Για αυτά χρειάζομαι την άδειά σου. Δουλεύω και χωρίς.</string>
     <string name="start_permissions_all">Όλα ανοιχτά</string>
     <string name="start_permissions_all_body">Τις αλλάζεις όποτε θες από τις Ρυθμίσεις.</string>
     <string name="start_look_title">Κάν\' το δικό σου</string>
@@ -1629,4 +1629,6 @@
     <string name="forecast_off_body">Τις ανοίγεις από τις Ρυθμίσεις, στα «Δεδομένα και αντίγραφα».</string>
     <string name="forecast_none">Δεν φτάνουν ακόμα τα στοιχεία</string>
     <string name="forecast_none_body">Χρειάζονται τρεις μήνες ανεφοδιασμών για να πω τι έρχεται.</string>
+    <string name="start_permissions_grant">Δώσε τις άδειες</string>
+    <string name="home_no_car_title">Δεν έχεις αυτοκίνητο ακόμα</string>
 </resources>

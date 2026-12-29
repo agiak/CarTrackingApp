@@ -1,7 +1,9 @@
 package com.agcoding.cartrackingapp
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -41,6 +43,8 @@ import com.agcoding.cartrackingapp.presentation.navigation.AppNavigation
 import com.agcoding.cartrackingapp.presentation.theme.AppTheme
 import com.agcoding.cartrackingapp.shared.ui.brand.ScenicRoadSplash
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -85,10 +89,18 @@ class MainActivity : AppCompatActivity() {
         // Enable edge-to-edge display with proper system bar handling
         enableEdgeToEdge()
 
+        // Read before the first frame. Starting on a guess and correcting it a
+        // moment later is a flash of somebody else's colours. Three small files,
+        // and only the first launch actually goes to the disk for them.
+        val (firstPalette, firstOverride) = runBlocking {
+            settingsPreferences.settingsFlow.first()
+            colorPalettePreferences.selectedPaletteFlow.first() to themePreferences.isDarkModeOverrideFlow.first()
+        }
+
         setContent {
             val systemInDarkTheme = isSystemInDarkTheme()
-            val themeOverride by themePreferences.isDarkModeOverrideFlow.collectAsState(initial = null)
-            val selectedPalette by colorPalettePreferences.selectedPaletteFlow.collectAsState(initial = com.agcoding.cartrackingapp.data.preferences.ColorPalette.OCEAN_TEAL)
+            val themeOverride by themePreferences.isDarkModeOverrideFlow.collectAsState(initial = firstOverride)
+            val selectedPalette by colorPalettePreferences.selectedPaletteFlow.collectAsState(initial = firstPalette)
             val dbStatus by databaseHealthChecker.status.collectAsState()
 
             LaunchedEffect(Unit) {
@@ -165,6 +177,19 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * The language is changed in place (see configChanges in the manifest).
+     *
+     * From Android 13 the system tells the views by itself. Before that AppCompat
+     * is the one changing the language, and it tells only the activity.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            window.decorView.dispatchConfigurationChanged(newConfig)
         }
     }
 

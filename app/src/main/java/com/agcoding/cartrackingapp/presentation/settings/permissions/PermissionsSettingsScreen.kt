@@ -1,23 +1,21 @@
 package com.agcoding.cartrackingapp.presentation.settings.permissions
 
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.IntrinsicSize
-import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,28 +71,30 @@ fun PermissionsSettingsScreen(onNavigateBack: () -> Unit) {
 /** The permissions this phone knows about, re-read whenever the app returns. */
 class PermissionStates internal constructor(
     val states: Map<PermissionItem, PermissionState>,
-    private val launch: (PermissionItem) -> Unit,
+    /** The phone has put its questions at least once since this opened. */
+    val answered: Boolean,
+    private val launch: (List<PermissionItem>) -> Unit,
 ) {
-    fun ask(item: PermissionItem) = launch(item)
+    fun ask(item: PermissionItem) = launch(listOf(item))
+
+    /** One after the other, everything that is still missing. */
+    fun askAll() = launch(states.filterValues { it != PermissionState.GRANTED }.keys.toList())
 }
 
 @Composable
 fun rememberPermissionStates(): PermissionStates {
     val context = LocalContext.current
-    val items = remember {
-        AppPermissions.permissions.filter {
-            it.permission != Manifest.permission.POST_NOTIFICATIONS ||
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        }
-    }
+    val items = remember { AppPermissions.onThisPhone }
     val states = remember { mutableStateMapOf<PermissionItem, PermissionState>() }
     // "Never ask again" is only visible after asking: before the first time
     // Android gives the same answer as it does for a flat refusal.
     val asked = remember { mutableStateMapOf<String, Boolean>() }
-    var pending by remember { mutableStateOf<PermissionItem?>(null) }
+    var answered by rememberSaveable { mutableStateOf(false) }
 
     fun read() = items.forEach { item ->
-        val granted = ContextCompat.checkSelfPermission(context, item.permission) == PackageManager.PERMISSION_GRANTED
+        val granted = item.all.any {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
         val activity = context as? Activity
         states[item] = when {
             granted -> PermissionState.GRANTED
@@ -104,9 +105,10 @@ fun rememberPermissionStates(): PermissionStates {
         }
     }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        pending?.let { asked[it.permission] = true }
-        pending = null
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
+        // Empty when the question was cut short, which is not an answer.
+        answers.keys.forEach { asked[it] = true }
+        if (answers.isNotEmpty()) answered = true
         read()
     }
     LifecycleResumeEffect(Unit) {
@@ -114,9 +116,8 @@ fun rememberPermissionStates(): PermissionStates {
         onPauseOrDispose {}
     }
     val ordered = items.associateWith { states[it] ?: PermissionState.ASKABLE }
-    return PermissionStates(ordered) { item ->
-        pending = item
-        launcher.launch(item.permission)
+    return PermissionStates(ordered, answered) { wanted ->
+        launcher.launch(wanted.flatMap { it.all }.toTypedArray())
     }
 }
 
@@ -124,7 +125,8 @@ fun rememberPermissionStates(): PermissionStates {
 @Composable
 fun PermissionList(
     states: Map<PermissionItem, PermissionState>,
-    onAsk: (PermissionItem) -> Unit,
+    /** Null where one button asks for all of them. */
+    onAsk: ((PermissionItem) -> Unit)?,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     /** Off where the screen around it has already said what this is for. */
@@ -147,7 +149,7 @@ fun PermissionList(
         }
         if (intro) Spacer(Modifier.height(16.dp))
         states.forEach { (item, state) ->
-            PermissionEntry(item, state, { onAsk(item) }, onOpenSettings)
+            PermissionEntry(item, state, onAsk?.let { ask -> { ask(item) } }, onOpenSettings)
         }
     }
 }
@@ -156,7 +158,7 @@ fun PermissionList(
 private fun PermissionEntry(
     item: PermissionItem,
     state: PermissionState,
-    onAsk: () -> Unit,
+    onAsk: (() -> Unit)?,
     onOpenSettings: () -> Unit,
 ) {
     val scheme = LocalAppColorScheme.current
@@ -190,7 +192,7 @@ private fun PermissionEntry(
             )
             when (state) {
                 PermissionState.GRANTED -> Unit
-                PermissionState.ASKABLE -> {
+                PermissionState.ASKABLE -> if (onAsk != null) {
                     Spacer(Modifier.height(8.dp))
                     TonalButton(stringResource(R.string.permissions_allow), onAsk, Modifier.width(IntrinsicSize.Max).widthIn(min = 200.dp))
                 }

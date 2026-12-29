@@ -89,6 +89,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:configChanges="locale|layoutDirection"
             android:theme="@style/Theme.CarTrackingApp.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

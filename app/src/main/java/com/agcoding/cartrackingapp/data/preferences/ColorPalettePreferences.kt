@@ -6,11 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.agcoding.cartrackingapp.presentation.papers.name
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 private val Context.colorPaletteDataStore: DataStore<Preferences> by preferencesDataStore(name = "color_palette_settings")
 
@@ -79,6 +82,16 @@ class ColorPalettePreferences @Inject constructor(
                 ColorPalette.OCEAN_TEAL
             }
         }
+        .onEach { latest = it }
+
+    /**
+     * What [selectedPaletteFlow] last said, for a screen's first frame. The
+     * activity reads the flow before it draws anything, so by the time a screen
+     * opens this is the real colour and not a guess that flashes past.
+     */
+    @Volatile
+    var latest: ColorPalette = ColorPalette.OCEAN_TEAL
+        private set
 
     suspend fun setColorPalette(palette: ColorPalette) {
         context.colorPaletteDataStore.edit { preferences ->
