@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.agcoding.cartrackingapp.presentation.statistics
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -13,19 +10,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,14 +29,19 @@ import com.agcoding.cartrackingapp.domain.model.StationSummary
 import com.agcoding.cartrackingapp.domain.model.TopRefillSort
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
 import com.agcoding.cartrackingapp.presentation.components.CarFilterSheet
+import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
+import com.agcoding.cartrackingapp.presentation.components.ScreenHeader
 import com.agcoding.cartrackingapp.presentation.components.SegmentedControl
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.statistics.components.StationRow
 import com.agcoding.cartrackingapp.presentation.statistics.components.StationsHeroCard
 import com.agcoding.cartrackingapp.presentation.statistics.components.TopRefillRow
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
 /**
  * Where the fuel money went: by station, and by single refill.
@@ -72,21 +71,55 @@ fun FuelStationsScreen(
     viewModel: FuelStationsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    FuelStationsContent(
+        state = state,
+        onBack = onNavigateBack,
+        onTab = viewModel::selectTab,
+        onPeriod = viewModel::selectPeriod,
+        onCars = viewModel::showCarFilter,
+        onStation = viewModel::toggleStation,
+        onStationRefills = {
+            onStationRefillsClick(it, state.period, if (state.isAllCars) emptySet() else state.selectedCarIds)
+        },
+        onSort = viewModel::selectSort,
+        onRefill = viewModel::toggleRefill,
+        onOpenRefill = onRefillClick,
+    )
+
+    if (state.showCarFilter) {
+        CarFilterSheet(
+            cars = state.cars,
+            selectedCarIds = state.selectedCarIds,
+            onCarSelectionChanged = viewModel::toggleCarSelection,
+            onDismiss = viewModel::hideCarFilter,
+            onApply = viewModel::applyCarFilter,
+            onSelectAll = { state.cars.forEach { viewModel.toggleCarSelection(it.id, true) } },
+            onClearAll = { state.cars.forEach { viewModel.toggleCarSelection(it.id, false) } },
+        )
+    }
+}
+
+@Composable
+fun FuelStationsContent(
+    state: FuelStationsUiState,
+    onBack: () -> Unit = {},
+    onTab: (FuelStationsTab) -> Unit = {},
+    onPeriod: (StationPeriod) -> Unit = {},
+    onCars: () -> Unit = {},
+    onStation: (String) -> Unit = {},
+    onStationRefills: (StationSummary) -> Unit = {},
+    onSort: (TopRefillSort) -> Unit = {},
+    onRefill: (Long) -> Unit = {},
+    onOpenRefill: (Long) -> Unit = {},
+) {
     val dimens = LocalAppDimens.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            StyledTopAppBar(
-                title = { Text(stringResource(R.string.fuel_stations_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = AppIcons.ArrowLeft,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
+            ScreenHeader(
+                title = stringResource(R.string.fuel_stations_title),
+                onBack = onBack,
             )
         },
     ) { padding ->
@@ -102,7 +135,7 @@ fun FuelStationsScreen(
                 ),
                 selectedIndex = if (state.tab == FuelStationsTab.STATIONS) 0 else 1,
                 onSelect = { index ->
-                    viewModel.selectTab(
+                    onTab(
                         if (index == 0) FuelStationsTab.STATIONS else FuelStationsTab.TOP_REFILLS
                     )
                 },
@@ -114,47 +147,32 @@ fun FuelStationsScreen(
             PeriodAndCarChips(
                 period = state.period,
                 carLabel = carFilterLabel(state),
-                onPeriodSelected = viewModel::selectPeriod,
-                onCarsClick = viewModel::showCarFilter,
+                onPeriodSelected = onPeriod,
+                onCarsClick = onCars,
             )
 
             Spacer(Modifier.height(14.dp))
 
             when {
-                state.isEmpty -> EmptyState()
+                state.isEmpty -> EmptyMessage(
+                    icon = AppIcons.GasPump,
+                    title = stringResource(R.string.fuel_stations_empty),
+                )
 
                 state.tab == FuelStationsTab.STATIONS -> StationsTab(
                     state = state,
-                    onToggle = viewModel::toggleStation,
-                    onShowRefills = { station ->
-                        onStationRefillsClick(
-                            station,
-                            state.period,
-                            if (state.isAllCars) emptySet() else state.selectedCarIds,
-                        )
-                    },
+                    onToggle = onStation,
+                    onShowRefills = onStationRefills,
                 )
 
                 else -> TopRefillsTab(
                     state = state,
-                    onSortSelected = viewModel::selectSort,
-                    onToggle = viewModel::toggleRefill,
-                    onOpenRefill = onRefillClick,
+                    onSortSelected = onSort,
+                    onToggle = onRefill,
+                    onOpenRefill = onOpenRefill,
                 )
             }
         }
-    }
-
-    if (state.showCarFilter) {
-        CarFilterSheet(
-            cars = state.cars,
-            selectedCarIds = state.selectedCarIds,
-            onCarSelectionChanged = viewModel::toggleCarSelection,
-            onDismiss = viewModel::hideCarFilter,
-            onApply = viewModel::applyCarFilter,
-            onSelectAll = { state.cars.forEach { viewModel.toggleCarSelection(it.id, true) } },
-            onClearAll = { state.cars.forEach { viewModel.toggleCarSelection(it.id, false) } },
-        )
     }
 }
 
@@ -302,33 +320,6 @@ private fun TopRefillsTab(
                     onOpen = { onOpenRefill(entry.refill.id) },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun EmptyState() {
-    val scheme = LocalAppColorScheme.current
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = AppIcons.GasPump,
-                contentDescription = null,
-                tint = scheme.contentDisabled,
-                modifier = Modifier.size(44.dp),
-            )
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = stringResource(R.string.fuel_stations_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.contentSecondary,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

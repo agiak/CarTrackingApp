@@ -34,17 +34,6 @@ fun List<TransactionWithData>.periodStatistics(filter: DateFilter): PeriodStatis
     filterByDate(filter) { it.transaction.timestamp }.totals(filter)
 
 /**
- * Totals for the entries whose timestamp falls in [range], both ends included.
- *
- * For a window a [DateFilter] cannot express — a rolling "last 30 days" rather
- * than whole years and months. The returned [PeriodStatistics.filter] is
- * therefore [DateFilter.None]: the window lives in the range, not in a filter,
- * and nothing should read it back off these figures.
- */
-fun List<TransactionWithData>.statisticsIn(range: LongRange): PeriodStatistics =
-    filter { it.transaction.timestamp in range }.totals(DateFilter.None)
-
-/**
  * The totals themselves, over entries that are already known to be in period.
  *
  * Shared so that a rolling window and a picked month are added up the same way

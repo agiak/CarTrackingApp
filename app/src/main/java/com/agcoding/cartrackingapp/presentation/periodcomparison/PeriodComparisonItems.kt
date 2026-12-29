@@ -1,6 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.periodcomparison
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,17 +19,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.domain.model.ComparisonDirection
 import com.agcoding.cartrackingapp.domain.model.DateFilter
 import com.agcoding.cartrackingapp.domain.model.PeriodComparison
 import com.agcoding.cartrackingapp.domain.model.PeriodMetric
@@ -39,10 +39,14 @@ import com.agcoding.cartrackingapp.presentation.components.AutoSizeText
 import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
 import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
 import com.agcoding.cartrackingapp.presentation.components.StyledCard
+import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.presentation.papers.tag
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
 import com.agcoding.cartrackingapp.shared.ui.tokens.categoryService
 import com.agcoding.cartrackingapp.util.formatMoney
@@ -354,7 +358,7 @@ private fun PeriodMetricRow(metric: PeriodMetric) {
 }
 
 /**
- * The difference between the two periods, as a percentage with an arrow.
+ * The difference between the two periods, as a percentage. Its sign says which way.
  *
  * The absolute change went: on one line there is no room for both, and the
  * percentage is the one that answers "is this a lot" without knowing the
@@ -372,24 +376,13 @@ private fun DeltaCell(metric: PeriodMetric, modifier: Modifier = Modifier) {
         true -> scheme.statusSuccess
         false -> scheme.categoryService
         null -> scheme.contentSecondary
-    }
+    }.takeIf { metric.percentChange != null } ?: scheme.contentSecondary
 
     Row(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
     ) {
-        Icon(
-            imageVector = when (metric.direction) {
-                ComparisonDirection.UP -> AppIcons.TrendUp
-                ComparisonDirection.DOWN -> AppIcons.TrendDown
-                ComparisonDirection.FLAT -> AppIcons.ArrowRight
-            },
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(14.dp)
-        )
-        Spacer(modifier = Modifier.width(3.dp))
         Text(
             text = metric.percentChange
                 ?.let { signed(it, "${it.formatNumber(0)}%") }
@@ -462,7 +455,7 @@ private fun formatMetric(key: PeriodMetricKey, value: Double): String = when (ke
     PeriodMetricKey.COST_PER_KM -> value.formatMoney(decimals = 3)
     PeriodMetricKey.DISTANCE -> "${value.toInt().formatNumber()} km"
     PeriodMetricKey.LITERS -> "${value.formatNumber(1)} L"
-    PeriodMetricKey.AVG_CONSUMPTION -> "${value.formatNumber(1)} L/100km"
+    PeriodMetricKey.AVG_CONSUMPTION -> "${value.formatNumber(1)} L/100"
     PeriodMetricKey.TRANSACTIONS -> value.toInt().formatNumber()
 }
 

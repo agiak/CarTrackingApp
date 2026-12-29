@@ -38,8 +38,6 @@ import com.agcoding.cartrackingapp.presentation.cardetails.CarDetailsActions
 import com.agcoding.cartrackingapp.presentation.cardetails.CarDetailsScreen
 import com.agcoding.cartrackingapp.presentation.carform.EditCarScreen
 import com.agcoding.cartrackingapp.presentation.carform.NewCarScreen
-import com.agcoding.cartrackingapp.presentation.carstatistics.CarStatisticsScreen
-import com.agcoding.cartrackingapp.presentation.cartransactions.CarTransactionsScreen
 import com.agcoding.cartrackingapp.presentation.cloud.account.CloudAccountScreen
 import com.agcoding.cartrackingapp.presentation.cloud.auth.CloudAuthMode
 import com.agcoding.cartrackingapp.presentation.cloud.auth.CloudAuthScreen
@@ -53,7 +51,6 @@ import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
 import com.agcoding.cartrackingapp.presentation.expensecategories.ManageExpenseCategoriesScreen
 import com.agcoding.cartrackingapp.presentation.expensedetails.ExpenseDetailsScreen
-import com.agcoding.cartrackingapp.presentation.expensehistory.ExpenseHistoryScreen
 import com.agcoding.cartrackingapp.presentation.home.HomeActions
 import com.agcoding.cartrackingapp.presentation.home.HomeScreen
 import com.agcoding.cartrackingapp.presentation.insights.InsightsScreen
@@ -64,9 +61,7 @@ import com.agcoding.cartrackingapp.presentation.onboarding.OnboardingScreen
 import com.agcoding.cartrackingapp.presentation.papers.PapersScreen
 import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.periodcomparison.FleetComparisonScreen
-import com.agcoding.cartrackingapp.presentation.periodcomparison.PeriodComparisonScreen
 import com.agcoding.cartrackingapp.presentation.refilldetails.RefillDetailsScreen
-import com.agcoding.cartrackingapp.presentation.refillhistory.RefillHistoryScreen
 import com.agcoding.cartrackingapp.presentation.settings.SettingsActions
 import com.agcoding.cartrackingapp.presentation.settings.SettingsScreen
 import com.agcoding.cartrackingapp.presentation.settings.appearance.AppearanceSettingsScreen
@@ -92,7 +87,7 @@ import com.agcoding.cartrackingapp.presentation.transactions.TransactionsScreen
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionType
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.presentation.trash.TrashScreen
-import com.agcoding.cartrackingapp.presentation.tripsanalytics.TripsAnalyticsScreen
+import com.agcoding.cartrackingapp.presentation.trips.TripsScreen
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import java.time.YearMonth
 
@@ -120,12 +115,6 @@ sealed class Screen(val route: String) {
     object EditCar : Screen("edit_car/{carId}") {
         fun createRoute(carId: Long) = "edit_car/$carId"
     }
-    object RefillHistory : Screen("refill_history/{carId}") {
-        fun createRoute(carId: Long) = "refill_history/$carId"
-    }
-    object ExpenseHistory : Screen("expense_history/{carId}") {
-        fun createRoute(carId: Long) = "expense_history/$carId"
-    }
     /** Unified refills + expenses history for one car ("See all" from car details). */
     object CarTransactions : Screen("car_transactions/{carId}") {
         fun createRoute(carId: Long) = "car_transactions/$carId"
@@ -133,10 +122,6 @@ sealed class Screen(val route: String) {
     /** Dedicated statistics for one car (from the per-car breakdown on Statistics). */
     object CarStatistics : Screen("car_statistics/{carId}") {
         fun createRoute(carId: Long) = "car_statistics/$carId"
-    }
-    /** Two periods of one car's history compared side by side (from car details). */
-    object PeriodComparison : Screen("period_comparison/{carId}") {
-        fun createRoute(carId: Long) = "period_comparison/$carId"
     }
     object Statistics : Screen("statistics")
     object Settings : Screen("settings")
@@ -157,12 +142,17 @@ sealed class Screen(val route: String) {
     object EditExpense : Screen("edit_expense/{expenseId}") {
         fun createRoute(expenseId: Long) = "edit_expense/$expenseId"
     }
-    object MonthlyTrends : Screen("monthly_trends")
-    object MonthDetails : Screen("month_details/{month}/{year}") {
-        fun createRoute(month: YearMonth) = "month_details/${month.monthValue}/${month.year}"
+    object MonthlyTrends : Screen("monthly_trends?carId={carId}") {
+        fun createRoute(carId: Long? = null) = "monthly_trends" + if (carId != null) "?carId=$carId" else ""
+    }
+    object MonthDetails : Screen("month_details/{month}/{year}?carId={carId}") {
+        fun createRoute(month: YearMonth, carId: Long? = null) =
+            "month_details/${month.monthValue}/${month.year}" + if (carId != null) "?carId=$carId" else ""
     }
     /** Two periods compared across the fleet, or a subset of it (from Statistics). */
-    object FleetComparison : Screen("fleet_comparison")
+    object FleetComparison : Screen("fleet_comparison?carId={carId}") {
+        fun createRoute(carId: Long? = null) = "fleet_comparison" + if (carId != null) "?carId=$carId" else ""
+    }
     object CarComparison : Screen("car_comparison")
     object FuelForecast : Screen("fuel_forecast")
     object Insights : Screen("insights")
@@ -458,10 +448,10 @@ fun AppNavigation(
                         onWrite = onWrite,
                         onTrend = { navController.navigate(Screen.Trend.createRoute(it)) },
                         onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it)) },
-                        onMonths = { navController.navigate(Screen.MonthlyTrends.route) },
+                        onMonths = { navController.navigate(Screen.MonthlyTrends.createRoute()) },
                         onCar = { navController.navigate(Screen.CarStatistics.createRoute(it)) },
                         onCompareCars = { navController.navigate(Screen.CarComparison.route) },
-                        onComparePeriods = { navController.navigate(Screen.FleetComparison.route) },
+                        onComparePeriods = { navController.navigate(Screen.FleetComparison.createRoute()) },
                         onForecast = { navController.navigate(Screen.FuelForecast.route) },
                         onInsights = { navController.navigate(Screen.Insights.route) },
                         onStations = {
@@ -688,7 +678,7 @@ fun AppNavigation(
                         onFiles = { navController.navigate(Screen.Attachments.createRoute(carId)) },
                         onEntries = { navController.navigate(Screen.CarTransactions.createRoute(carId)) },
                         onStats = { navController.navigate(Screen.CarStatistics.createRoute(carId)) },
-                        onPeriods = { navController.navigate(Screen.PeriodComparison.createRoute(carId)) },
+                        onPeriods = { navController.navigate(Screen.FleetComparison.createRoute(carId)) },
                         onTrips = { navController.navigate(Screen.TripsList.createRoute(carId)) },
                     )
                 )
@@ -732,95 +722,36 @@ fun AppNavigation(
             }
 
             animatedComposable(
-                route = Screen.RefillHistory.route,
-                animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) { backStackEntry ->
-                val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
-                RefillHistoryScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onRefillClick = { refillId ->
-                        navController.navigate(Screen.RefillDetails.createRoute(refillId))
-                    },
-                    onCreateTripClick = {
-                        navController.navigate(Screen.CreateTrip.createRoute(carId))
-                    }
-                )
-            }
-
-            animatedComposable(
                 route = Screen.CarStatistics.route,
                 animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) {
-                CarStatisticsScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onRefillClick = { refillId ->
-                        navController.navigate(Screen.RefillDetails.createRoute(refillId))
-                    },
-                    onExpenseClick = { expenseId ->
-                        navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
-                    }
-                )
-            }
-
-            animatedComposable(
-                route = Screen.PeriodComparison.route,
-                animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) {
-                PeriodComparisonScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
+                arguments = listOf(navArgument("carId") { type = NavType.LongType }),
+                edgeToEdge = true
+            ) { entry ->
+                val carId = entry.arguments?.getLong("carId") ?: 0L
+                StatisticsScreen(
+                    onBack = { navController.popBackStack() },
+                    actions = StatisticsActions(
+                        onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                        onTrend = { navController.navigate(Screen.Trend.createRoute(it, carId)) },
+                        onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it, carId)) },
+                        onMonths = { navController.navigate(Screen.MonthlyTrends.createRoute(carId)) },
+                        onComparePeriods = { navController.navigate(Screen.FleetComparison.createRoute(carId)) },
+                        onTrips = { navController.navigate(Screen.TripsList.createRoute(carId)) },
+                    ),
                 )
             }
 
             animatedComposable(
                 route = Screen.CarTransactions.route,
                 animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) {
-                CarTransactionsScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onRefillClick = { refillId ->
-                        navController.navigate(Screen.RefillDetails.createRoute(refillId))
-                    },
-                    onExpenseClick = { expenseId ->
-                        navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
-                    }
-                )
-            }
-
-            animatedComposable(
-                route = Screen.ExpenseHistory.route,
-                animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) { backStackEntry ->
-                val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
-                ExpenseHistoryScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onExpenseClick = { expenseId ->
-                        navController.navigate(Screen.ExpenseDetails.createRoute(expenseId))
-                    }
+                arguments = listOf(navArgument("carId") { type = NavType.LongType }),
+                edgeToEdge = true
+            ) { entry ->
+                val carId = entry.arguments?.getLong("carId") ?: 0L
+                TransactionsScreen(
+                    onEntry = openEntry,
+                    onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                    onBack = { navController.popBackStack() },
                 )
             }
 
@@ -910,11 +841,13 @@ fun AppNavigation(
 
             animatedComposable(
                 route = Screen.MonthlyTrends.route,
-                animationConfig = NavigationAnimations.HorizontalSlide
-            ) {
+                animationConfig = NavigationAnimations.HorizontalSlide,
+                arguments = listOf(optionalCar)
+            ) { entry ->
+                val carId = entry.arguments?.getString("carId")?.toLongOrNull()
                 MonthsScreen(
                     onBack = { navController.popBackStack() },
-                    onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it)) },
+                    onMonth = { navController.navigate(Screen.MonthDetails.createRoute(it, carId)) },
                 )
             }
 
@@ -923,7 +856,8 @@ fun AppNavigation(
                 animationConfig = NavigationAnimations.HorizontalSlide,
                 arguments = listOf(
                     navArgument("month") { type = NavType.IntType },
-                    navArgument("year") { type = NavType.IntType }
+                    navArgument("year") { type = NavType.IntType },
+                    optionalCar
                 )
             ) { entry ->
                 val now = YearMonth.now()
@@ -1025,7 +959,8 @@ fun AppNavigation(
 
             animatedComposable(
                 route = Screen.FleetComparison.route,
-                animationConfig = NavigationAnimations.HorizontalSlide
+                animationConfig = NavigationAnimations.HorizontalSlide,
+                arguments = listOf(optionalCar)
             ) {
                 FleetComparisonScreen(
                     onNavigateBack = {
@@ -1134,21 +1069,12 @@ fun AppNavigation(
             animatedComposable(
                 route = Screen.TripsList.route,
                 animationConfig = NavigationAnimations.HorizontalSlide,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.LongType }
-                )
-            ) { backStackEntry ->
-                val carId = backStackEntry.arguments?.getLong("carId") ?: 0L
-                com.agcoding.cartrackingapp.presentation.tripslist.TripsListScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onTripClick = { tripId ->
-                        navController.navigate(Screen.TripDetails.createRoute(tripId))
-                    },
-                    onCreateTripClick = {
-                        navController.navigate(Screen.CreateTrip.createRoute(carId))
-                    }
+                arguments = listOf(navArgument("carId") { type = NavType.LongType })
+            ) {
+                TripsScreen(
+                    onBack = { navController.popBackStack() },
+                    onTrip = { navController.navigate(Screen.TripDetails.createRoute(it)) },
+                    onNewTrip = { navController.navigate(Screen.CreateTrip.createRoute(it)) },
                 )
             }
 
@@ -1189,13 +1115,10 @@ fun AppNavigation(
                 route = Screen.TripAnalytics.route,
                 animationConfig = NavigationAnimations.HorizontalSlide
             ) {
-                TripsAnalyticsScreen(
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    },
-                    onTripClick = { tripId ->
-                        navController.navigate(Screen.TripDetails.createRoute(tripId))
-                    }
+                TripsScreen(
+                    onBack = { navController.popBackStack() },
+                    onTrip = { navController.navigate(Screen.TripDetails.createRoute(it)) },
+                    onNewTrip = { navController.navigate(Screen.CreateTrip.createRoute(it)) },
                 )
             }
         }
@@ -1218,4 +1141,10 @@ fun AppNavigation(
 
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
+}
+
+/** The one car a statistics page was opened for. Left out, it counts them all. */
+private val optionalCar = navArgument("carId") {
+    type = NavType.StringType
+    nullable = true
 }

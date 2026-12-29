@@ -1,315 +1,140 @@
 package com.agcoding.cartrackingapp.presentation.createtrip
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import com.agcoding.cartrackingapp.presentation.components.AppTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
-import com.agcoding.cartrackingapp.domain.model.FuelRefill
-import com.agcoding.cartrackingapp.util.formatMoney
-import com.agcoding.cartrackingapp.util.formatNumber
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
+import com.agcoding.cartrackingapp.presentation.components.AppTextField
+import com.agcoding.cartrackingapp.presentation.components.Banner
+import com.agcoding.cartrackingapp.presentation.components.BannerTone
+import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
+import com.agcoding.cartrackingapp.presentation.components.FormScreen
+import com.agcoding.cartrackingapp.presentation.components.SkeletonBlock
 import com.agcoding.cartrackingapp.presentation.components.SuccessOverlay
-import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import androidx.compose.ui.tooling.preview.Preview
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.rememberDiscard
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
+import com.agcoding.cartrackingapp.presentation.trips.RefillPicks
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** A name, a note, and the refills it was made of. */
 @Composable
 fun CreateTripScreen(
     onNavigateBack: () -> Unit,
-    viewModel: CreateTripViewModel = hiltViewModel()
+    viewModel: CreateTripViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val snackbarHostState = androidx.compose.material3.SnackbarHostState()
-    var showSortMenu by remember { mutableStateOf(false) }
-
-    // Show error snackbar
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
-            snackbarHostState.showSnackbar(error)
-            viewModel.clearError()
-        }
-    }
-
-    // Shows the app-wide success confirmation before navigating back.
-    var showSuccess by remember { mutableStateOf(false) }
-
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            StyledTopAppBar(
-                title = { Text(stringResource(R.string.create_trip_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = AppIcons.ArrowLeft,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
-            )
-        },
-        bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 3.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.weight(1f),
-                        enabled = !uiState.isCreating
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                    Button(
-                        onClick = {
-                            viewModel.createTrip(onSuccess = { showSuccess = true })
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = !uiState.isCreating
-                    ) {
-                        if (uiState.isCreating) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Text(stringResource(R.string.create_trip_title))
-                        }
-                    }
-                }
-            }
-        }
-    ) { paddingValues ->
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Trip Name
-                item {
-                    AppTextField(
-                        value = uiState.tripName,
-                        onValueChange = viewModel::onTripNameChanged,
-                        label = { Text(stringResource(R.string.trip_name_required_label)) },
-                        placeholder = { Text(stringResource(R.string.trip_name_placeholder)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        isError = uiState.nameError != null,
-                        supportingText = uiState.nameError?.let { { Text(it) } },
-                        singleLine = true
-                    )
-                }
-
-                // Trip Description
-                item {
-                    AppTextField(
-                        value = uiState.tripDescription,
-                        onValueChange = viewModel::onTripDescriptionChanged,
-                        label = { Text(stringResource(R.string.trip_description_optional_label)) },
-                        placeholder = { Text(stringResource(R.string.trip_notes_hint)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        maxLines = 5
-                    )
-                }
-
-                // Selection Header with Sort
-                item {
-                    Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.select_refills_header),
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (uiState.selectionError != null) {
-                                        MaterialTheme.colorScheme.error
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    }
-                                )
-                                if (uiState.selectionError != null) {
-                                    Text(
-                                        text = uiState.selectionError!!,
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.padding(top = 4.dp)
-                                    )
-                                }
-                                Text(
-                                    text = stringResource(R.string.selected_refills_count, uiState.selectedRefillIds.size),
-                                    fontSize = 14.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 4.dp)
-                                )
-                            }
-
-                            // Sort dropdown
-                            Box {
-                                OutlinedButton(
-                                    onClick = { showSortMenu = true },
-                                    modifier = Modifier.padding(start = 8.dp)
-                                ) {
-                                    Text(
-                                        text = when (uiState.sortOption) {
-                                            com.agcoding.cartrackingapp.presentation.createtrip.RefillSortOption.MOST_RECENT -> stringResource(R.string.sort_newest)
-                                            com.agcoding.cartrackingapp.presentation.createtrip.RefillSortOption.OLDEST -> stringResource(R.string.sort_oldest)
-                                        },
-                                        fontSize = 14.sp
-                                    )
-                                    Icon(
-                                        imageVector = AppIcons.CaretDown,
-                                        contentDescription = stringResource(R.string.sort_cd)
-                                    )
-                                }
-
-                                DropdownMenu(
-                                    expanded = showSortMenu,
-                                    onDismissRequest = { showSortMenu = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                stringResource(R.string.sort_newest_first),
-                                                fontWeight = if (uiState.sortOption == com.agcoding.cartrackingapp.presentation.createtrip.RefillSortOption.MOST_RECENT)
-                                                    FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        },
-                                        onClick = {
-                                            viewModel.setSortOption(com.agcoding.cartrackingapp.presentation.createtrip.RefillSortOption.MOST_RECENT)
-                                            showSortMenu = false
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                stringResource(R.string.sort_oldest_first),
-                                                fontWeight = if (uiState.sortOption == com.agcoding.cartrackingapp.presentation.createtrip.RefillSortOption.OLDEST)
-                                                    FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        },
-                                        onClick = {
-                                            viewModel.setSortOption(com.agcoding.cartrackingapp.presentation.createtrip.RefillSortOption.OLDEST)
-                                            showSortMenu = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Available Refills List
-                if (uiState.availableRefills.isEmpty()) {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.no_available_refills_for_trip),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                } else {
-                    items(uiState.availableRefills) { refill ->
-                        SelectableRefillCard(
-                            refill = refill,
-                            isSelected = refill.id in uiState.selectedRefillIds,
-                            onToggleSelection = { viewModel.toggleRefillSelection(refill.id) }
-                        )
-                    }
-                }
-            }
-        }
-
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    Box {
+        CreateTripContent(
+            state = state,
+            onName = viewModel::setName,
+            onNote = viewModel::setNote,
+            onPick = viewModel::pick,
+            onSave = viewModel::save,
+            onBack = onNavigateBack,
+        )
         SuccessOverlay(
-            visible = showSuccess,
+            visible = state.saved,
             message = stringResource(R.string.trip_created),
-            onFinished = onNavigateBack
+            supportingText = state.name.trim(),
+            onFinished = onNavigateBack,
         )
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun CreateTripScreenPreview() {
-    CarTrackingAppTheme {
-        CreateTripScreen(
-            onNavigateBack = {}
+fun CreateTripContent(
+    state: CreateTripState,
+    onName: (String) -> Unit = {},
+    onNote: (String) -> Unit = {},
+    onPick: (Long) -> Unit = {},
+    onSave: () -> Unit = {},
+    onBack: () -> Unit = {},
+) {
+    val scheme = LocalAppColorScheme.current
+    val leave = rememberDiscard(state.dirty && !state.saved, onBack)
+    FormScreen(
+        title = stringResource(R.string.trip_new),
+        onClose = leave,
+        saveLabel = stringResource(R.string.trip_create),
+        canSave = state.canSave,
+        saving = state.saving,
+        onSave = onSave,
+        hint = when {
+            state.loading || state.refills.isEmpty() -> null
+            state.name.isBlank() && state.picked.isEmpty() -> stringResource(R.string.trip_needs_both)
+            state.name.isBlank() -> stringResource(R.string.trip_needs_name)
+            state.picked.isEmpty() -> stringResource(R.string.trip_needs_refill)
+            else -> null
+        },
+    ) {
+        if (state.failed) {
+            Banner(stringResource(R.string.entry_failed), AppIcons.WarningCircle, tone = BannerTone.ERROR)
+        }
+        AppTextField(
+            value = state.name,
+            onValueChange = onName,
+            label = { Text(stringResource(R.string.trip_name)) },
+            placeholder = { Text(stringResource(R.string.trip_name_example)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier.fillMaxWidth(),
         )
+        AppTextField(
+            value = state.note,
+            onValueChange = onNote,
+            label = { Text(stringResource(R.string.trip_note)) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            maxLines = 5,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.trip_its_refills),
+                style = MaterialTheme.typography.titleSmall,
+                color = scheme.contentPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            if (state.picked.isNotEmpty()) {
+                Text(
+                    pluralStringResource(R.plurals.refills_count, state.picked.size, state.picked.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.actionPrimary,
+                )
+            }
+        }
+        when {
+            state.loading -> repeat(3) { SkeletonBlock(Modifier.fillMaxWidth().height(64.dp)) }
+            state.refills.isEmpty() -> EmptyMessage(
+                icon = AppIcons.GasPump,
+                title = stringResource(R.string.trip_no_refills),
+                body = stringResource(R.string.trip_no_refills_body),
+            )
+            else -> RefillPicks(state.refills, state.picked, onPick)
+        }
     }
 }
-

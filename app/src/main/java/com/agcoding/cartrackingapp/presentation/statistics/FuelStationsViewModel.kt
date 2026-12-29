@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics
 
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,16 +13,20 @@ import com.agcoding.cartrackingapp.domain.model.window
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.usecase.statistics.GetFuelStationStatsUseCase
 import com.agcoding.cartrackingapp.domain.usecase.statistics.GetTopRefillsUseCase
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.util.safeDivide
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Which half of the Fuel stations screen is showing. */
 enum class FuelStationsTab { STATIONS, TOP_REFILLS }

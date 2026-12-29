@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,9 +25,13 @@ import com.agcoding.cartrackingapp.presentation.components.LinkRow
 import com.agcoding.cartrackingapp.presentation.components.SectionCard
 import com.agcoding.cartrackingapp.presentation.components.StackedCostBar
 import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.consumption
+import com.agcoding.cartrackingapp.presentation.components.detail
+import com.agcoding.cartrackingapp.presentation.components.group
 import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.labelRes
 import com.agcoding.cartrackingapp.presentation.components.stage.StageAmount
+import com.agcoding.cartrackingapp.presentation.components.stage.StageBackBar
 import com.agcoding.cartrackingapp.presentation.components.stage.StageScreen
 import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
@@ -33,6 +39,8 @@ import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
 import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
+import com.agcoding.cartrackingapp.presentation.navigation.StatusBarIcons
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHost
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheets
@@ -41,9 +49,11 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.StageFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScope
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
+import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
 import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
@@ -74,6 +84,8 @@ data class StatisticsActions(
 @Composable
 fun StatisticsScreen(
     actions: StatisticsActions,
+    /** Set when it was opened for one car and not as a tab. */
+    onBack: (() -> Unit)? = null,
     viewModel: StatsScopeViewModel = hiltViewModel(),
     forecasts: FuelForecastViewModel = hiltViewModel(),
 ) {
@@ -84,7 +96,9 @@ fun StatisticsScreen(
         actions = actions,
         filters = remember(viewModel) { viewModel.filterActions() },
         sync = rememberStageSync(actions.onAccount),
-        forecasting = forecasting,
+        // The forecast is worked out for all the cars together.
+        forecasting = forecasting && onBack == null,
+        onBack = onBack,
         onRetry = viewModel::retry,
     )
 }
@@ -97,10 +111,13 @@ fun StatisticsContent(
     sheets: FilterSheets = rememberFilterSheets(),
     sync: StageSync? = null,
     forecasting: Boolean = true,
+    onBack: (() -> Unit)? = null,
     onRetry: () -> Unit = {},
 ) {
+    if (onBack != null) StatusBarIcons(over = LocalAppColorScheme.current.stage)
     val topBar = @Composable {
-        StageTopBar(actions.onSettings, sync) { StageTitle(stringResource(R.string.stats_title)) }
+        if (onBack != null) StageBackBar(state.carName() ?: stringResource(R.string.stats_title), onBack)
+        else StageTopBar(actions.onSettings, sync) { StageTitle(stringResource(R.string.stats_title)) }
     }
     val scope = when (state) {
         StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
@@ -159,7 +176,7 @@ fun StatisticsContent(
         section("figures") { Figures(scope, totals, actions) }
         if (scope.countedCars.size > 1) section("cars") { ByCar(scope, actions.onCar) }
         section("months") { MonthsCard(months, actions) }
-        section("deeper") { Deeper(scope, forecasting, actions) }
+        section("deeper") { Deeper(scope, forecasting, actions, oneCar = onBack != null) }
     }
 
     FilterSheetHost(scope, filters, sheets)
@@ -325,10 +342,11 @@ fun MonthRow(month: MonthTotals, most: Double, onMonth: (YearMonth) -> Unit) {
 
 /** A door is missing, not locked, when there is nothing behind it. */
 @Composable
-private fun Deeper(scope: StatsScope, forecasting: Boolean, actions: StatisticsActions) {
+private fun Deeper(scope: StatsScope, forecasting: Boolean, actions: StatisticsActions, oneCar: Boolean) {
     val hasRefills = scope.everything.any { it is TransactionWithData.RefillTransaction }
     SectionCard(title = stringResource(R.string.stats_deeper)) {
-        if (scope.cars.size > 1) {
+        // For one car only what can be narrowed to it: the rest counts them all.
+        if (scope.cars.size > 1 && !oneCar) {
             LinkRow(AppIcons.Scales, stringResource(R.string.stats_deeper_cars), actions.onCompareCars,
                 detail = stringResource(R.string.stats_deeper_cars_body))
         }
@@ -338,9 +356,11 @@ private fun Deeper(scope: StatsScope, forecasting: Boolean, actions: StatisticsA
             LinkRow(AppIcons.ChartLineUp, stringResource(R.string.stats_deeper_forecast), actions.onForecast,
                 detail = stringResource(R.string.stats_deeper_forecast_body))
         }
-        LinkRow(AppIcons.Lightbulb, stringResource(R.string.stats_deeper_insights), actions.onInsights,
-            detail = stringResource(R.string.stats_deeper_insights_body))
-        if (hasRefills) {
+        if (!oneCar) {
+            LinkRow(AppIcons.Lightbulb, stringResource(R.string.stats_deeper_insights), actions.onInsights,
+                detail = stringResource(R.string.stats_deeper_insights_body))
+        }
+        if (hasRefills && !oneCar) {
             LinkRow(AppIcons.GasPump, stringResource(R.string.stats_deeper_stations), actions.onStations,
                 detail = stringResource(R.string.stats_deeper_stations_body))
             LinkRow(AppIcons.Receipt, stringResource(R.string.stats_deeper_top), actions.onTopRefills,

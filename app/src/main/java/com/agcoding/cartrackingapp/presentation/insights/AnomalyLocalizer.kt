@@ -5,6 +5,7 @@ import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.Anomaly
 import com.agcoding.cartrackingapp.domain.model.AnomalyType
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Month
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,7 +28,7 @@ class AnomalyLocalizer @Inject constructor(
             AnomalyType.MAINTENANCE_OUTLIER -> context.getString(R.string.anomaly_title_maintenance_outlier)
             AnomalyType.MONTHLY_SPENDING_INCREASE -> context.getString(R.string.anomaly_title_monthly_spending)
             AnomalyType.COST_PER_KM_DEVIATION -> context.getString(R.string.anomaly_title_cost_per_km)
-            AnomalyType.MISSING_TRIP_REFILL -> anomaly.title // Use the dynamically generated title
+            AnomalyType.MISSING_TRIP_REFILL -> context.getString(R.string.insight_missing_trip)
         }
     }
 
@@ -52,25 +53,10 @@ class AnomalyLocalizer @Inject constructor(
         }
     }
 
-    /**
-     * Translate month name from English to Greek.
-     */
+    /** The month the way it is said after "in": «τον Ιανουάριο», "in January". */
     private fun translateMonth(monthName: String): String {
-        return when (monthName.uppercase()) {
-            "JANUARY" -> "Ιανουάριο"
-            "FEBRUARY" -> "Φεβρουάριο"
-            "MARCH" -> "Μάρτιο"
-            "APRIL" -> "Απρίλιο"
-            "MAY" -> "Μάιο"
-            "JUNE" -> "Ιούνιο"
-            "JULY" -> "Ιούλιο"
-            "AUGUST" -> "Αύγουστο"
-            "SEPTEMBER" -> "Σεπτέμβριο"
-            "OCTOBER" -> "Οκτώβριο"
-            "NOVEMBER" -> "Νοέμβριο"
-            "DECEMBER" -> "Δεκέμβριο"
-            else -> monthName
-        }
+        val month = runCatching { Month.valueOf(monthName.uppercase()) }.getOrNull() ?: return monthName
+        return context.resources.getStringArray(R.array.months_in)[month.ordinal]
     }
 
     /**
@@ -216,8 +202,15 @@ class AnomalyLocalizer @Inject constructor(
             }
 
             AnomalyType.MISSING_TRIP_REFILL -> {
-                // Use the dynamically generated description
-                anomaly.description
+                val trip = Regex("trip \"(.*)\" \\(").find(anomaly.description)?.groupValues?.get(1).orEmpty()
+                context.getString(
+                    when {
+                        "to the start" in anomaly.description -> R.string.insight_before_trip
+                        "to the end" in anomaly.description -> R.string.insight_after_trip
+                        else -> R.string.insight_during_trip
+                    },
+                    trip,
+                )
             }
         }
     }

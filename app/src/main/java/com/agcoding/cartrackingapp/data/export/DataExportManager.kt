@@ -186,7 +186,7 @@ class DataExportManager @Inject constructor(
                 )
             )
 
-            val fileName = "caribou_import_sample.json"
+            val fileName = "cariboo_import_sample.json"
             ExportResult.Success(saveToDownloads(fileName, json.encodeToString(sample)))
         } catch (e: Exception) {
             ExportResult.Error(context.getString(R.string.data_error_write))

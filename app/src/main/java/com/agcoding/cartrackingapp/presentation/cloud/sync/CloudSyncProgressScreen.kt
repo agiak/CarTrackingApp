@@ -1,6 +1,5 @@
 package com.agcoding.cartrackingapp.presentation.cloud.sync
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -9,24 +8,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.agcoding.cartrackingapp.presentation.components.AppTextButton
-import com.agcoding.cartrackingapp.shared.ui.tokens.categoryService
-import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
-import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
-import com.agcoding.cartrackingapp.presentation.components.GroupedRow
-import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
-import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
-import com.agcoding.cartrackingapp.presentation.components.TransferProgress
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,9 +21,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,24 +35,37 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.cloud.domain.model.SyncStage
 import com.agcoding.cartrackingapp.cloud.domain.model.SyncSummary
 import com.agcoding.cartrackingapp.presentation.cloud.labelRes
 import com.agcoding.cartrackingapp.presentation.cloud.messageRes
-import com.agcoding.cartrackingapp.presentation.components.StyledCard
+import com.agcoding.cartrackingapp.presentation.components.AppTextButton
+import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
+import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
+import com.agcoding.cartrackingapp.presentation.components.GroupedRow
+import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
 import com.agcoding.cartrackingapp.presentation.components.SuccessCheckmark
+import com.agcoding.cartrackingapp.presentation.components.TransferProgress
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.theme.AppSuccess
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
-import kotlin.math.roundToInt
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
+import com.agcoding.cartrackingapp.shared.ui.tokens.categoryService
 
 /**
  * The first sync after signing in or registering, watched.
@@ -106,7 +104,7 @@ fun CloudSyncProgressScreen(
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = LocalAppColorScheme.current.backgroundPrimary
     ) {
         AnimatedContent(
             // Finished shows the same thing Working does for the moment it
@@ -162,10 +160,9 @@ private fun QuietPage() {
         Spacer(modifier = Modifier.height(28.dp))
         Text(
             text = stringResource(R.string.cloud_sync_preparing),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface
+            color = LocalAppColorScheme.current.contentPrimary
         )
     }
 }
@@ -334,7 +331,7 @@ private fun SuccessPage(
             ),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface
+            color = LocalAppColorScheme.current.contentPrimary
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
@@ -345,9 +342,9 @@ private fun SuccessPage(
                     R.string.cloud_sync_success_body
                 }
             ),
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = LocalAppColorScheme.current.contentSecondary
         )
 
         if (summary != null && summary.changedAnything) {
@@ -448,9 +445,9 @@ private fun FailedPage(
                     R.string.cloud_sync_failed_body
                 }
             ),
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = LocalAppColorScheme.current.contentSecondary
         )
         errorRes?.let {
             Spacer(modifier = Modifier.height(12.dp))

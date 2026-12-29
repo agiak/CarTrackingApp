@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -41,10 +42,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
@@ -115,6 +118,29 @@ fun StageTitle(text: String) {
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.semantics { heading() },
     )
+}
+
+/** The bar of a stage that was opened from somewhere: the way back, and whose it is. */
+@Composable
+fun StageBackBar(title: String, onBack: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 16.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBack),
+        ) {
+            Icon(
+                AppIcons.ArrowLeft,
+                stringResource(R.string.back),
+                tint = LocalAppColorScheme.current.onStage,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        StageTitle(title)
+    }
 }
 
 /** Opens a choice: the car, the period. */

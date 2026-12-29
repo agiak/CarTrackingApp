@@ -7,137 +7,84 @@ import com.agcoding.cartrackingapp.domain.model.FuelRefill
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
 import com.agcoding.cartrackingapp.domain.usecase.trip.CreateTripUseCase
 import com.agcoding.cartrackingapp.shared.domain.result.Result
-import com.agcoding.cartrackingapp.shared.ui.utils.simpleMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import timber.log.Timber
+
+data class CreateTripState(
+    val loading: Boolean = true,
+    /** The refills of this car that are not in a trip yet, latest first. */
+    val refills: List<FuelRefill> = emptyList(),
+    val name: String = "",
+    val note: String = "",
+    val picked: Set<Long> = emptySet(),
+    val saving: Boolean = false,
+    val saved: Boolean = false,
+    val failed: Boolean = false,
+) {
+    val dirty: Boolean get() = name.isNotBlank() || note.isNotBlank() || picked.isNotEmpty()
+    val canSave: Boolean get() = name.isNotBlank() && picked.isNotEmpty() && !saving && !saved
+}
 
 @HiltViewModel
 class CreateTripViewModel @Inject constructor(
-    private val createTripUseCase: CreateTripUseCase,
-    private val refillRepository: RefillRepository,
-    savedStateHandle: SavedStateHandle
+    private val createTrip: CreateTripUseCase,
+    refillRepository: RefillRepository,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val carId: Long = savedStateHandle.get<Long>("carId") ?: 0L
+    private val carId: Long = savedStateHandle["carId"] ?: 0L
 
-    private val _uiState = MutableStateFlow(CreateTripUiState())
-    val uiState: StateFlow<CreateTripUiState> = _uiState.asStateFlow()
+    private val _state = MutableStateFlow(CreateTripState())
+    val state: StateFlow<CreateTripState> = _state.asStateFlow()
 
     init {
-        loadAvailableRefills()
-    }
-
-    private fun loadAvailableRefills() {
         viewModelScope.launch {
             refillRepository.getRefillsByCarId(carId)
                 .catch { e ->
-                    _uiState.update { it.copy(error = e.message ?: "Failed to load refills") }
+                    Timber.e(e, "Refills for a new trip not loaded")
+                    _state.update { it.copy(loading = false, failed = true) }
                 }
-                .collect { refills ->
-                    // Filter out refills that are already in a trip
-                    val availableRefills = refills.filter { it.tripId == null }
-                    // Apply sorting
-                    val sortedRefills = sortRefills(availableRefills, _uiState.value.sortOption)
-                    _uiState.update { it.copy(availableRefills = sortedRefills, isLoading = false) }
+                .collect { all ->
+                    // Saving puts them in the trip. They stay on the page while it says so.
+                    if (_state.value.saving || _state.value.saved) return@collect
+                    val free = all.filter { it.tripId == null }.sortedByDescending { it.timestamp }
+                    val ids = free.map { it.id }.toSet()
+                    _state.update { it.copy(loading = false, refills = free, picked = it.picked intersect ids) }
                 }
         }
     }
 
-    fun setSortOption(option: RefillSortOption) {
-        _uiState.update { state ->
-            val sortedRefills = sortRefills(state.availableRefills, option)
-            state.copy(sortOption = option, availableRefills = sortedRefills)
-        }
+    fun setName(name: String) = _state.update { it.copy(name = name, failed = false) }
+
+    fun setNote(note: String) = _state.update { it.copy(note = note, failed = false) }
+
+    fun pick(id: Long) = _state.update {
+        it.copy(picked = if (id in it.picked) it.picked - id else it.picked + id, failed = false)
     }
 
-    private fun sortRefills(refills: List<FuelRefill>, sortOption: RefillSortOption): List<FuelRefill> {
-        return when (sortOption) {
-            RefillSortOption.MOST_RECENT -> refills.sortedByDescending { it.timestamp }
-            RefillSortOption.OLDEST -> refills.sortedBy { it.timestamp }
-        }
-    }
-
-    fun onTripNameChanged(name: String) {
-        _uiState.update { it.copy(tripName = name, nameError = null) }
-    }
-
-    fun onTripDescriptionChanged(description: String) {
-        _uiState.update { it.copy(tripDescription = description) }
-    }
-
-    fun toggleRefillSelection(refillId: Long) {
-        _uiState.update { state ->
-            val newSelection = if (refillId in state.selectedRefillIds) {
-                state.selectedRefillIds - refillId
-            } else {
-                state.selectedRefillIds + refillId
-            }
-            state.copy(selectedRefillIds = newSelection, selectionError = null)
-        }
-    }
-
-    fun createTrip(onSuccess: () -> Unit) {
-        val state = _uiState.value
-
-        // Validate
-        var hasError = false
-        if (state.tripName.isBlank()) {
-            _uiState.update { it.copy(nameError = "Trip name is required") }
-            hasError = true
-        }
-        if (state.selectedRefillIds.isEmpty()) {
-            _uiState.update { it.copy(selectionError = "Please select at least one refill") }
-            hasError = true
-        }
-
-        if (hasError) return
-
-        _uiState.update { it.copy(isCreating = true) }
-
+    fun save() {
+        val now = _state.value
+        if (!now.canSave) return
+        _state.update { it.copy(saving = true, failed = false) }
         viewModelScope.launch {
-            when (val result = createTripUseCase(
+            val result = createTrip(
                 carId = carId,
-                name = state.tripName,
-                description = state.tripDescription.ifBlank { null },
-                refillIds = state.selectedRefillIds.toList(),
-            )) {
-                is Result.Success -> {
-                    _uiState.update { it.copy(isCreating = false) }
-                    onSuccess()
-                }
-                is Result.Error -> _uiState.update {
-                    it.copy(isCreating = false, error = result.error.simpleMessage)
-                }
+                name = now.name.trim(),
+                description = now.note.trim().ifBlank { null },
+                refillIds = now.picked.toList(),
+            )
+            _state.update {
+                it.copy(saving = false, saved = result is Result.Success, failed = result is Result.Error)
             }
         }
     }
-
-    fun clearError() {
-        _uiState.update { it.copy(error = null) }
-    }
 }
-
-data class CreateTripUiState(
-    val isLoading: Boolean = true,
-    val isCreating: Boolean = false,
-    val availableRefills: List<FuelRefill> = emptyList(),
-    val selectedRefillIds: Set<Long> = emptySet(),
-    val tripName: String = "",
-    val tripDescription: String = "",
-    val nameError: String? = null,
-    val selectionError: String? = null,
-    val error: String? = null,
-    val sortOption: RefillSortOption = RefillSortOption.MOST_RECENT
-)
-
-enum class RefillSortOption {
-    MOST_RECENT,
-    OLDEST
-}
-

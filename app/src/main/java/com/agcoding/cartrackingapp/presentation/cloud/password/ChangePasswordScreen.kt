@@ -1,7 +1,7 @@
 package com.agcoding.cartrackingapp.presentation.cloud.password
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,18 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,19 +23,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.cloud.components.PasswordField
-import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
 import com.agcoding.cartrackingapp.presentation.cloud.messageRes
-import com.agcoding.cartrackingapp.presentation.components.StyledCard
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
+import com.agcoding.cartrackingapp.presentation.components.Banner
+import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
+import com.agcoding.cartrackingapp.presentation.components.ScreenHeader
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.util.DeviceUtils
 
 /**
@@ -76,33 +74,9 @@ fun ChangePasswordScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            StyledTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(
-                            if (forced) {
-                                R.string.cloud_change_password_forced_title
-                            } else {
-                                R.string.cloud_change_password_title
-                            }
-                        ),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    if (!forced) {
-                        IconButton(onClick = onNavigateBack) {
-                            Icon(
-                                imageVector = AppIcons.ArrowLeft,
-                                contentDescription = stringResource(R.string.back)
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            ScreenHeader(
+                title = stringResource(if (forced) { R.string.cloud_change_password_forced_title } else { R.string.cloud_change_password_title }),
+                onBack = onNavigateBack.takeIf { !forced },
             )
         }
     ) { paddingValues ->
@@ -125,14 +99,10 @@ fun ChangePasswordScreen(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 if (forced) {
-                    StyledCard(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = stringResource(R.string.cloud_change_password_forced_desc),
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
+                    Banner(
+                        title = stringResource(R.string.cloud_change_password_forced_desc),
+                        icon = AppIcons.LockSimple,
+                    )
                 }
 
                 PasswordField(
@@ -166,8 +136,8 @@ fun ChangePasswordScreen(
                 uiState.error?.let { error ->
                     Text(
                         text = stringResource(error.messageRes()),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.error
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalAppColorScheme.current.statusError
                     )
                 }
 

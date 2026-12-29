@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
@@ -131,10 +132,18 @@ fun FactRow(label: String, value: String, modifier: Modifier = Modifier, note: S
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(12.dp))
-        Column(horizontalAlignment = Alignment.End) {
+        // Never more than its share: a long note must not squeeze the label out.
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(max = 180.dp)) {
             Text(value, style = MaterialTheme.typography.titleSmall, color = scheme.contentPrimary, textAlign = TextAlign.End)
             if (note != null) {
-                Text(note, style = MaterialTheme.typography.bodySmall, color = scheme.contentSecondary, textAlign = TextAlign.End)
+                Text(
+                    note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.contentSecondary,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

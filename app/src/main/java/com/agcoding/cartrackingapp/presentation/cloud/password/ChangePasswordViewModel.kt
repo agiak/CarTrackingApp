@@ -6,11 +6,12 @@ import com.agcoding.cartrackingapp.cloud.domain.model.CloudError
 import com.agcoding.cartrackingapp.cloud.domain.model.CloudException
 import com.agcoding.cartrackingapp.cloud.domain.repository.CloudRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class ChangePasswordUiState(
     val password: String = "",

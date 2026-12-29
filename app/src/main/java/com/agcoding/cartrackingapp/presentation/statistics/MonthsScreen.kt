@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +36,9 @@ import com.agcoding.cartrackingapp.presentation.components.ScrollingChips
 import com.agcoding.cartrackingapp.presentation.components.SectionCard
 import com.agcoding.cartrackingapp.presentation.components.TransactionRow
 import com.agcoding.cartrackingapp.presentation.components.asEntryDay
+import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.consumption
+import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions

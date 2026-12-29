@@ -1,23 +1,30 @@
 package com.agcoding.cartrackingapp.presentation.statistics
 
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
 import com.agcoding.cartrackingapp.domain.model.ForecastResult
 import com.agcoding.cartrackingapp.domain.model.FuelRefill
+import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.RefillRepository
 import com.agcoding.cartrackingapp.domain.usecase.forecast.ForecastFuelCostPerKmUseCase
 import com.agcoding.cartrackingapp.domain.usecase.forecast.ForecastFuelEfficiencyUseCase
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 @HiltViewModel
 class FuelForecastViewModel @Inject constructor(
@@ -28,8 +35,8 @@ class FuelForecastViewModel @Inject constructor(
     private val settingsPreferences: SettingsPreferences
 ) : ViewModel() {
 
-    private val _forecastUiState = MutableStateFlow<List<FuelForecastUiState>>(emptyList())
-    val forecastUiState: StateFlow<List<FuelForecastUiState>> = _forecastUiState.asStateFlow()
+    private val _forecastUiState = MutableStateFlow<List<FuelForecastUiState>?>(null)
+    val forecastUiState: StateFlow<List<FuelForecastUiState>?> = _forecastUiState.asStateFlow()
 
     private val _forecastingEnabled = MutableStateFlow(true)
     val forecastingEnabled: StateFlow<Boolean> = _forecastingEnabled.asStateFlow()

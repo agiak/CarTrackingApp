@@ -2,132 +2,111 @@ package com.agcoding.cartrackingapp.presentation.editreminder
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.ExpenseRepository
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.util.parseLocalizedInt
 import com.agcoding.cartrackingapp.util.sanitizeIntInput
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import timber.log.Timber
+
+data class EditReminderState(
+    val loading: Boolean = true,
+    /** The entry was deleted while its notification was still on the phone. */
+    val missing: Boolean = false,
+    /** What it is about, and for which car. */
+    val subject: String? = null,
+    val odometer: Int = 0,
+    val date: Long? = null,
+    /** Kilometres from now, as typed. */
+    val km: String = "",
+    val dirty: Boolean = false,
+    val saving: Boolean = false,
+    val saved: Boolean = false,
+    val failed: Boolean = false,
+) {
+    val target: Int? get() = km.parseLocalizedInt()?.takeIf { it > 0 }?.let { odometer + it }
+    val isEmpty: Boolean get() = date == null && target == null
+    val isPast: Boolean get() = date?.toLocalDate()?.isBefore(LocalDate.now()) == true
+    val canSave: Boolean get() = !loading && dirty && !saving && !saved
+}
 
 @HiltViewModel
 class EditReminderViewModel @Inject constructor(
     private val expenseRepository: ExpenseRepository,
-    private val carRepository: CarRepository
+    private val carRepository: CarRepository,
 ) : ViewModel() {
 
-    private val _expenseId = MutableStateFlow(0L)
+    private val _state = MutableStateFlow(EditReminderState())
+    val state: StateFlow<EditReminderState> = _state.asStateFlow()
 
-    private val _expenseDate = MutableStateFlow<Long?>(null)
-    val expenseDate: StateFlow<Long?> = _expenseDate.asStateFlow()
+    private var expenseId = 0L
 
-    private val _reminderDate = MutableStateFlow<Long?>(null)
-    val reminderDate: StateFlow<Long?> = _reminderDate.asStateFlow()
-
-    private val _reminderMileage = MutableStateFlow("")
-    val reminderMileage: StateFlow<String> = _reminderMileage.asStateFlow()
-
-    private val _currentOdometer = MutableStateFlow(0)
-    val currentOdometer: StateFlow<Int> = _currentOdometer.asStateFlow()
-
-    private val _showDatePicker = MutableStateFlow(false)
-    val showDatePicker: StateFlow<Boolean> = _showDatePicker.asStateFlow()
-
-    private val _isSaving = MutableStateFlow(false)
-    val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
-
-    private val _isLoading = MutableStateFlow(true)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
-
-    fun loadReminder(expenseId: Long) {
-        _expenseId.value = expenseId
+    fun load(id: Long) {
+        // Once: a rotation comes back here and must not undo what was typed.
+        if (expenseId == id) return
+        expenseId = id
         viewModelScope.launch {
-            try {
-                _isLoading.value = true
-
-                expenseRepository.getExpenseById(expenseId).first()?.let { expense ->
-                    // Store expense date (when it was created)
-                    _expenseDate.value = expense.timestamp
-
-                    // Load current odometer
-                    val car = carRepository.getCarById(expense.carId).first()
-                    _currentOdometer.value = car?.currentOdometer?.toInt() ?: 0
-
-                    // Set reminder date
-                    _reminderDate.value = expense.reminderDate
-
-                    // Calculate remaining km from target mileage
-                    expense.reminderMileage?.let { targetMileage ->
-                        val remainingKm = (targetMileage - _currentOdometer.value).coerceAtLeast(0)
-                        _reminderMileage.value = remainingKm.toString()
-                    } ?: run {
-                        _reminderMileage.value = ""
-                    }
-                }
-            } finally {
-                _isLoading.value = false
+            val expense = expenseRepository.getExpenseById(id).first()
+            if (expense == null) {
+                _state.value = EditReminderState(loading = false, missing = true)
+                return@launch
             }
+            val car = carRepository.getCarById(expense.carId).first()
+            val odometer = car?.currentOdometer?.toInt() ?: 0
+            _state.value = EditReminderState(
+                loading = false,
+                subject = listOfNotNull(expense.category, car?.name).joinToString(" · "),
+                odometer = odometer,
+                date = expense.reminderDate,
+                // Already past the target leaves the field empty: a new one is
+                // what they came to write.
+                km = expense.reminderMileage?.minus(odometer)?.takeIf { it > 0 }?.toString().orEmpty(),
+            )
         }
     }
 
-    fun updateReminderMileage(value: String) {
-        _reminderMileage.value = sanitizeIntInput(value)
-    }
+    fun setDate(date: Long?) = _state.update { it.copy(date = date, dirty = true, failed = false) }
 
-    fun showDatePicker() {
-        _showDatePicker.value = true
-    }
+    fun setKm(value: String) =
+        _state.update { it.copy(km = sanitizeIntInput(value), dirty = true, failed = false) }
 
-    fun hideDatePicker() {
-        _showDatePicker.value = false
-    }
-
-    fun updateReminderDate(timestamp: Long?) {
-        _reminderDate.value = timestamp
-        hideDatePicker()
-    }
-
-    fun clearReminderDate() {
-        _reminderDate.value = null
-    }
-
-    fun saveReminder(onSuccess: () -> Unit, onError: (String) -> Unit) {
+    fun save() {
+        val now = _state.value
+        if (!now.canSave) return
+        _state.update { it.copy(saving = true, failed = false) }
         viewModelScope.launch {
             try {
-                _isSaving.value = true
-
-                expenseRepository.getExpenseById(_expenseId.value).first()?.let { expense ->
-                    // Calculate new target mileage from remaining km input
-                    val newTargetMileage = if (_reminderMileage.value.isNotBlank()) {
-                        val additionalKm = _reminderMileage.value.parseLocalizedInt()
-                        if (additionalKm != null && additionalKm > 0) {
-                            _currentOdometer.value + additionalKm
-                        } else null
-                    } else null
-
-                    // Update only reminder fields
-                    val updatedExpense = expense.copy(
-                        reminderDate = _reminderDate.value,
-                        reminderMileage = newTargetMileage,
-                        preExpiryNotificationSent = false, // Reset notification flag when reminder is edited
-                        reminderDismissed = false // Reset dismissed flag so alerts can show again
+                val expense = checkNotNull(expenseRepository.getExpenseById(expenseId).first())
+                expenseRepository.updateExpense(
+                    expense.copy(
+                        reminderDate = now.date,
+                        reminderMileage = now.target,
+                        // Setting it again is asking for it again, also after
+                        // it was said once, stopped or marked as done.
+                        reminderEnabled = true,
+                        preExpiryNotificationSent = false,
+                        reminderDismissed = false,
                     )
-
-                    expenseRepository.updateExpense(updatedExpense)
-                    onSuccess()
-                } ?: run {
-                    onError("Expense not found")
-                }
+                )
+                _state.update { it.copy(saving = false, saved = true) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                onError(e.message ?: "Failed to save reminder")
-            } finally {
-                _isSaving.value = false
+                Timber.e(e, "Reminder not saved")
+                _state.update { it.copy(saving = false, failed = true) }
             }
         }
     }
 }
-

@@ -4,12 +4,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,22 +26,26 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.CostGroup
-import com.agcoding.cartrackingapp.domain.model.toLocalDate
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
 import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
 import com.agcoding.cartrackingapp.presentation.components.TransactionRow
+import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.group
+import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.labelRes
 import com.agcoding.cartrackingapp.presentation.components.stage.StageAmount
+import com.agcoding.cartrackingapp.presentation.components.stage.StageBackBar
 import com.agcoding.cartrackingapp.presentation.components.stage.StageScreen
 import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
+import com.agcoding.cartrackingapp.presentation.navigation.StatusBarIcons
 import com.agcoding.cartrackingapp.presentation.statistics.byMonth
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.FilterSheetHost
@@ -48,6 +54,7 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.NothingInFilte
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StageFilter
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsScopeViewModel
 import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
+import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
@@ -57,7 +64,6 @@ import com.agcoding.cartrackingapp.util.appLocale
 import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.nominative
 import java.time.LocalDate
-import java.time.YearMonth
 
 enum class SortOption(val labelRes: Int) {
     DATE_NEWEST(R.string.sort_newest),
@@ -80,8 +86,10 @@ fun List<TransactionWithData>.sorted(by: SortOption): List<TransactionWithData> 
 fun TransactionsScreen(
     onEntry: (TransactionWithData) -> Unit,
     onWrite: () -> Unit,
-    onSettings: () -> Unit,
-    onAccount: () -> Unit,
+    onSettings: () -> Unit = {},
+    onAccount: () -> Unit = {},
+    /** Set when it was opened for one car and not as a tab. */
+    onBack: (() -> Unit)? = null,
     viewModel: StatsScopeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,6 +108,7 @@ fun TransactionsScreen(
         onEntry = onEntry,
         onWrite = onWrite,
         onSettings = onSettings,
+        onBack = onBack,
         onRetry = viewModel::retry,
     )
 
@@ -125,9 +134,14 @@ fun TransactionsContent(
     onEntry: (TransactionWithData) -> Unit = {},
     onWrite: () -> Unit = {},
     onSettings: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     onRetry: () -> Unit = {},
 ) {
-    val topBar = @Composable { StageTopBar(onSettings, sync) { StageTitle(stringResource(R.string.entries_title)) } }
+    if (onBack != null) StatusBarIcons(over = LocalAppColorScheme.current.stage)
+    val topBar = @Composable {
+        if (onBack != null) StageBackBar(state.carName() ?: stringResource(R.string.entries_title), onBack)
+        else StageTopBar(onSettings, sync) { StageTitle(stringResource(R.string.entries_title)) }
+    }
     val scope = when (state) {
         StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
             item { ListSkeleton(Modifier.padding(horizontal = margin)) }

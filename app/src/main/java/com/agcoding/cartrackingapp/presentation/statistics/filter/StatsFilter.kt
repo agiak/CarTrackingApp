@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.statistics.filter
 
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,8 +10,11 @@ import com.agcoding.cartrackingapp.domain.model.Trip
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.repository.TripRepository
 import com.agcoding.cartrackingapp.domain.usecase.transaction.GetAllTransactionsUseCase
+import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,11 +23,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Which cars and when. No car in [carIds] means all of them. */
 data class StatsFilter(
@@ -83,6 +87,11 @@ sealed interface StatsState {
     data object Error : StatsState
     data class Ready(val scope: StatsScope) : StatsState
 }
+
+/** The name to put on a page that counts a single car. */
+fun StatsState.carName(): String? =
+    (this as? StatsState.Ready)?.scope?.filter?.carIds?.singleOrNull()
+        ?.let { id -> scope.cars.firstOrNull { it.id == id }?.name }
 
 /**
  * Feeds a screen that counts entries.

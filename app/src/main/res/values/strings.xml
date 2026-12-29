@@ -28,13 +28,6 @@
     <string name="widget_config_voice_description">I will ask to use the microphone</string>
     <string name="widget_config_add">Place widget</string>
 
-    <!-- Quick entry -->
-    <string name="quick_entry_refill_title">Add refill</string>
-    <string name="quick_entry_expense_title">Add expense</string>
-    <string name="quick_entry_from_widget">From the home screen widget</string>
-    <string name="quick_entry_voice_prompt">Say it instead</string>
-    <string name="quick_entry_voice_filled">Filled from what you said — check it and add</string>
-
     <!-- 1x1 Widgets -->
     <string name="refill_widget_label">Add Refill</string>
     <string name="refill_widget_description">Quick shortcut to add fuel refill</string>
@@ -42,21 +35,11 @@
     <string name="expense_widget_description">Quick shortcut to add expense</string>
 
     <!-- Monthly Trends -->
-    <string name="monthly_trends_title">Monthly Trends</string>
-    <string name="sort_by_label">Sort by</string>
-    <string name="sort_order_label">Order</string>
-    <string name="filter_label">Filters</string>
-    <string name="done">Done</string>
-    <string name="sort_time">Time</string>
-    <string name="sort_cost">Cost</string>
-    <string name="sort_distance">Distance</string>
-    <string name="sort_transactions">Transactions</string>
     <string name="sort_order_ascending">Ascending</string>
     <string name="sort_order_descending">Descending</string>
 
-    <string name="filter_time_period">Time Period</string>
     <string name="filter_by_car">Filter by Car</string>
-    <string name="select_cars_to_filter">Select one or more cars to view their statistics</string>
+    <string name="select_cars_to_filter">Pick one or more cars</string>
     <string name="apply">Apply</string>
     <string name="select_all">Select all</string>
     <string name="car_filter_selected_count">%1$d of %2$d selected</string>
@@ -64,56 +47,27 @@
     <string name="all_cars">All Cars</string>
     <string name="cars_selected">%1$d cars selected</string>
 
-    <string name="no_data_available">No data available</string>
-    <string name="add_refills_or_expenses">Add some refills or expenses to see monthly trends</string>
-
     <!-- Summary card labels -->
-    <string name="summary_label_format">%1$s Summary</string>
-    <string name="total_spending">Total Spending</string>
     <string name="fuel_cost">Fuel Cost</string>
-    <string name="expenses_cost">Expenses</string>
-    <string name="total_fuel">Total Fuel</string>
-    <string name="distance_label">Distance</string>
     <string name="avg_consumption">Avg Consumption</string>
-    <string name="transactions_label">Transactions</string>
-
-    <!-- Monthly Trend item labels -->
-    <string name="refills_count_format">%1$d refills</string>
-    <string name="expenses_count_format">%1$d expenses</string>
 
     <!-- Month Details Screen -->
     <string name="month_details_title">%1$s</string>
     <string name="monthly_summary">Monthly Summary</string>
-    <string name="insights_label">Insights</string>
-    <string name="refills_label">Refills</string>
-    <string name="expenses_label">Expenses</string>
-    <string name="no_transactions_this_month">No transactions this month</string>
 
-    <string name="liters_label">Liters</string>
-    <string name="consumption_label">Consumption</string>
     <string name="average_price_per_liter">Average price per liter</string>
     <string name="cost_per_km">Cost per kilometer</string>
-    <string name="fuel_percentage_of_spending">Fuel as % of spending</string>
-    <string name="fuel_percentage_tooltip">This metric shows what percentage of your total spending (fuel + expenses) went towards fuel purchases during the selected period.</string>
-    <string name="vehicles_with_activity">Vehicles with activity</string>
-    <string name="biggest_refill">Biggest refill</string>
-    <string name="biggest_expense">Biggest expense</string>
     <string name="period_custom_range">Custom Range</string>
     <string name="information">Information</string>
-    <string name="info">Info</string>
 
     <!-- Notification Channels -->
     <string name="notification_channel_reminders">Service Reminders</string>
     <string name="notification_channel_reminders_desc">Notifications about upcoming service dates and mileage reminders</string>
-    <string name="notification_channel_updates">Caribou updates</string>
+    <string name="notification_channel_updates">Cariboo updates</string>
     <string name="notification_channel_updates_desc">Announcements and news sent to everyone with an account</string>
 
     <!-- Pre-Expiry Notifications -->
     <string name="notification_reminder_title">%s Reminder</string>
-    <string name="notification_reminder_date_message">Your %s is due tomorrow (%s)</string>
-    <string name="notification_reminder_overdue_message">Your %s is overdue! It was due on %s</string>
-    <string name="notification_reminder_mileage_message">Your %s is due soon (within %d km)</string>
-    <string name="notification_reminder_both_message">Your %s is due soon (within %d km)</string>
 
     <!-- Developer / Test Notifications -->
     <string name="dev_trigger_test_notification">Send Test Notification</string>
@@ -124,114 +78,28 @@
     <string name="dev_reset_notification_flags_desc">Clear all \"already sent\" flags so reminders can fire again (for testing)</string>
 
     <!-- Reminder Banner -->
-    <string name="reminder_banner_title">Service Reminders</string>
     <string name="reminder_banner_message">You have %d pending reminder(s)</string>
     <string name="reminder_banner_today_single">You have 1 reminder scheduled for today</string>
     <string name="reminder_banner_today_multiple">You have %d reminders scheduled for today</string>
     <string name="view_reminders">View reminders</string>
 
     <!-- Simple labels used in code -->
-    <string name="fuel">Fuel</string>
     <string name="expenses">Expenses</string>
     <string name="distance">Distance</string>
     <string name="transactions">Transactions</string>
-    <string name="view_details">View details</string>
 
     <!-- Refill History -->
-    <string name="refill_history_title">Refill History</string>
     <string name="back">Back</string>
-    <string name="sort">Sort</string>
-    <string name="most_recent">Most Recent</string>
-    <string name="oldest">Oldest</string>
-    <string name="most_expensive">Most Expensive</string>
-    <string name="least_expensive">Least Expensive</string>
-    <string name="best_consumption">Best Consumption</string>
-    <string name="worst_consumption">Worst Consumption</string>
-    <string name="no_refills_yet">No refills yet</string>
-    <string name="add_first_refill">Add your first refill to start tracking</string>
-    <string name="refills_sorted_by_format">%1$d refills • Sorted by: %2$s</string>
-
-    <!-- Onboarding Slides -->
 
     <!-- Onboarding Navigation -->
     <string name="skip">Skip</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
-    <string name="get_started">Get Started</string>
 
-    <!-- Onboarding Import Prompt -->
     <!-- Onboarding guide: four steps, in the order the user performs them -->
-    <string name="onboarding_step_car_title">Start with your car</string>
-    <string name="onboarding_step_car_desc">Add your car and type in the odometer reading it shows right now. Everything the app calculates is measured from that number.</string>
-    <string name="onboarding_step_car_bullet_1">Use the total distance (ODO), not the trip meter</string>
-    <string name="onboarding_step_car_bullet_2">Type it exactly as it reads — don\'t round it</string>
 
-    <string name="onboarding_step_refill_title">At every fill-up</string>
-    <string name="onboarding_step_refill_desc">Log the litres and what you paid, and enter what the trip meter says. Then reset the trip meter, there at the pump.</string>
-    <string name="onboarding_step_refill_bullet_1">The trip meter is the one that resets, not the total</string>
-    <string name="onboarding_step_refill_bullet_2">Reset it right after every fill-up, every time</string>
-    <string name="onboarding_step_refill_bullet_3">Forget once and that fill-up\'s consumption comes out wrong</string>
-
-    <string name="onboarding_step_costs_title">Everything else it costs</string>
-    <string name="onboarding_step_costs_desc">Service, tyres, insurance, a car wash. Put those in too and you find out what the car actually costs you, not just what the fuel costs.</string>
-    <string name="onboarding_step_costs_bullet_1">Set a reminder on anything that comes round again</string>
-    <string name="onboarding_step_costs_bullet_2">A reminder can count down in days or in kilometres</string>
-
-    <string name="onboarding_step_stats_title">Then watch it add up</string>
-    <string name="onboarding_step_stats_desc">Once a few fill-ups are in, you get your real consumption, cost per kilometre, and where the money is going.</string>
-    <string name="onboarding_step_stats_bullet_1">Two fill-ups are needed before the first consumption figure</string>
-    <string name="onboarding_step_stats_bullet_2">The more consistent you are, the truer the numbers</string>
-
-    <string name="onboarding_meter_odo">ODO</string>
-    <string name="onboarding_meter_trip">TRIP</string>
-    <string name="onboarding_meter_unit_km">km</string>
     <string name="onboarding_meter_reset">reset</string>
-    <string name="onboarding_meter_reset_hint">Hold the button on the dashboard</string>
-    <string name="onboarding_meter_use_this">Use this one</string>
-    <string name="onboarding_permissions_title">App permissions</string>
-    <string name="onboarding_theme_preview_label">Preview</string>
-    <string name="onboarding_theme_preview_car">Toyota Corolla</string>
-    <string name="onboarding_permissions_subtitle">To work properly, Caribou needs a few permissions</string>
-    <string name="onboarding_permissions_all_granted">All permissions have been granted</string>
-    <string name="onboarding_step_of_format">STEP %1$d OF %2$d</string>
-    <string name="onboarding_reminder_in_days">in 30 days</string>
-    <string name="onboarding_reminder_in_km">in 1.250 km</string>
-    <string name="onboarding_chip_service">Service</string>
-    <string name="onboarding_chip_wash">Car wash</string>
-    <string name="onboarding_chip_tyres">Tyres</string>
-    <string name="onboarding_chip_insurance">Insurance</string>
-    <string name="onboarding_theme_title">Make it yours</string>
-    <string name="onboarding_theme_subtitle">Pick the look you want. Everything changes as you tap, so you can see it before you decide.</string>
-    <string name="onboarding_theme_changeable">You can change this any time in Settings.</string>
-    <string name="onboarding_continue">Continue</string>
-    <string name="onboarding_import_title">Have you used Caribou before?</string>
-    <string name="onboarding_import_message">If you already have a backup from Caribou — a JSON or Excel/CSV file — you can import it now to restore your cars, refills and expenses.</string>
-    <string name="onboarding_import_yes">Yes, import my data</string>
-    <string name="onboarding_import_no">No, start fresh</string>
-    <string name="onboarding_import_importing_title">Importing your data…</string>
-    <string name="onboarding_import_importing_message">This may take a few moments. Please keep the app open.</string>
-    <string name="onboarding_import_success_title">You\'re all set!</string>
-    <string name="onboarding_import_success_message">Your data was imported successfully.</string>
-    <string name="onboarding_import_continue">Continue to Caribou</string>
-    <string name="onboarding_import_error_title">Import failed</string>
-    <string name="onboarding_import_try_again">Try another file</string>
-    <string name="onboarding_import_stat_cars">Vehicles</string>
-    <string name="onboarding_import_stat_refills">Refills</string>
-    <string name="onboarding_import_stat_expenses">Service &amp; expenses</string>
-    <string name="onboarding_import_stat_trips">Trips</string>
-    <string name="onboarding_import_stat_reminders">Reminders</string>
-    <string name="onboarding_import_sample_title">No backup, but data of your own?</string>
-    <string name="onboarding_import_sample_desc">Download a template, fill it in, and import it here.</string>
-    <string name="onboarding_import_sample_excel">Excel template</string>
-    <string name="onboarding_import_sample_json">JSON sample</string>
-    <string name="onboarding_import_sample_saved">Saved to your Downloads folder.</string>
     <string name="onboarding_import_percent">%1$d%%</string>
-    <string name="onboarding_import_step_reading">Opening the file…</string>
-    <string name="onboarding_import_step_cars">Reading cars…</string>
-    <string name="onboarding_import_step_refills">Reading refills…</string>
-    <string name="onboarding_import_step_expenses">Reading expenses…</string>
-    <string name="onboarding_import_step_trips">Reading trips…</string>
-    <string name="onboarding_import_step_finishing">Almost done…</string>
 
     <!-- Permissions -->
     <string name="permission_location_title">Location</string>
@@ -240,9 +108,7 @@
     <string name="permission_notifications_desc">Reminds you about service, insurance and MOT before they are due</string>
     <string name="permission_microphone_title">Microphone</string>
     <string name="permission_microphone_desc">Say the refill instead of typing it, from the widget too</string>
-    <string name="granted">Granted</string>
     <string name="not_granted">Not granted</string>
-    <string name="permission_used_in">Used in</string>
     <!-- Features that use each permission -->
     <string name="permission_location_feature_refill_location">Saving the gas station location when you log a refill</string>
     <string name="permission_location_feature_widget">Quick-add refills from the home screen widget</string>
@@ -267,141 +133,48 @@
     <string name="estimated_cost">~%1$s per voice entry</string>
 
     <!-- Settings Dialogs & Buttons -->
-    <string name="import_data_title">Import Data</string>
-    <string name="import_data_confirm">Importing data will replace all existing data. This action cannot be undone. Are you sure you want to continue?</string>
-    <string name="import_formats_supported">Accepted: .json backup, .xlsx or .csv spreadsheet</string>
-    <string name="import_action">Import</string>
     <string name="cancel">Cancel</string>
-    <string name="clear_all_data_title">Clear All Data</string>
-    <string name="clear_all_data_confirm">Every car, refill, expense, trip and attachment on this phone is deleted. This cannot be undone — export a backup first if you want to keep them.</string>
-    <string name="clear">Clear</string>
     <string name="settings">Settings</string>
     <string name="notifications_enabled">Notifications enabled!</string>
     <string name="permission_denied">Permission denied</string>
-    <string name="data_exported_to">Data exported to: %1$s</string>
-    <string name="export_failed">Export failed: %1$s</string>
-    <string name="import_failed">Import failed: %1$s</string>
-    <string name="sample_data_generated">Sample data generated successfully!</string>
+    <string name="sample_data_generated">Sample data added</string>
 
     <!-- Settings Cards & Items -->
     <string name="appearance_dark_mode">Dark Mode</string>
     <string name="appearance_light_theme_active">Light theme active</string>
     <string name="language_choose">Choose your preferred language</string>
-    <string name="preferences_notifications">Notifications</string>
     <string name="preferences_units">Units</string>
-    <string name="data_storage_app_storage">App Storage</string>
-    <string name="data_storage_app_data">App Data</string>
-    <string name="data_storage_cache">Cache</string>
     <string name="export">Export</string>
     <string name="view_app_guide">View App Guide</string>
     <string name="learn_how_to_use">Learn how to use the app</string>
     <string name="about">About</string>
-    <string name="version">Version</string>
     <string name="storage_mode">Storage Mode</string>
-    <string name="offline_first">Offline-first</string>
-    <!-- Replaces "Offline-first" once there is an account: the data no longer
-         only lives on this phone, and the About row should not keep saying it does. -->
-    <string name="online_mode">Online</string>
-    <string name="tab_profile_cd">Profile</string>
-    <string name="tab_notifications_cd">Notifications</string>
-    <string name="settings_last_data_modification">Last data change</string>
-    <string name="never">Never</string>
-
     <!-- Car Details Screen -->
     <string name="car_details_title">Car Details</string>
     <string name="more">More</string>
-    <string name="edit_car">Edit Car</string>
-    <string name="delete_car">Delete Car</string>
-    <string name="delete_car_confirm">Are you sure you want to delete this car? All refill records will also be deleted.</string>
     <string name="delete">Delete</string>
     <string name="add_expense">Expense</string>
-    <string name="add_refill">Refill</string>
     <string name="not_available">N/A</string>
-    <string name="total_cost">Total Cost</string>
-    <string name="total_distance">Total Distance</string>
-    <string name="odometer">Odometer</string>
-    <string name="cost_per_kilometer">Cost per Kilometer</string>
-    <string name="extra_information">Extra Information</string>
-    <string name="add_extra_information">Add Extra Information</string>
-    <string name="add_extra_information_desc">Add tires, insurance, KTEO, service dates, and more</string>
-    <string name="add_info">Add info</string>
-    <string name="insurance_expiration">Insurance Expiration</string>
-    <string name="kteo_expiration">KTEO Expiration</string>
-    <string name="emissions_card_expiration">Emissions Card Expiration</string>
-    <string name="road_tax_amount">Road Tax Amount</string>
-    <string name="road_tax_due_date">Road Tax Due Date</string>
-    <string name="last_service">Last Service</string>
-    <string name="last_tire_change">Last Tire Change</string>
-    <string name="tire_brand_model">Tire Brand / Model</string>
-    <string name="tire_dimensions">Tire Dimensions</string>
-    <string name="car_chip_kteo">KTEO</string>
-    <string name="car_chip_insurance">Insurance</string>
-    <string name="car_chip_emissions">Emissions</string>
-    <string name="car_chip_road_tax">Road tax</string>
-    <string name="car_chip_tyres">Tyres</string>
-    <string name="tire_installation_date">Tire Installation Date</string>
-    <string name="tyre_size_legacy">Tyre Size (Legacy)</string>
-    <string name="recent_expenses">Recent Expenses</string>
 
-    <!-- Settings Screen (UI text) -->
-    <string name="settings_section_appearance">APPEARANCE</string>
-    <string name="settings_section_language">LANGUAGE</string>
-    <string name="settings_section_preferences">PREFERENCES</string>
-    <string name="settings_section_data_storage">DATA &amp; STORAGE</string>
     <!-- The brand name. Not translated: it is a name, not a word. -->
     <string name="splash_wordmark" translatable="false">Cariboo</string>
     <string name="splash_tagline">Fuel &amp; car expenses</string>
-    <string name="auto_backup_downloads">Keep a backup in Downloads</string>
-    <string name="auto_backup_downloads_on">A spreadsheet in Downloads is kept up to date with every change.</string>
-    <string name="auto_backup_downloads_off">New changes are not written to Downloads. A file already there stays as it is.</string>
-    <string name="auto_backup_downloads_signed_out">Always on while you are signed out: this file is your only backup.</string>
-    <string name="settings_section_help_about">HELP &amp; ABOUT</string>
     <string name="settings_section_developer_options">DEVELOPER OPTIONS</string>
-    <string name="settings_section_general">General</string>
-    <string name="settings_section_data">Data</string>
-    <string name="settings_section_privacy">Privacy</string>
-    <string name="theme_name_system">System</string>
-    <string name="theme_name_light">Light</string>
-    <string name="theme_name_dark">Dark</string>
 
     <!-- Settings Groups Navigation -->
-    <string name="settings_group_appearance_title">Appearance &amp; Localization</string>
     <string name="settings_group_appearance_subtitle">Theme, colors, and language</string>
-    <string name="settings_group_data_storage_title">Data &amp; Storage</string>
-    <string name="settings_group_data_storage_subtitle">Backup, import, and export</string>
-    <string name="settings_group_expense_categories_title">Expense Categories</string>
-    <string name="settings_group_expense_categories_subtitle">Manage expense types</string>
-    <string name="settings_group_help_about_title">Notifications &amp; Help</string>
-    <string name="settings_group_help_about_subtitle">Service reminders, guide, and version</string>
-    <string name="settings_group_permissions_title">Permissions</string>
-    <string name="settings_group_permissions_subtitle">Location, notifications &amp; microphone</string>
     <string name="settings_group_developer_title">Developer Options</string>
-    <string name="settings_group_developer_subtitle">Debug tools and features</string>
 
     <string name="settings_following_system">Following system</string>
     <string name="settings_dark_theme_active">Dark theme active</string>
 
     <!-- Color Palette Settings -->
-    <string name="color_palette_title">Color Palette</string>
-    <string name="color_palette_wallpaper_colors">Wallpaper colors</string>
-    <string name="color_palette_other_colors">Other colors</string>
-    <string name="color_palette_choose_description">Choose any color for your icons, clock, and more</string>
     <string name="color_palette_system">System Colors</string>
     <string name="color_palette_default_blue">Default Blue</string>
     <string name="color_palette_sunset_orange">Sunset Orange</string>
     <string name="color_palette_forest_green">Forest Green</string>
     <string name="color_palette_royal_purple">Royal Purple</string>
     <string name="color_palette_ocean_teal">Ocean Teal</string>
-
-    <string name="settings_notifications_enabled">Enabled</string>
-    <string name="settings_notifications_disabled">Disabled</string>
-
-    <string name="settings_backup_transfer_title">Backup &amp; Transfer</string>
-    <string name="settings_backup_transfer_desc">Export saves your data as a file in Downloads. Use it to back up your data or transfer it to another device. Import restores data from a previously exported file.</string>
-    <string name="settings_import_replaces_data_warning">⚠️ Import replaces all existing data</string>
-
-    <string name="settings_exporting">Exporting…</string>
-    <string name="settings_importing">Importing…</string>
 
     <string name="settings_debug_mode">Debug Mode</string>
     <string name="settings_debug_tools_desc">Development tools for testing</string>
@@ -414,116 +187,24 @@
     <!-- Storage summary -->
     <string name="settings_storage_used_format">%1$s used</string>
 
-    <!-- Expense History Screen -->
-    <string name="expense_history_title">Expense History</string>
-    <string name="expense_sort_most_recent">Most Recent</string>
-    <string name="expense_sort_oldest">Oldest</string>
-    <string name="expense_sort_most_expensive">Most Expensive</string>
-    <string name="expense_sort_cheapest">Cheapest</string>
-    <string name="sorted_by_format">Sorted by: %1$s</string>
-    <string name="all">All</string>
-    <string name="no_expenses_yet">No expenses yet</string>
-    <string name="no_expenses_in_category_format">No expenses in category: %1$s</string>
-    <string name="show_all_expenses">Show all expenses</string>
-
     <!-- Additional strings -->
     <string name="settings_app_language">App Language</string>
-    <string name="settings_view_app_guide">View App Guide</string>
-    <string name="settings_learn_how_to_use_the_app">Learn how to use the app</string>
-    <string name="settings_about">About</string>
 
     <!-- Edit Car -->
-    <string name="edit_car_title">Edit Car</string>
-    <string name="edit_car_section_basic_information">Basic Information</string>
-    <string name="edit_car_section_insurance_information">Insurance Information</string>
-    <string name="edit_car_section_legal_compliance">Legal &amp; Compliance</string>
-    <string name="edit_car_section_maintenance_history">Maintenance History</string>
-    <string name="edit_car_section_tires_information">Tires Information</string>
-
-    <string name="edit_car_field_car_name">Car Name</string>
-    <string name="edit_car_placeholder_car_name">e.g., Toyota Corolla</string>
-
-    <string name="edit_car_field_license_plate">License Plate</string>
-    <string name="edit_car_placeholder_license_plate">e.g., ABC-1234</string>
-
-    <string name="edit_car_field_current_odometer_km">Current Odometer (km)</string>
-    <string name="edit_car_placeholder_odometer">e.g., 45000</string>
-
-    <string name="edit_car_field_insurance_expiration_date">Insurance Expiration Date</string>
-    <string name="edit_car_field_kteo_expiration_date">KTEO Expiration Date</string>
-    <string name="edit_car_field_emissions_card_expiration">Emissions Card Expiration</string>
-
-    <string name="edit_car_field_road_tax_amount_eur">Road Tax Amount (€)</string>
-    <string name="edit_car_placeholder_road_tax_amount">e.g., 120.00</string>
-
-    <string name="edit_car_field_road_tax_due_date">Road Tax Due Date</string>
-
-    <string name="edit_car_field_last_service_date">Last Service Date</string>
-    <string name="edit_car_field_last_tire_change_date">Last Tire Change Date</string>
-
-    <string name="edit_car_field_tire_brand_model">Tire Brand / Model</string>
-    <string name="edit_car_placeholder_tire_brand_model">e.g., Michelin Pilot Sport 4</string>
-
-    <string name="edit_car_field_tire_dimensions">Tire Dimensions</string>
-    <string name="edit_car_placeholder_tire_dimensions">e.g., 205/55 R16</string>
-
-    <string name="edit_car_field_tire_installation_date">Tire Installation Date</string>
-
-    <string name="edit_car_placeholder_select_date">Select date</string>
-    <string name="edit_car_cd_select_date">Select date</string>
 
     <string name="ok_label">OK</string>
     <string name="save_label">Save</string>
 
     <!-- Distance Graph -->
-    <string name="distance_graph_title">Distance Traveled</string>
-    <string name="distance_graph_subtitle">Track your total kilometers driven</string>
-    <string name="distance_graph_total_distance_label">Total Distance</string>
-    <string name="distance_graph_average_label">Average</string>
-    <string name="distance_graph_longest_trip_label">Longest Trip</string>
-    <string name="distance_graph_shortest_trip_label">Shortest Trip</string>
-    <string name="distance_graph_monthly_distance_title">Monthly Distance</string>
     <string name="distance_graph_by_month">by month</string>
-    <string name="distance_graph_recent_trips_title">Recent Trips</string>
     <string name="distance_graph_select_period_title">Select Period</string>
-
-    <string name="distance_graph_km_format">%1$s km</string>
-    <string name="distance_graph_liters_format">%1$s L</string>
-    <string name="distance_graph_total_trips_format">%1$d total</string>
-
-    <string name="distance_graph_no_trips_title">No trips recorded yet</string>
-    <string name="distance_graph_no_trips_desc">Add refills to start tracking your distance</string>
-
-    <string name="distance_graph_trip_date_format">MMM d, yyyy</string>
 
     <!-- Generic -->
     <string name="action_retry">Retry</string>
     <string name="cd_navigate_up">Navigate up</string>
-    <string name="error_title">Error</string>
-    <string name="retry">Retry</string>
 
     <!-- Car List Screen -->
-    <string name="car_list_title">My Cars</string>
-    <string name="car_list_add_car">Add Car</string>
-    <string name="car_list_no_cars_title">No cars added yet</string>
-    <string name="car_list_no_cars_desc">Add your first car to start tracking fuel expenses</string>
     <string name="car_list_add_car_cd">Add car</string>
-    <string name="car_list_meta_tracked">%1$s km tracked</string>
-    <plurals name="car_list_vehicles_count">
-        <item quantity="one">%1$d vehicle</item>
-        <item quantity="other">%1$d vehicles</item>
-    </plurals>
-
-    <!-- Add Car Dialog -->
-    <string name="add_car_title">Add New Car</string>
-    <string name="add_car_later_hint">Tyres, KTEO and other details can be added later.</string>
-    <string name="add_car_action">Add</string>
-    <string name="add_car_field_name">Car Name</string>
-    <string name="add_car_field_license_plate">License Plate</string>
-    <string name="add_car_field_odometer">Current Odometer (km)</string>
-    <string name="add_car_placeholder_name">e.g., Toyota Corolla</string>
-    <string name="add_car_placeholder_license_plate">e.g., ABC-1234</string>
-    <string name="add_car_placeholder_odometer">e.g., 45000</string>
 
     <!-- Car Card -->
     <string name="car_card_add_refill_cd">Add refill</string>
@@ -532,198 +213,75 @@
     <string name="car_card_service">Service</string>
     <string name="car_card_odometer">Odometer</string>
     <string name="car_card_total_cost">Total Cost</string>
-    <string name="car_card_distance">Distance</string>
     <string name="car_card_avg_consumption">Avg. Consumption</string>
     <string name="car_card_cost_per_km">Cost / km</string>
     <string name="car_card_km_format">%1$s km</string>
     <string name="car_card_currency_eur_format">%1$s €</string>
     <string name="car_card_consumption_format">%1$s L/100km</string>
 
-    <!-- Expandable FAB Menu -->
-    <string name="fab_menu_open">Open menu</string>
-    <string name="fab_menu_close">Close menu</string>
-    <string name="fab_menu_expense">Expense</string>
-    <string name="fab_menu_refill">Refill</string>
-
     <!-- Add Expense Bottom Sheet -->
     <string name="add_expense_title">Add Expense</string>
     <string name="close">Close</string>
-    <string name="expense_category">Category</string>
     <string name="expense_category_hint">Select or type a category</string>
-    <string name="expense_show_categories">Show categories</string>
-    <string name="expense_amount_eur">Amount (€)</string>
-    <string name="expense_amount_label">Amount</string>
-    <string name="expense_notes_optional">Notes (optional)</string>
-    <string name="expense_notes_hint">Add any notes...</string>
-    <string name="save_expense">Save Expense</string>
-    <string name="pick_date">Pick date</string>
     <string name="date_format_dd_mmm_yyyy">dd MMM yyyy</string>
 
-    <!-- Service Reminder -->
-    <string name="service_reminder">Service Reminder</string>
-    <string name="service_reminder_description">Set a reminder for the next service</string>
-    <string name="reminder_date">Reminder Date</string>
-    <string name="reminder_date_hint">Select future date</string>
-    <string name="reminder_mileage">Remind After (km)</string>
-    <string name="reminder_mileage_hint">e.g., 10000 (additional km)</string>
-    <string name="reminder_optional_note">You can set one or both reminder criteria</string>
-
-    <!-- Edit Expense Screen -->
-    <string name="edit_expense_title">Edit Expense</string>
-    <string name="amount_placeholder">0.00</string>
-    <string name="expense_details_hint">Add details about this expense...</string>
-    <string name="save_changes">Save Changes</string>
-
     <!-- Edit Refill Screen -->
-    <string name="edit_refill_title">Edit Refill</string>
-    <string name="edit_discard">Discard</string>
-    <string name="edit_save_changes">Save changes</string>
-    <string name="edit_refill_previous_odometer">Previous refill: %1$s km</string>
-    <string name="edit_refill_odometer_mismatch">Expected %1$s km from the trip distance</string>
-    <string name="edit_expense_category_locked">To change the category, delete this expense and add a new one.</string>
-    <string name="amount_paid_eur">Amount Paid (€)</string>
-    <string name="amount_paid_hint">e.g., 65.50</string>
-    <string name="liters_added">Liters Added</string>
-    <string name="liters_added_hint">e.g., 45.5</string>
-    <string name="trip_distance_km">Trip Distance (km)</string>
-    <string name="trip_distance_hint">e.g., 550</string>
-    <string name="trip_distance_supporting">Distance driven since last refill</string>
-    <string name="calculated_odometer">Calculated odometer: %1$s km</string>
-    <string name="check_actual_odometer">Check your car\'s dashboard and round if needed to match the actual odometer value</string>
-    <string name="odometer_reading_km">Odometer Reading (km)</string>
-    <string name="odometer_reading_hint">e.g., 15000</string>
-    <string name="select_date">Select date</string>
-    <string name="location">Location</string>
     <string name="location_captured">Location captured</string>
-    <string name="no_location">No location</string>
-    <string name="update">Update</string>
-    <string name="refill_location_name_label">Location name</string>
-    <string name="refill_location_name_hint">e.g. Shell, Kifisias Ave.</string>
-    <string name="location_detecting">Detecting location…</string>
-    <string name="calculated">Calculated</string>
     <string name="price_per_liter_format">Price per liter: %1$s €</string>
     <string name="fuel_consumption_format">Fuel consumption: %1$s L/100km</string>
 
-    <!-- Edit Car Dialog (legacy) -->
-    <string name="edit_car_details_title">Edit Car Details</string>
-    <string name="basic_information">Basic Information</string>
-    <string name="tyre_size_optional">Tyre Size (optional)</string>
-    <string name="tyre_size_hint">e.g., 205/55 R16</string>
-    <string name="license_expiration_optional">License Expiration (optional)</string>
-    <string name="license_expiration_hint">e.g., 31/12/2026</string>
-    <string name="kteo_expiration_date">KTEO Expiration Date</string>
-
-    <!-- Common Labels -->
-    <string name="date">Date</string>
-
     <!-- Refill Details -->
-    <string name="refill_details_title">Refill Details</string>
-    <string name="refill_details_fuel_refill">Fuel refill</string>
-    <string name="refill_details_consumption_under">%1$s%% under average</string>
-    <string name="refill_details_consumption_over">%1$s%% over average</string>
-    <string name="refill_details_consumption_on_par">Matches the car average</string>
-    <string name="unknown_car">Unknown Car</string>
     <string name="total_amount_paid">Total Amount Paid</string>
-    <string name="metric_fuel_volume">Fuel Volume</string>
-    <string name="metric_price_per_liter">Price per Liter</string>
-    <string name="metric_trip_distance">Trip Distance</string>
-    <string name="metric_consumption">Consumption</string>
-    <string name="additional_information">Additional Information</string>
-    <string name="date_time">Date &amp; Time</string>
-    <string name="location_label">Location</string>
-    <string name="location_lat_lng_format">Lat: %1$.6f, Lng: %2$.6f</string>
-    <string name="cost_analysis">Cost Analysis</string>
-    <string name="cost_per_kilometer_label">Cost per kilometer:</string>
-    <string name="fuel_efficiency_label">Fuel efficiency:</string>
-    <string name="total_liters_label">Total liters:</string>
 
     <!-- Expense Details -->
-    <string name="expense_details_title">Expense Details</string>
-    <string name="expense_details_car">Car</string>
     <string name="edit">Edit</string>
     <string name="delete_expense_title">Delete Expense</string>
-    <string name="delete_expense_confirm">Are you sure you want to delete this expense?</string>
-    <string name="notes">Notes</string>
+    <string name="delete_expense_confirm">You can bring it back from the trash.</string>
 
     <!-- Refill Delete Dialog -->
     <string name="delete_refill_title">Delete Refill</string>
-    <string name="delete_refill_confirm">Are you sure you want to delete this refill?</string>
+    <string name="delete_refill_confirm">You can bring it back from the trash.</string>
 
     <!-- Add Refill Bottom Sheet -->
     <string name="add_fuel_refill_title">Add Fuel Refill</string>
-    <string name="save_refill">Save Refill</string>
     <string name="refill_odometer_hint">Previous: %d km</string>
 
     <!-- Voice Entry -->
     <string name="voice_entry">Voice Entry</string>
-    <string name="voice_entry_button">Use voice</string>
     <string name="voice_initializing">Initializing…</string>
     <string name="voice_listening">I am listening</string>
-    <string name="voice_stop">Stop</string>
-    <string name="voice_stop_recording">Stop</string>
     <string name="voice_processing">One moment</string>
     <string name="voice_parsed_success">Voice data parsed!</string>
-    <string name="voice_error">Voice Error</string>
     <string name="voice_tap_to_speak">Tap to speak</string>
-    <string name="voice_speak_refill_data">Speak naturally:\n"thirty five euros, twenty five liters, three eighty four kilometers"</string>
+    <string name="voice_speak_refill_data">Speak naturally: "thirty-five euros, twenty-five litres, four hundred kilometres"</string>
     <string name="voice_speak_naturally">Speak naturally and clearly</string>
-    <string name="voice_tap_stop_when_finished">Tap ’Stop’ when finished</string>
+    <string name="voice_tap_stop_when_finished">Tap Stop when you are done</string>
     <string name="voice_all_fields_captured">Got everything — finishing…</string>
     <string name="voice_field_cost">Cost</string>
     <string name="voice_field_liters">Liters</string>
     <string name="voice_field_distance">Distance</string>
 
-    <!-- Voice Confirmation -->
-    <string name="voice_parsed_title">I understood:</string>
-    <string name="voice_confirm_data">Confirm Data</string>
-    <string name="voice_edit_manually">Edit Manually</string>
-    <string name="voice_retry">Try Again</string>
-    <string name="voice_cancel">Cancel</string>
-    <string name="voice_low_confidence_warning">⚠ Low confidence - Please verify the values</string>
-    <string name="voice_missing_fields">Missing: %1$s</string>
-
     <!-- Voice Errors -->
     <string name="voice_error_no_speech">No speech detected. Speak more clearly or move closer to the microphone.</string>
-    <string name="voice_error_permission">Microphone permission required for voice entry</string>
     <string name="voice_error_not_available">Speech recognition not available on this device</string>
     <string name="voice_error_network">Network error. Using local parsing.</string>
     <string name="voice_error_parse_failed">Could not understand. Speak more slowly or enter manually.</string>
 
     <!-- Voice Parsed Fields -->
-    <string name="voice_parsed_cost">Cost: %1$s</string>
-    <string name="voice_parsed_liters">Liters: %1$s</string>
-    <string name="voice_parsed_distance">Distance: %1$s</string>
     <string name="voice_parsed_odometer">Odometer: %1$s</string>
 
     <!-- Expense History (entries moved to line ~201) -->
-
-    <plurals name="expenses_count">
-        <item quantity="one">%1$d expense</item>
-        <item quantity="other">%1$d expenses</item>
-    </plurals>
-
-    <plurals name="expense_lowercase_count">
-        <item quantity="one">%1$d expense</item>
-        <item quantity="other">%1$d expenses</item>
-    </plurals>
 
     <plurals name="refills_count">
         <item quantity="one">%1$d refill</item>
         <item quantity="other">%1$d refills</item>
     </plurals>
 
-    <!-- Date formats -->
-    <string name="date_format_full">EEEE, MMMM d, yyyy</string>
-    <string name="date_format_full_with_time">EEEE, MMMM d, yyyy, h:mm a</string>
-    <string name="date_format_dd_mm_yyyy">dd/MM/yyyy</string>
-
     <!-- Value formats -->
     <string name="currency_eur_format">%1$s €</string>
     <string name="liters_format">%1$s L</string>
     <string name="kilometers_format">%1$s km</string>
-    <string name="consumption_l_per_100km_format">%1$s L/100km</string>
     <string name="cost_per_km_format">%1$s €/km</string>
-    <string name="km_per_l_format">%1$s km/L</string>
 
     <!-- Refill History formatting -->
     <string name="refill_history_details_format">%1$s L • %2$s €/L • %3$s km • %4$s L/100km</string>
@@ -738,7 +296,6 @@
 
     <!-- Date formats (UI) -->
     <string name="date_format_mmm_d_yyyy">MMM d, yyyy</string>
-    <string name="date_format_month_year">MMMM yyyy</string>
     <string name="date_format_dd_mmm_hh_mm">dd MMM, HH:mm</string>
 
     <!-- Language labels -->
@@ -746,32 +303,17 @@
     <string name="language_greek">Ελληνικά (Greek)</string>
 
     <!-- Statistics Screen -->
-    <string name="statistics">Statistics</string>
-    <string name="statistics_no_data_desc">Add cars and refills to see your statistics</string>
-    <string name="overall_summary">Overall Summary</string>
-    <string name="per_car_breakdown">Per-Car Breakdown</string>
-    <string name="monthly_trends">Monthly Trends</string>
-    <string name="see_all">See All</string>
-    <string name="view_all_months_format">View All %1$d Months</string>
     <string name="insights">Insights</string>
     <string name="fuel_plus_expenses">Fuel + Expenses</string>
-    <string name="total_refills">Total Refills</string>
     <string name="cost_breakdown">Cost Breakdown</string>
     <string name="expenses_overview">Expenses Overview</string>
-    <string name="service">Service</string>
-    <string name="other">Other</string>
     <string name="total_cost_divide_distance">Total cost ÷ Distance</string>
-    <string name="service_expenses">Service Expenses</string>
-    <string name="other_expenses">Other Expenses</string>
-    <string name="fuel_label_format">Fuel: %1$s €</string>
-    <string name="expenses_label_format">Expenses: %1$s €</string>
     <string name="refill_count_format">%1$d refill</string>
     <string name="average_cost_per_refill">Average cost per refill:</string>
     <string name="average_liters_per_refill">Average liters per refill:</string>
     <string name="cost_per_km_label">Cost per km:</string>
     <string name="services_count_format">Services:</string>
     <string name="others_count_format">Others:</string>
-    <string name="total_cost_label">Total Cost:</string>
     <string name="service_label">Service:</string>
     <string name="other_label">Other:</string>
     <string name="cost_per_km_short">Cost/km:</string>
@@ -782,24 +324,12 @@
     <string name="nav_cars">Car</string>
     <string name="nav_transactions">Entries</string>
     <string name="nav_statistics">Statistics</string>
-    <string name="nav_settings">Settings</string>
 
     <!-- Transactions Screen -->
-    <string name="transaction_type">Transaction Type</string>
-    <string name="filter_transactions">Filter Transactions</string>
-    <string name="no_transactions_found">No transactions found</string>
-    <string name="no_transactions_yet">No transactions yet</string>
-    <string name="sort_by">Sort By</string>
-    <string name="sort_date_newest">Date: Newest First</string>
-    <string name="sort_date_oldest">Date: Oldest First</string>
-    <string name="sort_cost_highest">Cost: Highest First</string>
-    <string name="sort_cost_lowest">Cost: Lowest First</string>
-    <string name="filter">Filter</string>
     <string name="refill">Refill</string>
     <string name="expense">Expense</string>
 
     <!-- Filter Chips -->
-    <string name="remove_filter">Remove filter</string>
     <string name="clear_all">Clear all</string>
 
     <!-- Expense Categories -->
@@ -820,113 +350,35 @@
     <string name="custom_category_placeholder">e.g., Paint job, Detailing</string>
 
     <!-- Car Details Screen -->
-    <string name="current_odometer">Current Odometer</string>
     <string name="avg_consumption_short">Avg\nConsumption</string>
-    <string name="refills">Refills</string>
-    <string name="services">Services</string>
-
-    <!-- Refills Graph Screen -->
-    <string name="refills_graph_title">Total Refills Analysis</string>
-    <string name="refills_graph_subtitle">Track your refilling patterns over time</string>
-    <string name="total_refills_label">Total Refills</string>
-    <string name="average_per_month">Average/Month</string>
-    <string name="highest_month">Highest Month</string>
-    <string name="lowest_month">Lowest Month</string>
-    <string name="avg_liters_per_refill">Avg Liters/Refill</string>
-    <string name="monthly_refills_trend">Monthly Refills Trend</string>
-    <string name="recent_refills">Recent Refills</string>
-    <string name="refills_format">%d refills</string>
-    <string name="items_format">%d items</string>
-    <string name="no_refill_data">No refill data available</string>
-    <string name="add_refills_to_see_trends">Add refills to see trends</string>
 
     <!-- Cost Graph Screen -->
-    <string name="cost_graph_title">Total Cost Analysis</string>
-    <string name="cost_graph_subtitle">Track your spending over time</string>
-    <string name="average_monthly_cost">Average/Month</string>
-    <string name="highest_month_cost">Highest Month</string>
-    <string name="lowest_month_cost">Lowest Month</string>
-    <string name="total_expenses_count">Total Expenses</string>
-    <string name="monthly_cost_trend">Monthly Cost Trend</string>
-    <string name="cost_breakdown_label">Cost Breakdown</string>
-    <string name="no_cost_data">No cost data available</string>
-    <string name="add_refills_expenses_cost_trends">Add refills or expenses to see cost trends</string>
     <string name="fuel_category">Fuel</string>
     <string name="service_category">Service</string>
     <string name="other_category">Other</string>
     <string name="average_cost_subtitle">Average cost</string>
 
-    <!-- Common -->
-    <string name="select_time_period">Select Time Period</string>
-    <string name="error_loading_data">Error loading data</string>
-
-    <!-- Consumption Graph Screen -->
-    <string name="consumption_graph_title">Fuel Consumption</string>
-    <string name="consumption_graph_subtitle">Track your consumption over time</string>
-    <string name="average_label">Average</string>
-    <string name="trend_label">Trend</string>
-    <string name="best_label">Best</string>
-    <string name="worst_label">Worst</string>
-    <string name="consumption_history">Consumption History</string>
-    <string name="all_refills_format">All Refills (%d)</string>
-    <string name="trend_improving">Improving</string>
-    <string name="trend_worsening">Worsening</string>
-    <string name="trend_stable">Stable</string>
-    <string name="not_enough_data">Not enough data yet</string>
-    <string name="add_two_refills_for_trends">Add at least 2 refills to see trends</string>
-
-    <!-- Settings - Notification Permission -->
-    <string name="notification_permission_denied_helper">Permission denied. Enable notifications in app settings.</string>
-    <string name="open_settings">Open Settings</string>
-
     <!-- Error Messages -->
-    <string name="error_database">Database error. Please try again.</string>
-    <string name="error_http">Server error (code %1$d)</string>
-    <string name="error_no_internet">No internet connection</string>
-    <string name="error_not_found">Not found</string>
     <string name="error_permission">Permission required: %s</string>
-    <string name="error_server">Server error. Please try again.</string>
-    <string name="error_timeout">Request timed out</string>
-    <string name="error_unauthorized">Unauthorized. Please sign in again.</string>
-    <string name="error_unknown">An unexpected error occurred</string>
 
     <!-- Expense Categories Management -->
-    <string name="manage_expense_categories">Manage Expense Categories</string>
-    <string name="add_category">Add Category</string>
-    <string name="delete_category">Delete Category</string>
-    <string name="toggle_quick_pick">Toggle quick pick</string>
     <string name="more_categories">More…</string>
-    <string name="delete_category_confirm">Delete "%s"? This will not affect existing expenses.</string>
-    <string name="category_name">Category Name</string>
-    <string name="category_name_placeholder">e.g., Windshield Replacement</string>
-    <string name="predefined_categories">Predefined Categories</string>
-    <string name="custom_categories">Custom Categories</string>
-    <string name="no_custom_categories_yet">No custom categories yet</string>
-    <string name="tap_plus_to_add_category">Tap + to add a new category</string>
-    <string name="expense_categories_info_title">About Categories</string>
-    <string name="expense_categories_info_desc">Add custom categories to track specific expenses. Deleting a category won\'t affect your existing expenses.</string>
     <string name="settings_section_customization">Customization</string>
-    <string name="customization_expense_categories">Expense Categories</string>
-    <string name="customization_expense_categories_desc">Manage your expense categories</string>
-    <string name="add">Add</string>
 
     <!-- Incomplete Information Banner -->
-    <string name="complete_car_information">Complete Your Car Information</string>
     <string name="complete_car_information_desc">Add details about your car to get better insights and tracking.</string>
-    <string name="missing_fields_label">Missing: Make, Model, Year, Color, Engine Size, Fuel Type</string>
-    <string name="and_more_fields">and %d more fields</string>
     <string name="add_information">Add Information</string>
 
     <!-- Refill Validation Errors -->
     <string name="error_liters_invalid">Liters must be a valid number</string>
     <string name="error_liters_positive">Liters must be greater than 0</string>
     <string name="error_liters_too_small">Liters seems too small. Minimum is %s L</string>
-    <string name="error_liters_too_high">Liters seems too high (max %s L). Please verify.</string>
+    <string name="error_liters_too_high">These litres look too many (up to %s L). Check them.</string>
     <string name="error_cost_invalid">Cost must be a valid number</string>
     <string name="error_cost_positive">Cost must be greater than 0</string>
     <string name="error_amount_negative">Amount cannot be negative</string>
     <string name="error_cost_too_small">Cost seems too small</string>
-    <string name="error_cost_too_high">Cost seems very high. Please verify.</string>
+    <string name="error_cost_too_high">The amount looks too high. Check it.</string>
     <string name="error_odometer_invalid">Odometer must be a valid number</string>
     <string name="error_odometer_negative">Odometer cannot be negative</string>
     <string name="error_odometer_unrealistic">Odometer value seems unrealistic</string>
@@ -935,76 +387,23 @@
     <string name="error_distance_positive">Distance must be greater than 0</string>
     <string name="error_distance_zero">Distance must be greater than 0. Please enter a higher odometer reading.</string>
     <string name="error_distance_too_high">Up to 2,000 km. This looks like the odometer, not the trip.</string>
-    <string name="error_consumption_too_low">Consumption of %1$s L/100km seems unusually low. Please verify.</string>
-    <string name="error_consumption_too_high">Consumption of %1$s L/100km seems unusually high. Please verify.</string>
 
     <!-- Spreadsheet Import Feature -->
-    <string name="settings_section_spreadsheet_import">Spreadsheet Import</string>
-    <string name="spreadsheet_import_title">Import from Excel/CSV</string>
     <string name="spreadsheet_import_description">Import cars, refills, expenses, and trips from an Excel (.xlsx) or CSV file. This adds new data without replacing existing records.</string>
-    <string name="spreadsheet_import_how_to_title">How to use</string>
-    <string name="spreadsheet_import_step_1">Download the sample file to see the required format</string>
-    <string name="spreadsheet_import_step_2">Fill in your data following the same column structure</string>
-    <string name="spreadsheet_import_step_3">Use the Import button to add your data</string>
-    <string name="spreadsheet_import_button">Import Excel/CSV</string>
-    <string name="spreadsheet_generate_sample">Download Sample File</string>
     <string name="spreadsheet_importing">Importing…</string>
-    <string name="spreadsheet_generating">Generating…</string>
     <string name="spreadsheet_import_success">Import successful</string>
-    <string name="spreadsheet_import_failed">Import failed: %s</string>
-    <string name="spreadsheet_sample_generated">Sample file saved to %s</string>
-    <string name="spreadsheet_sample_failed">Failed to generate sample file: %s</string>
-    <string name="spreadsheet_import_note">Note: Sheets are processed in order: Cars → Refills → Expenses → Trips. All new columns (trips, reminders) are optional for backward compatibility.</string>
-    <string name="spreadsheet_file_format">Supported formats: .xlsx, .csv</string>
 
     <!-- Notifications Screen -->
-    <string name="notifications_title">Notifications</string>
     <string name="notifications_upcoming_reminders">Upcoming Service Reminders</string>
     <string name="notifications_count">%d active reminder(s)</string>
-    <string name="notifications_reminder_date">Reminder Date</string>
-    <string name="notifications_reminder_mileage">Reminder Mileage</string>
-    <string name="notifications_mileage_value">%,d km</string>
-    <string name="notifications_remaining_km">%,d km remaining</string>
-    <string name="notifications_target_reached">Target reached</string>
-    <string name="notifications_overdue">Overdue</string>
-    <string name="notifications_today">Today</string>
-    <string name="notifications_tomorrow">Tomorrow</string>
-    <string name="notifications_in_days">In %d days</string>
-    <string name="notifications_in_weeks">In %d week(s)</string>
-    <string name="notifications_in_months">In %d month(s)</string>
-    <string name="notifications_empty_title">Nothing here yet</string>
-    <string name="notifications_empty_message">Service reminders you set up appear here, along with any announcements we send about the app.</string>
-    <string name="preferences_view_reminders">View Service Reminders</string>
-    <string name="preferences_view_reminders_desc">See all upcoming maintenance reminders</string>
-    <string name="notifications_active_count">%d active reminder(s)</string>
-    <string name="notifications_section_upcoming">Coming up</string>
-    <string name="notifications_section_received">Recently received</string>
-    <string name="notifications_view_all">See all</string>
-    <string name="edit_reminder_title">Edit Reminder</string>
-    <string name="edit_reminder_description">Edit reminder settings for this service. The original expense will not be modified.</string>
-    <string name="edit_reminder_current_odometer">Current odometer: %,d km</string>
-    <string name="edit_reminder_additional_km">Remind after (additional km)</string>
-    <string name="edit_reminder_target_odometer">Target odometer: %,d km</string>
-    <string name="expense_created_on">Expense created on: %s</string>
     <string name="ok">OK</string>
     <string name="dismiss">Dismiss</string>
-    <string name="reminder_banner_date_single">1 service due today</string>
-    <string name="reminder_banner_date_multiple">%d services due today</string>
-    <string name="reminder_banner_mileage_single">1 service due (mileage reached)</string>
-    <string name="reminder_banner_mileage_multiple">%d services due (mileage reached)</string>
-    <string name="reminder_banner_mixed">%d service(s) due today • %d by mileage</string>
 
     <!-- Permissions Banner -->
     <string name="permissions_banner_title">Permissions Needed</string>
-    <string name="permissions_banner_message">Some app permissions are missing. Tap to review and enable them.</string>
+    <string name="permissions_banner_message">Some permissions are missing. Tap to see them.</string>
 
     <!-- Permissions Settings -->
-    <string name="permissions_settings_title">App Permissions</string>
-    <string name="permissions_settings_subtitle">Review and grant the permissions the app needs to work properly.</string>
-    <string name="permission_grant">Grant</string>
-    <string name="permission_open_system_settings">Open System Settings</string>
-    <string name="permission_permanently_denied_hint">Permission permanently denied. Enable it in system settings.</string>
-    <string name="all_permissions_granted">All permissions granted</string>
     <string name="delete_reminder_title">Delete Reminder?</string>
     <string name="delete_reminder_message">This will remove the reminder settings from this expense. The expense itself will not be deleted.</string>
 
@@ -1023,109 +422,50 @@
     <!-- Quick Entry Widget Strings -->
     <string name="quick_add_refill_title">Quick Add Refill</string>
     <string name="quick_add_expense_title">Quick Add Expense</string>
-    <string name="select_vehicle">Select Vehicle</string>
-    <string name="error_car_required">Please select a vehicle</string>
-    <string name="error_saving_refill">Failed to save refill. Please check your input and try again.</string>
-    <string name="error_saving_expense">Failed to save expense. Please check your input and try again.</string>
-    <string name="no_cars_available">No cars available</string>
-    <string name="loading">Loading…</string>
-    <string name="date_label">Date</string>
-    <string name="cost_label">Cost (€)</string>
-    <string name="notes_label">Notes</string>
-    <string name="category_label">Category</string>
     <string name="calculated_info_title">Calculated Information</string>
-    <string name="price_per_liter_label">Price per liter</string>
     <string name="fuel_consumption_label">Fuel consumption</string>
 
     <!-- Car Comparison -->
-    <string name="car_comparison_title">Car Comparison</string>
     <string name="car_comparison_button">Compare Cars</string>
-    <string name="car_comparison_all_cars">All Cars</string>
-    <string name="car_comparison_two_cars">Two Cars</string>
-    <string name="car_comparison_cost_per_km">Cost per km</string>
-    <string name="car_comparison_avg_consumption">Average Consumption</string>
-    <string name="car_comparison_maintenance_per_year">Maintenance per Year</string>
-    <string name="car_comparison_summary">Summary</string>
     <string name="car_comparison_difference">Difference</string>
-    <string name="car_comparison_total_expenses">Total Expenses</string>
-    <string name="car_comparison_total_kilometers">Total Kilometers</string>
-    <string name="car_comparison_total_liters">Total Liters</string>
-    <string name="car_comparison_years_active">Years Active</string>
     <string name="car_comparison_overall_ranking">Overall Ranking</string>
-    <string name="car_comparison_insufficient_cars_title">Not Enough Cars</string>
-    <string name="car_comparison_insufficient_cars_message">You need at least 2 cars to compare. Add more cars to use this feature.</string>
-    <string name="car_comparison_insufficient_data_title">Not Enough Data</string>
-    <string name="car_comparison_insufficient_data_message">Not enough data to compare. Please add more refills and expenses (at least 100km and 3 refills per car).</string>
-    <string name="car_comparison_select_cars_title">Select two cars to compare</string>
-    <string name="car_comparison_car_1">Car 1</string>
-    <string name="car_comparison_car_2">Car 2</string>
-    <string name="car_comparison_select_car">Select a car</string>
-    <string name="car_comparison_same_car_error">Please select two different cars</string>
-    <string name="car_comparison_overall_winner">Overall, %1$s is more economical based on cost per kilometer.</string>
-    <string name="car_comparison_cost_per_km_insight">%1$s is %2$s more expensive per km than %3$s</string>
-    <string name="car_comparison_consumption_insight">%1$s has %2$s better fuel efficiency than %3$s</string>
-    <string name="car_comparison_maintenance_insight">%1$s costs %2$s more per year in maintenance than %3$s</string>
-    <string name="car_comparison_equal_performance">Both cars have similar performance metrics</string>
     <string name="car_comparison_most_economical">Most Economical: %1$s</string>
-    <string name="car_comparison_most_economical_label">Most economical</string>
-    <string name="car_comparison_not_enough_records">Not enough records yet: %1$s</string>
-    <string name="car_comparison_least_economical">Least Economical: %1$s</string>
     <string name="car_comparison_best_performer">This car performs best in overall cost efficiency.</string>
     <string name="car_comparison_needs_attention">This car may need attention to reduce costs.</string>
     <string name="car_comparison_cost_detail">at %1$s €/km</string>
-    <string name="car_comparison_no_data_available">No data available for this metric</string>
-
-    <!-- Yearly Comparison -->
 
     <!-- Default Car -->
-    <string name="set_as_default">Set as Default</string>
     <string name="default_car">Default Car</string>
-    <string name="default_car_updated">Default car updated</string>
     <string name="default_badge">Default</string>
 
     <!-- Insights / Smart Anomaly Detection -->
-    <string name="insights_title">Smart Insights</string>
-    <string name="insights_preview_card_title">🚨 %d insights detected this month</string>
-    <string name="insights_preview_card_no_anomalies">No anomalies detected</string>
     <string name="insights_summary">%d anomalies detected</string>
-    <string name="insights_description">Unusual patterns in your vehicle expenses</string>
-    <string name="insights_empty_title">No anomalies detected</string>
-    <string name="insights_empty_description">Your vehicle expenses are stable and within expected patterns.</string>
-    <string name="insights_error_title">Failed to load insights</string>
-    <string name="insights_detected_on">Detected on %s</string>
-    <string name="insights_filter_by_type">Filter by type</string>
 
     <!-- Anomaly Types -->
-    <string name="anomaly_type_fuel_price">Fuel Price</string>
+    <string name="anomaly_type_fuel_price">Fuel price</string>
     <string name="anomaly_type_consumption">Consumption</string>
     <string name="anomaly_type_maintenance">Maintenance</string>
-    <string name="anomaly_type_spending">Spending</string>
-    <string name="anomaly_type_cost_per_km">Cost/km</string>
-    <string name="anomaly_type_missing_trip_refill">Missing Trip Refills</string>
-
-    <!-- Severity Levels -->
-    <string name="severity_low">LOW</string>
-    <string name="severity_medium">MEDIUM</string>
-    <string name="severity_high">HIGH</string>
+    <string name="anomaly_type_spending">Monthly expenses</string>
+    <string name="anomaly_type_cost_per_km">Cost per km</string>
+    <string name="anomaly_type_missing_trip_refill">Trips</string>
 
     <!-- Filters -->
     <string name="filter_all">All</string>
-    <string name="clear_filter">Clear filter</string>
 
     <!-- Anomaly Titles -->
-    <string name="anomaly_title_fuel_price_spike">Fuel Price Spike Detected</string>
-    <string name="anomaly_title_consumption_spike">Unusual Fuel Consumption</string>
-    <string name="anomaly_title_maintenance_outlier">High Maintenance Cost</string>
-    <string name="anomaly_title_monthly_spending">Monthly Spending Increased</string>
-    <string name="anomaly_title_cost_per_km">Cost Per Km Deviation</string>
+    <string name="anomaly_title_fuel_price_spike">Dearer fuel</string>
+    <string name="anomaly_title_consumption_spike">Unusual consumption</string>
+    <string name="anomaly_title_maintenance_outlier">Dearer than usual</string>
+    <string name="anomaly_title_monthly_spending">A dear month</string>
+    <string name="anomaly_title_cost_per_km">Cost per km changed</string>
 
     <!-- Anomaly Descriptions -->
-    <string name="anomaly_desc_fuel_price_spike">Fuel price increased by %1$s%% compared to 6-month average (%2$s €/L). Current: %3$s €/L</string>
-    <string name="anomaly_desc_consumption_spike">Fuel consumption %1$s by %2$s%% compared to 6-month average (%3$s L/100km). Current: %4$s L/100km</string>
-    <string name="anomaly_desc_maintenance_outlier">%1$s expense (%2$s €) is %3$s%% higher than historical average (%4$s €).</string>
-    <string name="anomaly_desc_monthly_spending">Total spending in %1$s %2$s (%3$s €) is %4$s%% higher than 3-month average (%5$s €).</string>
-    <string name="anomaly_desc_cost_per_km">Cost per km %1$s by %2$s%% compared to average. Current: %3$s €/km (avg: %4$s €/km) based on %5$s km driven.</string>
-    <string name="anomaly_desc_cost_per_km_with_month">Cost per km in %1$s %2$s %3$s by %4$s%% compared to average. Current: %5$s €/km (avg: %6$s €/km) based on %7$s km driven.</string>
+    <string name="anomaly_desc_fuel_price_spike">You paid %3$s €/L, %1$s%% above your six-month average (%2$s €/L).</string>
+    <string name="anomaly_desc_consumption_spike">It burned %4$s L/100. It %1$s by %2$s%% against the six-month average (%3$s).</string>
+    <string name="anomaly_desc_maintenance_outlier">%1$s cost %2$s €, %3$s%% above what you usually pay (%4$s €).</string>
+    <string name="anomaly_desc_monthly_spending">In %1$s %2$s you spent %3$s €, %4$s%% above the three-month average (%5$s €).</string>
+    <string name="anomaly_desc_cost_per_km">Cost per km %1$s by %2$s%%: %3$s € against %4$s €, over %5$s km.</string>
+    <string name="anomaly_desc_cost_per_km_with_month">In %1$s %2$s the cost per km %3$s by %4$s%%: %5$s € against %6$s €, over %7$s km.</string>
 
     <!-- Direction words -->
     <string name="increased">increased</string>
@@ -1147,156 +487,76 @@
     <string name="category_other">Other</string>
 
     <!-- Fuel Forecast -->
-    <string name="fuel_forecast_title">Fuel Forecast</string>
-    <string name="fuel_forecast_subtitle">Next month predictions based on historical data</string>
     <string name="fuel_forecast_screen_description">View predicted fuel costs and efficiency for next month based on your historical refill data. These predictions use Holt\'s Linear Exponential Smoothing algorithm to analyze trends in your fuel consumption patterns.</string>
     <string name="forecast_explanation">Based on %1$d months of historical data, here are the predicted values for next month:</string>
     <string name="forecast_cost_per_km">Cost per km</string>
     <string name="forecast_next_month">Next month</string>
-    <string name="forecast_based_on_months">Based on %1$d months of historical data</string>
-    <string name="forecast_confidence">Confidence</string>
+    <string name="forecast_based_on_months">From %1$d months of refills</string>
+    <string name="forecast_confidence">How sure</string>
     <string name="forecast_confidence_value">%1$d%% · %2$s</string>
     <string name="forecast_cost_per_km_explanation">This is how much you\'ll spend on fuel per kilometer driven next month. A lower value means better fuel economy. The algorithm analyzes your refill patterns to predict this cost.</string>
     <string name="forecast_efficiency">Fuel Efficiency</string>
     <string name="forecast_efficiency_explanation">This is your predicted fuel consumption in liters per 100 kilometers. Lower values indicate more efficient fuel usage. This prediction helps you spot changes in your driving habits or vehicle performance.</string>
     <string name="currency_per_km">€/km</string>
     <string name="liters_per_100km">L/100km</string>
-    <string name="forecast_low_data_warning">Not enough historical data for reliable forecast</string>
-    <string name="forecasting_enabled">Enable Fuel Forecasting</string>
-    <string name="forecasting_description">Predict future fuel costs and efficiency using historical trends</string>
-    <string name="forecast_predictions">Forecast &amp; Predictions</string>
-    <string name="forecasting_disabled_message">Fuel forecasting is currently disabled.\n\nEnable it in Settings → Data &amp; Storage → Forecast &amp; Predictions</string>
-    <string name="forecast_no_data_message">No forecast data available.\n\nAdd at least 3 months of fuel refills to see predictions.</string>
+    <string name="forecast_low_data_warning">Few refills so far, so take it as a rough idea</string>
     <string name="view_fuel_forecast">View Fuel Forecast</string>
 
     <!-- Forecast Confidence and Trend Explanations -->
     <string name="forecast_confidence_label">Confidence:</string>
     <string name="forecast_confidence_general_explanation">📊 Understanding Confidence Scores:\n\nThe confidence percentage shows how reliable each prediction is. It\'s calculated based on:\n• Amount of historical data (more months = higher confidence)\n• Consistency of your refill patterns\n• Historical prediction accuracy\n\n🟢 70-100%% = Excellent reliability\n🟠 40-69%% = Good reliability\n🔴 Below 40%% = Limited reliability (need more data)</string>
     <string name="forecast_confidence_explanation">Confidence: %1$d%% - This shows how reliable the prediction is. Higher percentages mean more accurate predictions based on consistent historical data. With %2$d months of data, the forecast reliability is %3$s.</string>
-    <string name="forecast_confidence_high">excellent</string>
-    <string name="forecast_confidence_medium">good</string>
-    <string name="forecast_confidence_low">limited</string>
+    <string name="forecast_confidence_high">very</string>
+    <string name="forecast_confidence_medium">fairly</string>
+    <string name="forecast_confidence_low">not very</string>
     <string name="forecast_trend_increasing">🔺 Increasing - Your costs are trending upward. This may be due to rising fuel prices, longer trips, or decreased efficiency. Monitor your driving habits and vehicle maintenance.</string>
     <string name="forecast_trend_decreasing">🔻 Decreasing - Your costs are trending downward. Great job! This indicates improving fuel efficiency, better driving habits, or lower fuel prices.</string>
     <string name="forecast_trend_stable">➡️ Stable - Your costs remain consistent. Your fuel consumption patterns are predictable and stable month-to-month.</string>
     <string name="forecast_how_to_improve">💡 How to improve:\n• Maintain steady speed and avoid rapid acceleration\n• Keep tires properly inflated\n• Regular vehicle maintenance\n• Plan routes to minimize distance\n• Remove unnecessary weight from vehicle</string>
 
     <!-- Car-Specific Tips -->
-    <string name="forecast_tips_for_car">Tips for %1$s:</string>
-    <string name="forecast_tip_summer_issue">Your data shows higher fuel consumption during summer months. Consider checking your A/C system efficiency and avoid excessive use when possible</string>
-    <string name="forecast_tip_winter_issue">Your fuel consumption increases in winter. This is normal due to cold engine starts and heating. Allow engine to warm up properly and consider using a block heater</string>
-    <string name="forecast_tip_weather_stable">Great news! Your fuel efficiency remains consistent across seasons, indicating good driving habits and vehicle maintenance</string>
-    <string name="forecast_tip_increasing_trend">Recent months show an upward cost trend. Check tire pressure, air filter, and consider a service check. Review if your driving patterns have changed</string>
-    <string name="forecast_tip_improving_trend">Excellent! Your fuel efficiency has been improving. Keep up your current driving habits and maintenance schedule</string>
-    <string name="forecast_tip_high_variation">Your fuel consumption varies significantly month-to-month. Try to maintain more consistent driving patterns and track what affects your efficiency</string>
-    <string name="forecast_tip_stable_consumption">Your consumption is very stable. This suggests consistent driving habits and good vehicle condition. Continue your current approach</string>
-    <string name="forecast_tip_general_1">Maintain steady speed and avoid rapid acceleration</string>
-    <string name="forecast_tip_general_2">Keep tires properly inflated and rotate them regularly</string>
-    <string name="forecast_tip_general_3">Schedule regular vehicle maintenance to ensure optimal performance</string>
+    <string name="forecast_tips_for_car">For %1$s</string>
+    <string name="forecast_tip_summer_issue">It burns more in summer. Air conditioning is the usual reason.</string>
+    <string name="forecast_tip_winter_issue">It burns more in winter. Cold starts and short drives do that.</string>
+    <string name="forecast_tip_weather_stable">It burns the same all year round.</string>
+    <string name="forecast_tip_increasing_trend">Consumption is going up lately. Check tyre pressure and the air filter.</string>
+    <string name="forecast_tip_improving_trend">Consumption is going down lately.</string>
+    <string name="forecast_tip_high_variation">It changes a lot from month to month. City and motorway usually explain it.</string>
+    <string name="forecast_tip_stable_consumption">It hardly changes from month to month.</string>
+    <string name="forecast_tip_general_1">A steady speed burns less than hard acceleration.</string>
+    <string name="forecast_tip_general_2">Check tyre pressure once a month.</string>
+    <string name="forecast_tip_general_3">Regular service keeps consumption where it was.</string>
 
     <!-- Attachments -->
-    <string name="attachments">Attachments</string>
-    <string name="attach_file">Attach File</string>
-    <string name="no_attachments">No attachments added yet.</string>
-    <string name="attached_files_count">%1$d file(s) attached</string>
-    <string name="view_attachments">View Attachments</string>
-    <string name="more_options">More options</string>
-    <string name="open">Open</string>
-    <string name="rename">Rename</string>
-    <string name="download">Download</string>
-    <string name="download_success">File saved to Downloads</string>
-    <string name="download_failed">Failed to download file</string>
-    <string name="storage_permission_required">Storage permission required to download files</string>
-    <string name="rename_attachment">Rename Attachment</string>
-    <string name="new_file_name">New file name</string>
-    <string name="file_name_cannot_be_empty">File name cannot be empty</string>
-    <string name="delete_attachment">Delete Attachment</string>
     <string name="delete_attachment_confirmation">Are you sure you want to delete this attachment?</string>
-    <string name="delete_attachment_confirm">Are you sure you want to delete \"%1$s\"?</string>
     <string name="attachment_deleted">Attachment deleted</string>
     <string name="failed_to_open_attachment">Failed to open attachment. No compatible app found.</string>
-    <string name="no_app_to_open_file">No app found to open this file</string>
-    <string name="file_not_found">File not found</string>
     <string name="unsupported_file_type">Unsupported file type. Only PDF and images are allowed.</string>
     <string name="file_too_large">File is too large. Maximum size is %1$dMB.</string>
     <string name="invalid_file">Invalid file.</string>
     <string name="failed_to_add_attachment">Failed to add attachment.</string>
 
-    <!-- Trips Analytics Screen -->
-    <string name="trips_analytics_title">Trips Analytics</string>
-    <string name="trips_analytics_highlights_title">Trip Highlights</string>
-    <string name="trips_analytics_all_trips_title">All Trips</string>
-    <string name="trips_analytics_no_trips_title">No trips found</string>
-    <string name="trips_analytics_no_trips_desc">Create trips by grouping refills to see detailed analytics here.</string>
-    <string name="trips_analytics_most_costly">Most Costly</string>
-    <string name="trips_analytics_cheapest">Cheapest</string>
-    <string name="trips_analytics_longest">Longest Distance</string>
-    <string name="trips_analytics_shortest">Shortest Distance</string>
-    <string name="trips_analytics_most_efficient">Most Efficient</string>
-    <string name="trips_analytics_least_efficient">Least Efficient</string>
-    <!-- Trips Sort Options -->
-    <string name="trips_sort_most_recent">Most Recent</string>
-    <string name="trips_sort_most_costly">Most Costly</string>
-    <string name="trips_sort_least_costly">Least Costly</string>
-    <string name="trips_sort_highest_consumption">Highest Consumption</string>
-    <string name="trips_sort_lowest_consumption">Lowest Consumption</string>
-    <string name="trips_sort_longest">Longest Distance</string>
-    <string name="trips_sort_shortest">Shortest Distance</string>
     <!-- Statistics – Trips Overview Show All button -->
     <string name="trips_overview_show_all">Show All</string>
-
-    <!-- Notification History -->
-    <string name="notification_history_title">Notification History</string>
-    <string name="notification_history_count">%d notification(s)</string>
-    <string name="notification_history_empty_title">No Notifications Yet</string>
-    <string name="notification_history_empty_message">Notifications you receive will appear here so you can review them later.</string>
-    <string name="notification_history_clear_title">Clear History</string>
-    <string name="notification_history_clear_message">Are you sure you want to delete all notification history? This action cannot be undone.</string>
-    <string name="notification_history_just_now">Just now</string>
-    <string name="notification_history_minutes_ago">%d min ago</string>
-    <string name="notification_history_hours_ago">%d hr ago</string>
-    <string name="notification_history_days_ago">%d day(s) ago</string>
-    <string name="notification_history_weeks_ago">%d week(s) ago</string>
-    <string name="notification_history_months_ago">%d month(s) ago</string>
-    <string name="notification_history_view">View Notification History</string>
-    <string name="notification_history_view_desc">See all previously received notifications</string>
-
 
     <!-- Undo / delete feedback -->
     <string name="undo">Undo</string>
     <string name="refill_deleted">Refill deleted</string>
-    <string name="refill_delete_failed">Could not delete the refill. Please try again.</string>
-    <string name="expense_delete_failed">Could not delete the expense. Please try again.</string>
+    <string name="refill_delete_failed">The refill was not deleted. Try again.</string>
+    <string name="expense_delete_failed">The expense was not deleted. Try again.</string>
     <string name="category_deleted">Category deleted</string>
     <string name="car_deleted">Car deleted</string>
     <string name="trip_deleted">Trip deleted</string>
-    <plurals name="refills_deleted">
-        <item quantity="one">%d refill deleted</item>
-        <item quantity="other">%d refills deleted</item>
-    </plurals>
     <string name="expense_deleted">Expense deleted</string>
-    <string name="car_added_successfully">Car added successfully</string>
     <string name="expense_saved">Expense saved</string>
 
     <!-- Expense validation -->
-    <string name="error_category_required">Please select or enter a category</string>
+    <string name="error_category_required">Pick or write a category</string>
 
     <!-- Trip Details Screen -->
-    <string name="trip_details_title">Trip Details</string>
-    <string name="delete_trip">Delete Trip</string>
-    <string name="delete_trip_confirm">Are you sure you want to delete this trip? The refills will not be deleted.</string>
     <string name="refill_removed_from_trip">Refill removed from trip</string>
-    <string name="refills_added_to_trip">Refills added to trip</string>
-    <string name="add_refills_to_trip_title">Add Refills to Trip</string>
-    <string name="no_available_refills_message">No available refills to add. All refills are already in trips.</string>
-    <string name="select_refills_to_add">Select refills to add to this trip:</string>
-    <string name="add_count_format">Add (%1$d)</string>
-    <string name="delete_trip_cd">Delete Trip</string>
 
     <!-- Create Trip Screen -->
-    <string name="create_trip_title">Create Trip</string>
-    <string name="trip_name_required_label">Trip Name *</string>
-    <string name="trip_name_placeholder">e.g., Summer Vacation 2026</string>
     <string name="trip_description_label">Description (optional)</string>
     <string name="trip_description_placeholder">e.g., Annual road trip to mountains</string>
     <string name="trip_sort_label">Sort refills by</string>
@@ -1304,98 +564,28 @@
     <!-- Expense History Date Filter -->
     <string name="date_filter_next_end_date">Next: End date</string>
     <string name="date_filter_apply">Apply</string>
-    <string name="date_filter_from_label">From: %1$s</string>
-    <string name="date_filter_to_label">To: %1$s</string>
-    <string name="filter_by_date_cd">Filter by date</string>
-
-    <!-- Trips List Screen -->
-    <string name="trips_title">Trips</string>
-    <string name="create_trip">Create Trip</string>
-    <string name="no_trips_yet">No trips yet</string>
-    <string name="create_first_trip_desc">Create your first trip to organize your refills</string>
-
-    <!-- Refill History Selection Mode -->
-    <string name="selection_mode_count">%1$d selected</string>
-    <string name="new_trip">New Trip</string>
-    <string name="add_to_existing_trip">Add to Trip</string>
-    <string name="no_trips_available">No trips available.</string>
-    <string name="select_trip_for_refills">Select a trip to add %1$d refill(s):</string>
-    <string name="no_refills_for_filter">No refills match the selected date range</string>
-    <string name="adjust_or_clear_filter">Try adjusting or clearing the date filter</string>
 
     <!-- CarDetails Section Headers -->
-    <string name="refills_section_header">Refills (%1$d)</string>
     <string name="services_section_header">Services (%1$d)</string>
-    <string name="trips_section_header">Trips (%1$d)</string>
 
     <!-- Statistics Screen -->
     <string name="trips_overview">Trips Overview</string>
-    <string name="total_trips_stat">Total Trips</string>
     <string name="trip_distance_stat">Trip Distance</string>
-    <string name="trip_avg_consumption_stat">Trip Avg Consumption</string>
-
-    <!-- Selection mode -->
-    <string name="clear_selection_cd">Clear selection</string>
-    <string name="delete_selected_cd">Delete selected</string>
-
-    <!-- TripCard -->
-    <string name="trip_created_format">Created: %1$s</string>
 
     <!-- CreateTripScreen -->
-    <string name="trip_description_optional_label">Description (Optional)</string>
-    <string name="trip_notes_hint">Add notes about this trip…</string>
-    <string name="select_refills_header">Select Refills *</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
-    <string name="sort_newest_first">Newest First</string>
-    <string name="sort_oldest_first">Oldest First</string>
-    <string name="sort_cd">Sort</string>
-    <string name="selected_refills_count">%1$d selected</string>
-    <string name="no_available_refills_for_trip">No available refills to add to a trip</string>
 
     <!-- Trash / Recently Deleted -->
-    <string name="recently_deleted">Recently Deleted</string>
-    <string name="recently_deleted_desc">View and restore deleted items</string>
     <string name="trash_title">Trash</string>
-    <string name="trash_empty">No deleted items</string>
-    <string name="trash_empty_desc">Items you delete will appear here</string>
-    <string name="trash_restore">Restore</string>
-    <string name="trash_delete_permanently">Delete Permanently</string>
-    <string name="trash_cars_section">Cars</string>
-    <string name="trash_refills_section">Refills</string>
-    <string name="trash_expenses_section">Expenses</string>
-    <string name="trash_trips_section">Trips</string>
-    <string name="trash_deleted_on">Deleted on %1$s</string>
     <string name="trash_empty_permanently_confirm">Permanently delete all items in trash? This cannot be undone.</string>
     <string name="trash_empty_all">Empty Trash</string>
-    <string name="trash_permanent_delete_confirm">This action cannot be undone. The item will be permanently deleted.</string>
-
-    <!-- TripDetailsScreen -->
-    <string name="no_trips_yet_create">No trips yet. Create one!</string>
-    <string name="stat_refills">Refills</string>
-    <string name="stat_total_cost">Total Cost</string>
-    <string name="stat_distance">Distance</string>
-    <string name="stat_avg_consumption">Avg Consumption</string>
-    <string name="stat_total_fuel">Total Fuel</string>
-    <string name="add_refills_to_trip_cd">Add refills to trip</string>
-    <string name="remove_refill_from_trip_title">Remove Refill</string>
-    <string name="remove_refill_from_trip_confirm">Remove this refill from the trip? The refill record will not be deleted.</string>
-    <string name="remove">Remove</string>
 
     <!-- Statistics -->
     <string name="trip_avg_consumption_subtitle">Average consumption during trips</string>
-    <string name="no_expenses_for_filter">No expenses match the selected date range</string>
     <string name="percentage_of_total">%1$s of total</string>
 
-    <!-- Car Details FAB -->
-    <string name="add_to_trip">Add to Trip</string>
-    <string name="add_refill_fab_label">Add Refill</string>
-    <string name="fab_open_cd">Open actions</string>
-
     <!-- Excel Export -->
-    <string name="export_json">Export JSON</string>
-    <string name="export_excel">Export Excel</string>
-    <string name="export_excel_failed">Excel export failed: %s</string>
     <string name="import_unsupported_file">This is neither a Cariboo backup nor an Excel or CSV file.</string>
 
     <!-- Database Error -->
@@ -1415,9 +605,6 @@
     <string name="trip_created">Trip created</string>
     <string name="reminder_saved">Reminder saved</string>
 
-    <string name="insights_no_results_for_filter">No insights match this filter</string>
-    <string name="insights_show_all">Show all</string>
-
     <!-- Category picker: type to create -->
     <string name="category_search_or_create">Search, or type a new one</string>
     <string name="category_create_format">Create \"%1$s\"</string>
@@ -1435,81 +622,33 @@
     <string name="date_filter_this_year">This year</string>
     <string name="date_filter_reset">Reset</string>
 
-    <!-- Unified transactions list -->
-    <string name="transactions_section_header">Transactions (%1$d)</string>
-    <string name="all_transactions">All transactions</string>
-    <string name="no_transactions_for_filters">No transactions match the selected filters</string>
-
     <!-- Period statistics -->
-    <string name="car_statistics_title">Car statistics</string>
-    <string name="period_statistics_title">Statistics for period</string>
-    <string name="period_no_data">No data for the selected period</string>
     <string name="stat_liters">Liters</string>
     <string name="stat_total_spent">Total spent</string>
 
     <!-- Period comparison -->
-    <string name="period_comparison_title">Compare periods</string>
-    <string name="period_comparison_subtitle">Set two periods side by side and see what changed</string>
     <string name="period_comparison_primary">Period A</string>
     <string name="period_comparison_secondary">Period B</string>
     <string name="period_comparison_swap">Swap the two periods</string>
     <string name="period_comparison_difference">Difference</string>
     <string name="period_comparison_no_data">Neither period has any records. Pick different periods.</string>
-    <string name="period_comparison_one_sided">Only one of the two periods has records, so every difference is the whole amount.</string>
-    <string name="period_comparison_records">Records</string>
-    <string name="period_comparison_record_count">%1$d records</string>
+    <string name="period_comparison_one_sided">Only one of the two has entries, so there is nothing to compare it with.</string>
+    <string name="period_comparison_records">Entries</string>
+    <string name="period_comparison_record_count">%1$d entries</string>
     <string name="period_comparison_button">Compare periods</string>
-    <string name="period_comparison_all_cars">All cars</string>
     <string name="period_comparison_cars_selected">%1$d cars</string>
     <string name="period_comparison_monthly_breakdown">Monthly cost breakdown</string>
     <string name="period_comparison_no_baseline">No baseline</string>
 
     <!-- Refill trip membership -->
-    <string name="refill_trip_section">Trip</string>
-    <string name="refill_not_in_trip">Not part of a trip</string>
     <string name="refill_add_to_trip">Add to trip</string>
     <string name="refill_change_trip">Change</string>
     <string name="refill_added_to_trip">Refill added to \"%1$s\"</string>
     <string name="refill_trip_update_failed">Could not update the trip</string>
-    <string name="new_trip_sheet_subtitle">The refill will be added to the new trip.</string>
-    <string name="trip_picker_title">Choose a trip</string>
-    <string name="trip_picker_new">New trip</string>
-    <string name="trip_picker_empty">This car has no trips yet. Create one to group its refills.</string>
-    <string name="trip_picker_remove">Remove from trip</string>
 
     <!-- Cloud account &amp; sync -->
-    <string name="settings_group_cloud_title">Account &amp; sync</string>
-    <string name="settings_group_cloud_subtitle">Back up your data and use it on a second phone</string>
 
     <string name="cloud_section_account">ACCOUNT</string>
-    <string name="cloud_section_data">YOUR DATA</string>
-    <string name="cloud_section_sync">SYNC</string>
-    <string name="cloud_stats_cars">Cars</string>
-    <string name="cloud_stats_refills">Refills</string>
-    <string name="cloud_stats_expenses">Expenses</string>
-    <string name="cloud_stats_trips">Trips</string>
-    <string name="cloud_stats_total">%1$s records on this phone</string>
-    <string name="cloud_stats_empty">Nothing recorded yet</string>
-    <string name="cloud_section_security">SECURITY</string>
-
-    <!-- Status card -->
-    <string name="cloud_mode_offline_title">No account</string>
-    <string name="cloud_mode_offline_desc">Everything is kept on this phone only.</string>
-    <string name="cloud_mode_online_title">Backed up</string>
-    <string name="cloud_mode_online_desc">Your data is on the server as well as on this phone.</string>
-    <string name="cloud_mode_syncing_title">Syncing…</string>
-    <string name="cloud_mode_syncing_desc">Comparing this phone with the server.</string>
-    <string name="cloud_mode_no_internet_title">No internet</string>
-    <string name="cloud_mode_no_internet_desc">Changes will be sent as soon as you are back online.</string>
-    <string name="cloud_mode_sync_error_title">Sync failed</string>
-    <string name="cloud_mode_sync_error_desc">Nothing was lost. It will be tried again.</string>
-    <string name="cloud_last_sync">Last sync: %1$s</string>
-    <string name="cloud_last_sync_never">Not synced yet</string>
-    <string name="cloud_pending_changes">There are changes waiting to be sent</string>
-
-    <!-- Signed out -->
-    <string name="cloud_pitch_title">Keep your data safe</string>
-    <string name="cloud_pitch_body">The app works perfectly well without an account. With one, your cars, refills and expenses are kept on the server too — so you get them back if you lose your phone, and you can use them on a second one.</string>
 
     <!-- Sign in / create account -->
     <string name="cloud_sign_in_title">Sign in</string>
@@ -1519,7 +658,6 @@
     <string name="cloud_sign_up_subtitle">An email and a password, that is all. There is no confirmation mail to wait for.</string>
     <!-- Shown before the Create account button, not after it: being told what
          arrives with an account is only consent if it is read beforehand. -->
-    <string name="cloud_push_note">An account also means the occasional announcement from us about the app. You can switch those off at any time in your phone\'s notification settings.</string>
     <string name="cloud_sign_up_action">Create account</string>
     <string name="cloud_switch_to_sign_up">No account yet? Create one</string>
     <string name="cloud_switch_to_sign_in">Already have an account? Sign in</string>
@@ -1540,7 +678,6 @@
 
     <!-- Change password -->
     <string name="cloud_change_password_title">Change password</string>
-    <string name="cloud_change_password_desc">Choose a new password for your account</string>
     <string name="cloud_change_password_action">Save</string>
     <string name="cloud_change_password_forced_title">Choose a new password</string>
     <string name="cloud_change_password_forced_desc">You signed in with a temporary password. Choose a real one to carry on.</string>
@@ -1550,27 +687,13 @@
 
     <!-- Signed in -->
     <string name="cloud_signed_in_as">Signed in as</string>
-    <string name="cloud_sync_now">Sync now</string>
-    <string name="cloud_sync_now_desc">Compare this phone with the server right away</string>
-    <string name="cloud_synced">Synced</string>
-    <string name="cloud_nothing_to_sync">Already up to date</string>
     <string name="cloud_sign_out">Sign out</string>
-    <string name="cloud_sign_out_desc">Carry on using the app without an account</string>
-    <string name="cloud_sign_out_message">You can sign in again at any time. Everything that has been synced stays on the server.</string>
     <string name="cloud_delete_account">Delete account</string>
-    <string name="cloud_delete_account_desc">Remove the account and everything on the server</string>
-    <string name="cloud_delete_account_message">The account and every row it holds on the server are deleted for good. This cannot be undone.</string>
-    <string name="cloud_delete_account_action">Delete</string>
     <string name="cloud_account_deleted">Account deleted</string>
-    <string name="cloud_wipe_local_always">Your cars, refills, expenses and trips are removed from this phone. They stay on the server, and come back when you sign in again.</string>
-    <string name="cloud_delete_wipe_local">This phone is emptied too. Export a backup first if you want to keep your records.</string>
-    <string name="settings_clear_signed_in">While signed in, this phone mirrors your account. To remove your records, delete your account from the Cloud screen — or sign out, which empties this phone and leaves the backup untouched.</string>
 
     <!-- Sync progress -->
     <string name="cloud_stage_connect">Connecting…</string>
     <string name="cloud_stage_finish">Finishing…</string>
-    <string name="cloud_sync_not_ready_title">Data sync is not switched on yet</string>
-    <string name="cloud_sync_not_ready_desc">The account works, but your cars and records are not being uploaded yet.</string>
 
     <!-- Cloud errors -->
     <string name="cloud_error_invalid_credentials">Wrong email or password.</string>
@@ -1585,21 +708,9 @@
     <string name="cloud_error_unsynced_changes">There are changes that have not been sent yet. Sync first.</string>
     <string name="cloud_error_unknown">Something went wrong. Try again.</string>
 
-
     <!-- Account prompt at first launch -->
     <string name="cloud_mode_account_only_title">Signed in</string>
     <string name="cloud_mode_account_only_desc">Your account is ready. Nothing is being uploaded yet.</string>
-
-    <string name="onboarding_account_title">With an account, or without?</string>
-    <string name="onboarding_account_subtitle">Both work. Here is the difference.</string>
-    <string name="onboarding_account_online_title">With an account</string>
-    <string name="onboarding_account_online_body">Your cars, refills and expenses are kept on the server as well as on this phone. You get them back if you lose it, and you can use the same data on a second phone. You will also get the occasional announcement about the app, which you can switch off in your phone\'s notification settings.</string>
-        <string name="onboarding_account_online_body_pending">Today an account only reserves your place. Your cars and records still live on this phone alone, because uploading them is still being built — but when it is ready, everything you already have goes up on its own.</string>
-    <string name="onboarding_account_offline_title">Without an account</string>
-    <string name="onboarding_account_offline_body">Everything works exactly the same. Your data stays on this phone and nothing ever leaves it — which also means that if you lose the phone, it is gone.</string>
-    <string name="onboarding_account_continue_offline">Continue without an account</string>
-    <string name="onboarding_account_later_hint">You can change your mind at any time, in Settings → Account &amp; sync.</string>
-
 
     <!-- First upload -->
     <string name="cloud_stage_checking">Seeing what’s already there…</string>
@@ -1616,15 +727,15 @@
     <string name="cloud_stage_refills_down">Downloading your refills…</string>
     <string name="cloud_stage_expenses_down">Downloading your expenses…</string>
     <string name="cloud_stage_categories_down">Downloading your categories…</string>
-    <string name="cloud_stage_done">All done!</string>
+    <string name="cloud_stage_done">All done</string>
     <string name="cloud_sync_keep_open">Keep the app open, it only takes a few seconds.</string>
-    <string name="cloud_sync_success_title">Everything is uploaded! 🎉</string>
+    <string name="cloud_sync_success_title">Everything is uploaded</string>
     <string name="cloud_sync_success_body">Your data is on the server now, and from here on every change syncs on its own.</string>
     <!-- Shown while a new account is being set up on a phone with nothing on
          it yet: there is nothing to upload, so there is nothing to put a
          percentage on. -->
     <string name="cloud_sync_preparing">Setting up your account…</string>
-    <string name="cloud_sync_restored_title">Your data is back! 🎉</string>
+    <string name="cloud_sync_restored_title">Your data is back</string>
     <string name="cloud_sync_restored_body">Everything on your account is on this phone now, and from here on every change syncs on its own.</string>
     <string name="cloud_sync_continue">Continue to the app</string>
     <string name="cloud_sync_failed_title">That didn’t go through</string>
@@ -1643,9 +754,6 @@
 
     <!-- Fuel stations & Top refills -->
     <string name="fuel_stations_title">Fuel stations</string>
-    <string name="fuel_stations_subtitle">Where you fill up &amp; how much</string>
-    <string name="top_refills_title">Top refills</string>
-    <string name="top_refills_subtitle">Most expensive fill-ups</string>
     <string name="fuel_stations_tab_stations">Stations</string>
     <string name="fuel_stations_tab_top">Top refills</string>
     <string name="period_last_6_months">6 months</string>
@@ -1666,9 +774,9 @@
     <string name="fuel_stations_unknown">Unknown station</string>
     <string name="fuel_stations_liters">Liters</string>
     <string name="fuel_stations_avg_price">Avg price</string>
-    <string name="fuel_stations_avg_refill">Avg refill</string>
-    <string name="fuel_stations_cheapest">Cheapest per liter</string>
-    <string name="fuel_stations_dearest">Most expensive per liter</string>
+    <string name="fuel_stations_avg_refill">Per refill</string>
+    <string name="fuel_stations_cheapest">Cheapest</string>
+    <string name="fuel_stations_dearest">Dearest</string>
     <string name="fuel_stations_show_refills">Show refills</string>
     <string name="fuel_stations_empty">No refills in this period</string>
     <string name="top_refills_sort_cost">Total cost</string>
@@ -1684,16 +792,8 @@
     <string name="top_refills_station">Station</string>
     <string name="top_refills_trip">Trip</string>
     <string name="top_refills_consumption">Consumption</string>
-    <string name="top_refills_open">Open transaction</string>
+    <string name="top_refills_open">Open the refill</string>
     <string name="station_refills_title">Refills</string>
-
-    <!-- Launcher icon -->
-
-
-    <!-- Recent activity summary on the car screen -->
-    <string name="recent_period_title">Last %1$d days</string>
-    <string name="recent_period_no_data">Nothing recorded in the last %1$d days</string>
-    <string name="date_format_dd_mmm">dd MMM</string>
 
     <!-- Redesign -->
     <string name="car_no_plate">No plate</string>
@@ -1735,7 +835,7 @@
         <item quantity="one">%2$s was due yesterday</item>
         <item quantity="other">%2$s was due %1$d days ago</item>
     </plurals>
-    <string name="reminder_in_km">%1$s in %2$s km</string>
+    <string name="reminder_in_km">Or after</string>
     <string name="reminder_late_km">%1$s is %2$s km late</string>
     <string name="deadline_tag_expired">Expired</string>
     <string name="deadline_tag_late">Late</string>
@@ -1795,8 +895,6 @@
     <string name="renew_as_on_paper">As written on the paper</string>
     <string name="renew_past_error">This date has passed. Write the new expiry.</string>
     <string name="renew_clear">Remove the date</string>
-    <string name="renew_done_title">%1$s until %2$s</string>
-    <string name="renew_done_body">I will remind you a month before</string>
     <string name="home_month_cost">Cost in %1$s</string>
     <string name="home_change">%1$s from %2$s</string>
     <string name="home_previous_month">%1$s: %2$s €</string>
@@ -1830,7 +928,6 @@
     <string name="sync_syncing">syncing</string>
     <string name="sync_offline">offline</string>
     <string name="sync_failed">not synced</string>
-    <string name="add_car_failed">The car was not saved. Try again.</string>
     <string name="group_all">All</string>
     <string name="group_fuel">Fuel</string>
     <string name="group_service">Service</string>
@@ -1940,8 +1037,6 @@
         <item quantity="one">%1$d car</item>
         <item quantity="other">%1$d cars</item>
     </plurals>
-    <string name="filter_cars_title">Which cars?</string>
-    <string name="filter_period_title">Which period?</string>
     <string name="entries_title">Entries</string>
     <string name="entries_none">No entries yet</string>
     <string name="entries_none_body">Write the next refill and it will show up here.</string>
@@ -1972,7 +1067,6 @@
     <string name="trend_none_title">Not enough yet</string>
     <string name="trend_none_body">It takes a refill with its distance.</string>
     <string name="trend_entries">What it is made of</string>
-    <string name="trend_change">%1$s from the month before</string>
     <string name="month_total">Total</string>
     <string name="month_same">Same as the month before</string>
     <string name="month_more">%1$d%% more than the month before, %2$s</string>
@@ -2032,7 +1126,6 @@
     <string name="detail_counts_as">Counts under</string>
     <string name="detail_info">Information</string>
     <string name="detail_next_time">Next time</string>
-    <string name="detail_next">Next: %1$s</string>
     <string name="edit_refill_heading">Edit refill</string>
     <string name="edit_expense_heading">Edit expense</string>
     <string name="edit_nothing">Nothing has changed yet</string>
@@ -2135,7 +1228,6 @@
     <string name="date_add">Add a date</string>
     <string name="dash_auto">Write this</string>
     <string name="dash_trip">Since the last refill</string>
-    <string name="trip_picker_new_body">Give it a name</string>
     <string name="trip_picker_none">No trips yet. Create the first one.</string>
     <string name="widget_alert_expired">Expired: %1$s</string>
     <string name="widget_alert_today">%1$s today</string>
@@ -2483,4 +1575,71 @@
     <string name="guide_next_service_when">In 30 days or 1,250 km</string>
     <string name="guide_consumption">L/100 km</string>
     <string name="guide_per_km">per kilometre</string>
+    <string name="reminder_title">Reminder</string>
+    <string name="reminder_on_day">On a day</string>
+    <string name="reminder_at_km">At %1$s km</string>
+    <string name="reminder_now_km">The car is at %1$s km now</string>
+    <string name="reminder_past">This day has passed. I will show it as expired.</string>
+    <string name="reminder_empty_hint">With both empty the reminder is removed</string>
+    <string name="reminder_removed">Reminder removed</string>
+    <string name="reminder_missing">This entry no longer exists</string>
+    <string name="reminder_missing_body">Its reminder went with it.</string>
+    <string name="trips_by_consumption">Consumption</string>
+    <string name="trips_none">No trips yet</string>
+    <string name="trips_none_body">Put the refills of a drive together and see what it cost.</string>
+    <string name="trips_none_body_all">You make one from the car, in "Trips".</string>
+    <string name="trips_extremes">What stands out</string>
+    <string name="trips_dearest">Dearest</string>
+    <string name="trips_cheapest">Cheapest</string>
+    <string name="trips_longest">Longest</string>
+    <string name="trips_shortest">Shortest</string>
+    <string name="trips_thriftiest">Burned the least</string>
+    <string name="trips_thirstiest">Burned the most</string>
+    <string name="trip_older_refills">Show older ones</string>
+    <string name="trip_its_refills">Its refills</string>
+    <string name="trip_needs_both">A name and at least one refill are missing</string>
+    <string name="trip_needs_name">It needs a name</string>
+    <string name="trip_needs_refill">Pick at least one refill</string>
+    <string name="trip_no_refills">No free refills</string>
+    <string name="trip_no_refills_body">Every refill of this car is already in a trip, or there are none yet.</string>
+    <string name="trip_delete_title">Delete the trip?</string>
+    <string name="trip_delete_body">Its refills stay where they are.</string>
+    <string name="trip_note_title">Note</string>
+    <string name="trip_cost">Cost</string>
+    <string name="trip_distance_total">Distance</string>
+    <string name="trip_consumption">Consumption</string>
+    <string name="trip_fuel">Fuel</string>
+    <string name="trip_add_refills">Add</string>
+    <string name="trip_add_title">Which refills go in?</string>
+    <string name="trip_add_pick">Pick refills</string>
+    <string name="trip_add_count">Add %1$d</string>
+    <string name="trip_refill_out">The refill is out of the trip</string>
+    <string name="trip_empty">It has no refills. Add the ones you made on the way.</string>
+    <!-- The month as it is said after "in" / «τον». -->
+    <string-array name="months_in">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string name="insights_none">Nothing out of the ordinary</string>
+    <string name="insights_none_body">Prices, consumption and expenses are where they usually are.</string>
+    <string name="insight_serious">well above usual</string>
+    <string name="insight_add_to_trip">Add it to the trip</string>
+    <string name="insight_missing_trip">Part of a trip?</string>
+    <string name="insight_before_trip">This refill was made shortly before "%1$s". It probably belongs there.</string>
+    <string name="insight_after_trip">This refill was made shortly after "%1$s". It probably belongs there.</string>
+    <string name="insight_during_trip">This refill was made during "%1$s" and is not in it.</string>
+    <string name="forecast_off">Forecasts are off</string>
+    <string name="forecast_off_body">You turn them on in Settings, under "Data and backups".</string>
+    <string name="forecast_none">Not enough to go on yet</string>
+    <string name="forecast_none_body">It takes three months of refills to say what comes next.</string>
 </resources>

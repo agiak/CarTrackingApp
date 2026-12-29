@@ -1,33 +1,23 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.agcoding.cartrackingapp.presentation.periodcomparison
 
-import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,24 +26,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.model.DateFilter
+import com.agcoding.cartrackingapp.domain.model.PeriodComparison
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
 import com.agcoding.cartrackingapp.presentation.components.DateFilterSheet
-import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
+import com.agcoding.cartrackingapp.presentation.components.Page
+import com.agcoding.cartrackingapp.presentation.components.ScrollingChips
 import com.agcoding.cartrackingapp.presentation.components.StyledCard
-import com.agcoding.cartrackingapp.presentation.components.StyledTopAppBar
 import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
+import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.papers.name
+import com.agcoding.cartrackingapp.presentation.papers.tag
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
+import com.agcoding.cartrackingapp.presentation.transactions.sorted
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
 import com.agcoding.cartrackingapp.util.formatMoney
@@ -61,12 +55,12 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 
+/** Which of the two periods a picker is editing. */
+internal enum class ComparisonSide { PRIMARY, SECONDARY }
+
 /**
- * Two periods compared across the fleet, reached from the statistics screen.
- *
- * The same comparison the car details screen offers, with a car filter on top: no chip
- * selected means every car, and the user can select any number of them — including a
- * single car — to compare that scope across the two periods.
+ * Two periods side by side: for all the cars, for some, or for the one it was
+ * opened from. With no chip on, it counts them all.
  */
 @Composable
 fun FleetComparisonScreen(
@@ -83,80 +77,20 @@ fun FleetComparisonScreen(
 
     var editingSide by remember { mutableStateOf<ComparisonSide?>(null) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            StyledTopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.period_comparison_title),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = carScopeLabel(cars, selectedCarIds),
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = AppIcons.ArrowLeft,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            CarFilterChips(
-                cars = cars,
-                selectedCarIds = selectedCarIds,
-                onCarToggled = viewModel::toggleCar,
-                onAllSelected = viewModel::clearCarFilter,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                periodComparisonItems(
-                    comparison = comparison,
-                    primaryFilter = primaryFilter,
-                    secondaryFilter = secondaryFilter,
-                    onEditPrimary = { editingSide = ComparisonSide.PRIMARY },
-                    onEditSecondary = { editingSide = ComparisonSide.SECONDARY },
-                    onSwap = viewModel::swapPeriods
-                )
-
-                if (comparison.hasData && monthlyBreakdown.hasData) {
-                    item(key = "monthly_breakdown") {
-                        MonthlyBreakdownCard(
-                            breakdown = monthlyBreakdown,
-                            primaryFilter = primaryFilter,
-                            secondaryFilter = secondaryFilter,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                    }
-                }
-            }
-        }
-    }
+    PeriodsContent(
+        comparison = comparison,
+        breakdown = monthlyBreakdown,
+        primary = primaryFilter,
+        secondary = secondaryFilter,
+        cars = cars,
+        selectedCarIds = selectedCarIds,
+        onCar = viewModel::toggleCar,
+        onAllCars = viewModel::clearCarFilter,
+        onEditPrimary = { editingSide = ComparisonSide.PRIMARY },
+        onEditSecondary = { editingSide = ComparisonSide.SECONDARY },
+        onSwap = viewModel::swapPeriods,
+        onBack = onNavigateBack,
+    )
 
     editingSide?.let { side ->
         DateFilterSheet(
@@ -173,39 +107,44 @@ fun FleetComparisonScreen(
     }
 }
 
-/** "All cars", the car's own name, or how many were picked. */
 @Composable
-private fun carScopeLabel(cars: List<Car>, selectedCarIds: Set<Long>): String = when {
-    selectedCarIds.isEmpty() -> stringResource(R.string.period_comparison_all_cars)
-    selectedCarIds.size == 1 -> cars.firstOrNull { it.id == selectedCarIds.first() }?.name
-        ?: stringResource(R.string.period_comparison_cars_selected, 1)
-
-    else -> stringResource(R.string.period_comparison_cars_selected, selectedCarIds.size)
-}
-
-@Composable
-private fun CarFilterChips(
+fun PeriodsContent(
+    comparison: PeriodComparison,
+    breakdown: MonthlyBreakdown,
+    primary: DateFilter,
+    secondary: DateFilter,
     cars: List<Car>,
-    selectedCarIds: Set<Long>,
-    onCarToggled: (Long) -> Unit,
-    onAllSelected: () -> Unit,
-    modifier: Modifier = Modifier
+    selectedCarIds: Set<Long> = emptySet(),
+    onCar: (Long) -> Unit = {},
+    onAllCars: () -> Unit = {},
+    onEditPrimary: () -> Unit = {},
+    onEditSecondary: () -> Unit = {},
+    onSwap: () -> Unit = {},
+    onBack: () -> Unit = {},
 ) {
-    // With a single car there is nothing to choose between.
-    if (cars.size <= 1) return
-
-    FilterChipRow(modifier = modifier) {
-        AppFilterChip(
-            label = stringResource(R.string.filter_all),
-            selected = selectedCarIds.isEmpty(),
-            onClick = onAllSelected
+    Page(
+        title = stringResource(R.string.stats_deeper_periods),
+        onBack = onBack,
+        spacing = 12,
+        pinned = if (cars.size > 1) {
+            {
+                ScrollingChips {
+                    AppFilterChip(stringResource(R.string.filter_all), selectedCarIds.isEmpty(), onAllCars)
+                    cars.forEach { AppFilterChip(it.name, it.id in selectedCarIds, { onCar(it.id) }) }
+                }
+            }
+        } else null,
+    ) {
+        periodComparisonItems(
+            comparison = comparison,
+            primaryFilter = primary,
+            secondaryFilter = secondary,
+            onEditPrimary = onEditPrimary,
+            onEditSecondary = onEditSecondary,
+            onSwap = onSwap,
         )
-        cars.forEach { car ->
-            AppFilterChip(
-                label = car.name,
-                selected = car.id in selectedCarIds,
-                onClick = { onCarToggled(car.id) }
-            )
+        if (comparison.hasData && breakdown.hasData) {
+            item(key = "monthly_breakdown") { MonthlyBreakdownCard(breakdown, primary, secondary) }
         }
     }
 }
@@ -408,34 +347,6 @@ private fun PreviewMonthlyBreakdownMonths() {
             ),
             primaryFilter = DateFilter(years = setOf(2025), months = setOf(3, 4)),
             secondaryFilter = DateFilter(years = setOf(2024), months = setOf(3, 4))
-        )
-    }
-}
-
-@Preview(name = "Car chips", showBackground = true, widthDp = 400)
-@Composable
-private fun PreviewCarFilterChips() {
-    CarTrackingAppTheme(darkTheme = false) {
-        CarFilterChips(
-            cars = listOf(
-                Car(
-                    id = 1,
-                    name = "Corolla",
-                    licensePlate = "ABC-1234",
-                    currentOdometer = 120_000.0,
-                    initialOdometer = 0.0
-                ),
-                Car(
-                    id = 2,
-                    name = "Golf",
-                    licensePlate = "XYZ-9876",
-                    currentOdometer = 84_000.0,
-                    initialOdometer = 0.0
-                )
-            ),
-            selectedCarIds = setOf(1),
-            onCarToggled = {},
-            onAllSelected = {}
         )
     }
 }

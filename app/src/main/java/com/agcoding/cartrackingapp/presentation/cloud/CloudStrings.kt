@@ -55,17 +55,3 @@ fun SyncStage.labelRes(direction: CloudSyncDirection): Int = when (this) {
 @StringRes
 private fun CloudSyncDirection.pick(@StringRes up: Int, @StringRes down: Int): Int =
     if (this == CloudSyncDirection.Download) down else up
-
-/** The little picture above the stage label on the progress screen. */
-val SyncStage.emoji: String
-    get() = when (this) {
-        SyncStage.CONNECTING -> "☁️"
-        SyncStage.CHECKING -> "🔍"
-        SyncStage.CARS -> "🚗"
-        SyncStage.TRIPS -> "🗺️"
-        SyncStage.REFILLS -> "⛽"
-        SyncStage.EXPENSES -> "🧾"
-        SyncStage.CATEGORIES -> "🏷️"
-        SyncStage.FINISHING -> "✨"
-        SyncStage.DONE -> "✅"
-    }

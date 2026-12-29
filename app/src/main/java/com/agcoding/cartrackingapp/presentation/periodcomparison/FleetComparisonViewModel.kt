@@ -1,5 +1,6 @@
 package com.agcoding.cartrackingapp.presentation.periodcomparison
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.domain.model.Car
@@ -11,16 +12,18 @@ import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import com.agcoding.cartrackingapp.domain.usecase.transaction.GetAllTransactionsUseCase
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Total cost per calendar month for both periods, ready to be drawn as a table. */
 data class MonthlyBreakdown(
@@ -40,7 +43,8 @@ data class MonthlyBreakdown(
 @HiltViewModel
 class FleetComparisonViewModel @Inject constructor(
     private val getAllTransactionsUseCase: GetAllTransactionsUseCase,
-    carRepository: CarRepository
+    carRepository: CarRepository,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     private val _primaryFilter = MutableStateFlow(DateFilter.None)
@@ -50,7 +54,9 @@ class FleetComparisonViewModel @Inject constructor(
     val secondaryFilter: StateFlow<DateFilter> = _secondaryFilter.asStateFlow()
 
     /** Empty means every car — the same convention the statistics screen already uses. */
-    private val _selectedCarIds = MutableStateFlow<Set<Long>>(emptySet())
+    private val _selectedCarIds = MutableStateFlow(
+        setOfNotNull(savedStateHandle.get<String>("carId")?.toLongOrNull())
+    )
     val selectedCarIds: StateFlow<Set<Long>> = _selectedCarIds.asStateFlow()
 
     val cars: StateFlow<List<Car>> = carRepository.getAllCars()
@@ -92,11 +98,14 @@ class FleetComparisonViewModel @Inject constructor(
         seedDefaultPeriods()
     }
 
-    /** Opens on the two most recent years that have records across the whole fleet. */
+    /** Opens on the two most recent years that have records, of the car it was opened for if any. */
     private fun seedDefaultPeriods() {
         viewModelScope.launch {
+            val cars = _selectedCarIds.value
             val years = DateFilter.availableYears(
-                getAllTransactionsUseCase().first().map { it.transaction.timestamp }
+                getAllTransactionsUseCase().first()
+                    .filter { cars.isEmpty() || it.transaction.carId in cars }
+                    .map { it.transaction.timestamp }
             )
             if (_primaryFilter.value.isActive || _secondaryFilter.value.isActive) return@launch
 
