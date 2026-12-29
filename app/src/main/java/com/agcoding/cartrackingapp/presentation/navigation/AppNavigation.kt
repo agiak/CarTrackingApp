@@ -32,6 +32,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.agcoding.cartrackingapp.presentation.components.stage.LocalNavFold
 import com.agcoding.cartrackingapp.domain.model.CostGroup
 import com.agcoding.cartrackingapp.domain.model.StationPeriod
 import com.agcoding.cartrackingapp.presentation.attachments.AttachmentsScreen
@@ -338,6 +339,10 @@ fun AppNavigation(
 
     val scheme = LocalAppColorScheme.current
     StatusBarIcons(over = if (currentTab != null) scheme.stage else scheme.backgroundPrimary)
+
+    val navFold = LocalNavFold.current
+    // Every tab starts with the names showing.
+    LaunchedEffect(navFold, currentTab) { navFold?.open() }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // The tabs draw to the edges of the screen; `animatedComposable` keeps
@@ -1135,7 +1140,11 @@ fun AppNavigation(
             FloatingNav(
                 current = currentTab?.route,
                 alerts = navState.alerts,
-                onSelect = selectTab,
+                folded = navFold?.folded == true,
+                onSelect = {
+                    navFold?.open()
+                    selectTab(it)
+                },
             )
         }
 

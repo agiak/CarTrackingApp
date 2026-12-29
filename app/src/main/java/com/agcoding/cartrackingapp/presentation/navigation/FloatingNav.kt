@@ -6,10 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -22,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.selectionColor
-import com.agcoding.cartrackingapp.presentation.components.stage.StageNavHeight
 import com.agcoding.cartrackingapp.presentation.components.stage.StageNavMargin
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import kotlin.math.max
@@ -57,8 +54,10 @@ fun FloatingNav(
     alerts: Int,
     onSelect: (BottomNavItem) -> Unit,
     modifier: Modifier = Modifier,
+    folded: Boolean = false,
 ) {
     val scheme = LocalAppColorScheme.current
+    val fold = navFoldShare(folded)
     // Going to a screen without the bar picks nothing. The pill waits where it was while the bar fades.
     var place by remember { mutableIntStateOf(0) }
     val index = bottomNavItems.indexOfFirst { it.route == current }
@@ -67,8 +66,7 @@ fun FloatingNav(
         modifier = modifier
             .padding(StageNavMargin)
             .widthIn(max = 448.dp)
-            .fillMaxWidth()
-            .height(StageNavHeight)
+            .foldingBar(fold)
             .shadow(6.dp, CircleShape)
             .background(scheme.backgroundCard, CircleShape)
             .padding(4.dp)
@@ -80,6 +78,7 @@ fun FloatingNav(
                 item = item,
                 selected = i == place,
                 alerts = if (item is BottomNavItem.Cars) alerts else 0,
+                fold = fold,
                 onClick = { onSelect(item) },
                 modifier = Modifier.weight(1f),
             )
@@ -92,6 +91,7 @@ private fun NavItem(
     item: BottomNavItem,
     selected: Boolean,
     alerts: Int,
+    fold: State<Float>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -143,7 +143,6 @@ private fun NavItem(
         } else {
             icon()
         }
-        Spacer(Modifier.height(1.dp))
         Text(
             stringResource(item.labelResId),
             style = navLabel(),
@@ -151,6 +150,7 @@ private fun NavItem(
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Visible,
+            modifier = Modifier.foldingLabel(fold).padding(top = 1.dp),
         )
     }
 }

@@ -39,6 +39,7 @@ import com.agcoding.cartrackingapp.data.local.database.DatabaseStatus
 import com.agcoding.cartrackingapp.data.preferences.ColorPalettePreferences
 import com.agcoding.cartrackingapp.data.preferences.SettingsPreferences
 import com.agcoding.cartrackingapp.data.preferences.ThemePreferences
+import com.agcoding.cartrackingapp.presentation.components.stage.ProvideNavFold
 import com.agcoding.cartrackingapp.presentation.navigation.AppNavigation
 import com.agcoding.cartrackingapp.presentation.theme.AppTheme
 import com.agcoding.cartrackingapp.shared.ui.brand.ScenicRoadSplash
@@ -132,11 +133,13 @@ class MainActivity : AppCompatActivity() {
                     color    = MaterialTheme.colorScheme.background,
                 ) {
                     if (dbStatus == DatabaseStatus.Healthy || dbStatus == DatabaseStatus.Checking) {
-                        AppNavigation(
-                            widgetAction           = this@MainActivity.widgetAction,
-                            widgetCarId            = this@MainActivity.widgetCarId,
-                            notificationExpenseId  = this@MainActivity.notificationExpenseId,
-                        )
+                        ProvideNavFold {
+                            AppNavigation(
+                                widgetAction           = this@MainActivity.widgetAction,
+                                widgetCarId            = this@MainActivity.widgetCarId,
+                                notificationExpenseId  = this@MainActivity.notificationExpenseId,
+                            )
+                        }
                     }
 
                     // Over the app rather than instead of it, so the first

@@ -63,7 +63,7 @@ private val MaxContentWidth = 640.dp
  * not work: the list stops counting its first item long before the header is done.
  */
 @Stable
-class StageFold(initial: Float, private val list: LazyListState) : NestedScrollConnection {
+class StageFold(initial: Float, private val list: LazyListState, private val nav: NavFold? = null) : NestedScrollConnection {
     var offset by mutableFloatStateOf(initial)
         private set
 
@@ -83,21 +83,31 @@ class StageFold(initial: Float, private val list: LazyListState) : NestedScrollC
     private fun moveBy(delta: Float): Offset {
         val before = offset
         offset = (offset + delta).coerceIn(-range, 0f)
+        nav?.moved(offset - before, atTop = offset == 0f)
         return Offset(0f, offset - before)
     }
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
         if (available.y < 0 && !(offset == 0f && fits)) moveBy(available.y) else Offset.Zero
 
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-        if (available.y > 0) moveBy(available.y) else Offset.Zero
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        nav?.moved(consumed.y, atTop = false)
+        return if (available.y > 0) moveBy(available.y) else Offset.Zero
+    }
 
-    suspend fun open() = animate(offset, 0f) { value, _ -> offset = value }
+    suspend fun open() {
+        nav?.open()
+        animate(offset, 0f) { value, _ -> offset = value }
+    }
 }
 
 @Composable
-private fun rememberStageFold(list: LazyListState): StageFold =
-    rememberSaveable(list, saver = Saver(save = { it.offset }, restore = { StageFold(it, list) })) { StageFold(0f, list) }
+private fun rememberStageFold(list: LazyListState): StageFold {
+    val nav = LocalNavFold.current
+    return rememberSaveable(list, nav, saver = Saver(save = { it.offset }, restore = { StageFold(it, list, nav) })) {
+        StageFold(0f, list, nav)
+    }
+}
 
 /**
  * A tab: a coloured stage on top, a sheet of content that comes up over it.

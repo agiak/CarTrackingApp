@@ -21,6 +21,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import com.agcoding.cartrackingapp.presentation.components.stage.StageNavHeight
+import kotlin.math.roundToInt
+
+private val FoldedWidth = 204.dp
+private val FoldedHeight = 52.dp
 
 /** How the bar moves. The design system has the same numbers, under FloatingNav. */
 private object NavMotion {
@@ -30,6 +39,9 @@ private object NavMotion {
 
     const val POP_FROM = 0.78f
     val pop: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.45f, stiffness = 600f)
+
+    /** Folding and opening again, as the page scrolls. */
+    val fold: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.82f, stiffness = 380f)
 
     const val PRESSED = 0.92f
     val press: FiniteAnimationSpec<Float> = spring(dampingRatio = 0.7f, stiffness = 800f)
@@ -58,6 +70,29 @@ fun Modifier.travellingPill(index: Int, count: Int, color: Color): Modifier {
             size = Size((right.value - left.value) * step, size.height),
             cornerRadius = CornerRadius(size.height / 2),
         )
+    }
+}
+
+/** 0 when the bar is open with its names, 1 when it is down to its icons. */
+@Composable
+fun navFoldShare(folded: Boolean): State<Float> =
+    animateFloatAsState(if (folded) 1f else 0f, NavMotion.fold, label = "fold")
+
+/** Shrinks towards the middle of the bottom edge. Read while measuring, so folding composes nothing. */
+fun Modifier.foldingBar(share: State<Float>): Modifier = layout { measurable, constraints ->
+    val width = lerp(constraints.maxWidth.toFloat(), FoldedWidth.toPx(), share.value).roundToInt()
+        .coerceIn(0, constraints.maxWidth)
+    val height = lerp(StageNavHeight.toPx(), FoldedHeight.toPx(), share.value).roundToInt()
+    val bar = measurable.measure(Constraints.fixed(width, height))
+    layout(width, height) { bar.place(0, 0) }
+}
+
+/** The name under an icon: gone before the bar gets too narrow for it, and still there for TalkBack. */
+fun Modifier.foldingLabel(share: State<Float>): Modifier = layout { measurable, constraints ->
+    val label = measurable.measure(constraints)
+    val height = (label.height * (1f - share.value)).roundToInt().coerceAtLeast(0)
+    layout(label.width, height) {
+        label.placeWithLayer(0, 0) { alpha = (1f - share.value * 2f).coerceIn(0f, 1f) }
     }
 }
 
