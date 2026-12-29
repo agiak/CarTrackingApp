@@ -59,7 +59,9 @@ import com.agcoding.cartrackingapp.presentation.components.consumption
 import com.agcoding.cartrackingapp.presentation.components.detail
 import com.agcoding.cartrackingapp.presentation.components.detailSkeleton
 import com.agcoding.cartrackingapp.presentation.components.icon
+import com.agcoding.cartrackingapp.presentation.components.labelRes
 import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.papers.DeadlineRow
 import com.agcoding.cartrackingapp.presentation.papers.RenewSheet
 import com.agcoding.cartrackingapp.presentation.papers.asDay
@@ -75,7 +77,7 @@ import com.agcoding.cartrackingapp.util.formatNumber
 data class CarDetailsActions(
     val onBack: () -> Unit = {},
     val onEdit: () -> Unit = {},
-    val onWrite: () -> Unit = {},
+    val onWrite: (EntryKind) -> Unit = {},
     val onPapers: () -> Unit = {},
     val onReminder: (Long) -> Unit = {},
     val onFiles: () -> Unit = {},
@@ -100,6 +102,7 @@ fun CarDetailsScreen(actions: CarDetailsActions, viewModel: CarDetailsViewModel 
         state = state,
         actions = actions,
         onMore = { more = true },
+        onDelete = { deleting = true },
         onDeadline = { deadline ->
             val paper = deadline.paper
             if (paper != null) renewing = paper else deadline.reminder?.let { actions.onReminder(it.id) }
@@ -113,7 +116,7 @@ fun CarDetailsScreen(actions: CarDetailsActions, viewModel: CarDetailsViewModel 
                 onClose = { more = false },
                 onWrite = {
                     more = false
-                    actions.onWrite()
+                    actions.onWrite(it)
                 },
                 onOpenFirst = {
                     more = false
@@ -122,10 +125,6 @@ fun CarDetailsScreen(actions: CarDetailsActions, viewModel: CarDetailsViewModel 
                 onFiles = {
                     more = false
                     actions.onFiles()
-                },
-                onDelete = {
-                    more = false
-                    deleting = true
                 },
             )
         }
@@ -170,11 +169,17 @@ fun CarDetailsContent(
     state: CarDetailsState,
     actions: CarDetailsActions = CarDetailsActions(),
     onMore: () -> Unit = {},
+    onDelete: () -> Unit = {},
     onDeadline: (Deadline) -> Unit = {},
 ) {
     Page(
         title = stringResource(R.string.car_title),
         onBack = actions.onBack,
+        actions = {
+            if (state is CarDetailsState.Ready) {
+                HeaderIconButton(AppIcons.Trash, stringResource(R.string.car_delete_yes), onDelete)
+            }
+        },
         bottom = if (state !is CarDetailsState.Ready) null else {
             {
                 TonalButton(
@@ -339,18 +344,16 @@ private fun Links(state: CarDetailsState.Ready, actions: CarDetailsActions) = Co
 fun CarActions(
     car: Car,
     onClose: () -> Unit = {},
-    onWrite: () -> Unit = {},
+    onWrite: (EntryKind) -> Unit = {},
     onOpenFirst: () -> Unit = {},
     onFiles: () -> Unit = {},
-    onDelete: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         SheetHeader(title = car.name, onClose = onClose, modifier = Modifier.padding(start = 20.dp, end = 12.dp))
         Column(Modifier.padding(horizontal = 8.dp)) {
-            ActionRow(
-                AppIcons.Note, stringResource(R.string.car_write), onWrite,
-                detail = stringResource(R.string.car_write_body),
-            )
+            EntryKind.entries.forEach { kind ->
+                ActionRow(kind.icon, stringResource(kind.labelRes), { onWrite(kind) })
+            }
             ActionRow(
                 AppIcons.Star,
                 stringResource(if (car.isDefault) R.string.car_first_already else R.string.car_first_make),
@@ -361,11 +364,6 @@ fun CarActions(
             ActionRow(
                 AppIcons.Paperclip, stringResource(R.string.car_files), onFiles,
                 detail = stringResource(R.string.car_files_body),
-            )
-            ActionRow(
-                AppIcons.Trash, stringResource(R.string.car_delete), onDelete,
-                detail = stringResource(R.string.car_delete_body),
-                destructive = true,
             )
         }
     }

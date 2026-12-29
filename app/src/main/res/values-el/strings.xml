@@ -222,7 +222,7 @@
     <string name="delete_refill_confirm">Μπορείς να τον φέρεις πίσω από τον κάδο.</string>
 
     <!-- Add Refill Bottom Sheet -->
-    <string name="add_fuel_refill_title">Προσθήκη Ανεφοδιασμού</string>
+    <string name="add_fuel_refill_title">Προσθήκη ανεφοδιασμού</string>
     <string name="refill_odometer_hint">Προηγούμενο: %d km</string>
 
     <!-- Voice Entry -->
@@ -784,7 +784,6 @@
 
     <!-- Redesign -->
     <string name="car_no_plate">Χωρίς πινακίδα</string>
-    <string name="nav_write">Γράψε</string>
     <string name="nav_alerts_cd">%1$d θέλουν προσοχή</string>
     <string name="stats_filter_reset">Καθάρισε τα φίλτρα</string>
     <string name="paper_insurance">Ασφάλεια</string>
@@ -913,7 +912,6 @@
     <string name="group_other">Άλλα</string>
     <string name="entry_refill">Ανεφοδιασμός</string>
     <string name="home_car_details">Στοιχεία, ελαστικά, ταξίδια και αρχεία</string>
-    <string name="entry_title">Νέα κίνηση</string>
     <string name="entry_kind_refill">Ανεφοδιασμός</string>
     <string name="entry_kind_expense">Έξοδο</string>
     <string name="entry_when">Πότε;</string>
@@ -1152,14 +1150,11 @@
         <item quantity="other">%1$d ταξίδια</item>
     </plurals>
     <string name="car_edit">Άλλαξε τα στοιχεία</string>
-    <string name="car_write">Γράψε</string>
     <string name="car_more">Περισσότερα</string>
     <string name="car_first_already">Ανοίγει ήδη πρώτο</string>
     <string name="car_first_make">Να ανοίγει πρώτο</string>
     <string name="car_first_body">Αυτό βλέπεις όταν ανοίγεις το Cariboo</string>
     <string name="car_files_body">Άδεια κυκλοφορίας, συμβόλαιο, αποδείξεις</string>
-    <string name="car_delete">Διαγραφή</string>
-    <string name="car_delete_body">Πάει στον κάδο μαζί με τις κινήσεις του</string>
     <string name="car_delete_title">Να σβήσω: %1$s;</string>
     <string name="car_delete_text">Μαζί πηγαίνουν στον κάδο οι ανεφοδιασμοί, τα έξοδα και οι υπενθυμίσεις του. Τα επαναφέρεις όλα μαζί από εκεί.</string>
     <string name="car_delete_yes">Διαγραφή αυτοκινήτου</string>
@@ -1217,7 +1212,6 @@
     <string name="widget_config_voice_ready">Το λες αντί να το γράφεις</string>
     <string name="widget_config_voice_denied">Το μικρόφωνο είναι κλειστό. Άνοιξέ το από τις ρυθμίσεις του κινητού.</string>
     <string name="quick_open_app">Άνοιξε το Cariboo</string>
-    <string name="car_write_body">Ανεφοδιασμό ή έξοδο για αυτό το αυτοκίνητο</string>
     <string name="files_none">Κανένα αρχείο ακόμη</string>
     <string name="files_none_body">Φωτογράφισε την άδεια κυκλοφορίας ή το συμβόλαιο, για να τα έχεις μαζί σου.</string>
     <string name="files_add">Πρόσθεσε αρχείο</string>

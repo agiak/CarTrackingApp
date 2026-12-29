@@ -7,14 +7,20 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -24,15 +30,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.VoiceRefillData
 import com.agcoding.cartrackingapp.domain.model.toLocalDate
+import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
+import com.agcoding.cartrackingapp.presentation.components.DiscardContent
 import com.agcoding.cartrackingapp.presentation.components.SavedKind
 import com.agcoding.cartrackingapp.presentation.components.SuccessOverlay
-import com.agcoding.cartrackingapp.presentation.components.rememberDiscard
 import com.agcoding.cartrackingapp.presentation.expense.AddExpenseViewModel
 import com.agcoding.cartrackingapp.presentation.expense.CategoryPickerSheet
 import com.agcoding.cartrackingapp.presentation.papers.asDay
 import com.agcoding.cartrackingapp.presentation.refill.AddRefillUiState
 import com.agcoding.cartrackingapp.presentation.refill.AddRefillViewModel
 import com.agcoding.cartrackingapp.presentation.refill.VoiceRefillState
+import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
+import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.util.PermissionUtil
 import com.agcoding.cartrackingapp.util.formatNumber
 import com.agcoding.cartrackingapp.util.parseLocalizedDouble
@@ -40,26 +49,25 @@ import com.agcoding.cartrackingapp.util.parseLocalizedInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class EntryKind { REFILL, EXPENSE }
+enum class EntryKind(@StringRes val labelRes: Int, val icon: ImageVector) {
+    REFILL(R.string.entry_kind_refill, AppIcons.GasPump),
+    EXPENSE(R.string.entry_kind_expense, AppIcons.Wallet),
+}
 
 /** What was heard, kept on screen until the form is saved. */
 data class Heard(val data: VoiceRefillData, val unsure: Boolean)
 
 /**
- * Writing something down: a refill or an expense, in one place.
+ * Writing down a refill or an expense, over the screen you were on.
  *
- * Opened from "Γράψε" it asks which; opened for one of them it does not. What
- * both share — the amount, the day, the note — moves along when you switch, so
- * picking the wrong one first costs nothing.
- *
- * It looks like a sheet but is a screen. As a sheet, the form and the sheet both
- * wanted every vertical drag, and it stuttered while it settled.
+ * The sheet can be dragged away until something is typed. From then on every
+ * way out asks first, and the drag is left to the form alone, so the two never
+ * pull at the same finger.
  */
 @Composable
-fun EntryScreen(
+fun EntrySheet(
     carId: Long,
-    initialKind: EntryKind,
-    canSwitch: Boolean,
+    kind: EntryKind,
     onClose: () -> Unit,
     listenAtOnce: Boolean = false,
     carField: (@Composable () -> Unit)? = null,
@@ -85,7 +93,6 @@ fun EntryScreen(
     val remindDate by expenseModel.reminderDate.collectAsStateWithLifecycle()
     val remindKm by expenseModel.reminderMileage.collectAsStateWithLifecycle()
 
-    var kind by rememberSaveable { mutableStateOf(initialKind) }
     var pickingCategory by rememberSaveable { mutableStateOf(false) }
     var micBlocked by rememberSaveable { mutableStateOf(false) }
     var heard by remember { mutableStateOf<Heard?>(null) }
@@ -125,88 +132,108 @@ fun EntryScreen(
         EntryKind.REFILL -> listOf(refill.amountPaid, refill.litersAdded, refill.tripDistance, refill.notes)
         EntryKind.EXPENSE -> listOf(amount, category, notes, remindKm)
     }.any { it.isNotBlank() }
-    val close = rememberDiscard(dirty, onClose)
-
-    EntryForm(
-        kind = kind,
-        carName = if (carField == null) refill.carName else "",
-        carField = carField,
-        canSwitch = canSwitch,
-        onKind = { next ->
-            if (next != kind) {
-                if (next == EntryKind.EXPENSE) {
-                    expenseModel.updateAmount(refill.amountPaid)
-                    expenseModel.updateDate(refill.selectedDateMillis)
-                    expenseModel.updateNotes(refill.notes)
-                } else {
-                    refillModel.updateAmountPaid(amount)
-                    refillModel.updateDate(date)
-                    refillModel.updateNotes(notes)
-                }
-                kind = next
-            }
-        },
-        onClose = close,
-        refill = refill,
-        refillActions = RefillActions(
-            onAmount = refillModel::updateAmountPaid,
-            onLiters = refillModel::updateLitersAdded,
-            onTrip = refillModel::updateTripDistance,
-            onDate = refillModel::updateDate,
-            onStation = refillModel::updateLocationName,
-            onNotes = refillModel::updateNotes,
-        ),
-        heard = heard,
-        expense = ExpenseFormState(
-            amount = amount,
-            amountError = amountError,
-            category = category,
-            choices = quickPicks.ifEmpty { others.take(11) },
-            date = date,
-            notes = notes,
-            remindDate = remindDate,
-            remindKm = remindKm,
-            error = expenseFailed,
-        ),
-        expenseActions = ExpenseActions(
-            onAmount = expenseModel::updateAmount,
-            onCategory = expenseModel::selectCategory,
-            onOtherCategory = { pickingCategory = true },
-            onDate = expenseModel::updateDate,
-            onNotes = expenseModel::updateNotes,
-            onRemindKm = {
-                expenseModel.toggleServiceReminder(true)
-                expenseModel.updateReminderMileage(it)
-            },
-            onRemindDate = {
-                expenseModel.toggleServiceReminder(true)
-                expenseModel.updateReminderDate(it)
-            },
-        ),
-        saving = saving || refill.isSaving,
-        onVoice = if (refillModel.isVoiceAvailable) startVoice else null,
-        onSave = {
-            focus.clearFocus()
-            when (kind) {
-                EntryKind.REFILL -> {
-                    // Read now: saving clears the form.
-                    val line = context.savedLine(refill)
-                    refillModel.saveRefill(onSuccess = { saved = line })
-                }
-                EntryKind.EXPENSE -> {
-                    expenseFailed = null
-                    val km = remindKm.parseLocalizedInt()?.takeIf { it > 0 }
-                    val day = remindDate?.toLocalDate()?.asDay()
-                    val line = when {
-                        day != null -> context.getString(R.string.entry_saved_remind, day)
-                        km != null -> context.getString(R.string.entry_saved_remind_km, km.formatNumber())
-                        else -> ""
-                    }
-                    expenseModel.saveExpense(onSuccess = { saved = line }, onError = { expenseFailed = it })
-                }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    // Set when it is time to go, whatever has been typed.
+    var leaving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val guarded by rememberUpdatedState(dirty && !leaving)
+    val sheet = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        // A tap outside ends here and nowhere else when the answer is no.
+        confirmValueChange = remember {
+            { target ->
+                val stay = target == SheetValue.Hidden && guarded
+                if (stay) asking = true
+                !stay
             }
         },
     )
+    val leave: () -> Unit = {
+        leaving = true
+        asking = false
+        focus.clearFocus()
+        scope.launch { sheet.hide() }.invokeOnCompletion { onClose() }
+    }
+    // Saved: the form goes, the animation stays and closes the rest.
+    LaunchedEffect(saved != null) { if (saved != null) sheet.hide() }
+
+    AppBottomSheet(
+        onDismissRequest = { if (guarded) asking = true else if (saved == null) onClose() },
+        sheetState = sheet,
+        canDrag = !dirty,
+    ) {
+        EntryForm(
+            kind = kind,
+            carName = if (carField == null) refill.carName else "",
+            carField = carField,
+            onClose = { if (guarded) asking = true else leave() },
+            refill = refill,
+            refillActions = RefillActions(
+                onAmount = refillModel::updateAmountPaid,
+                onLiters = refillModel::updateLitersAdded,
+                onTrip = refillModel::updateTripDistance,
+                onDate = refillModel::updateDate,
+                onStation = refillModel::updateLocationName,
+                onNotes = refillModel::updateNotes,
+            ),
+            heard = heard,
+            expense = ExpenseFormState(
+                amount = amount,
+                amountError = amountError,
+                category = category,
+                choices = quickPicks.ifEmpty { others.take(11) },
+                date = date,
+                notes = notes,
+                remindDate = remindDate,
+                remindKm = remindKm,
+                error = expenseFailed,
+            ),
+            expenseActions = ExpenseActions(
+                onAmount = expenseModel::updateAmount,
+                onCategory = expenseModel::selectCategory,
+                onOtherCategory = { pickingCategory = true },
+                onDate = expenseModel::updateDate,
+                onNotes = expenseModel::updateNotes,
+                onRemindKm = {
+                    expenseModel.toggleServiceReminder(true)
+                    expenseModel.updateReminderMileage(it)
+                },
+                onRemindDate = {
+                    expenseModel.toggleServiceReminder(true)
+                    expenseModel.updateReminderDate(it)
+                },
+            ),
+            saving = saving || refill.isSaving,
+            onVoice = if (refillModel.isVoiceAvailable) startVoice else null,
+            onSave = {
+                focus.clearFocus()
+                when (kind) {
+                    EntryKind.REFILL -> {
+                        // Read now: saving clears the form.
+                        val line = context.savedLine(refill)
+                        refillModel.saveRefill(onSuccess = { saved = line })
+                    }
+                    EntryKind.EXPENSE -> {
+                        expenseFailed = null
+                        val km = remindKm.parseLocalizedInt()?.takeIf { it > 0 }
+                        val day = remindDate?.toLocalDate()?.asDay()
+                        val line = when {
+                            day != null -> context.getString(R.string.entry_saved_remind, day)
+                            km != null -> context.getString(R.string.entry_saved_remind_km, km.formatNumber())
+                            else -> ""
+                        }
+                        expenseModel.saveExpense(onSuccess = { saved = line }, onError = { expenseFailed = it })
+                    }
+                }
+            },
+        )
+    }
+
+    if (asking) {
+        AppBottomSheet(onDismissRequest = { asking = false }) {
+            DiscardContent(onKeep = { asking = false }, onDiscard = leave)
+        }
+    }
 
     if (pickingCategory) {
         CategoryPickerSheet(

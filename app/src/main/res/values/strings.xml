@@ -797,7 +797,6 @@
 
     <!-- Redesign -->
     <string name="car_no_plate">No plate</string>
-    <string name="nav_write">Write</string>
     <string name="nav_alerts_cd">%1$d need attention</string>
     <string name="stats_filter_reset">Clear the filters</string>
     <string name="paper_insurance">Insurance</string>
@@ -926,7 +925,6 @@
     <string name="group_other">Other</string>
     <string name="entry_refill">Refill</string>
     <string name="home_car_details">Details, tyres, trips and files</string>
-    <string name="entry_title">New entry</string>
     <string name="entry_kind_refill">Refill</string>
     <string name="entry_kind_expense">Expense</string>
     <string name="entry_when">When?</string>
@@ -1165,14 +1163,11 @@
         <item quantity="other">%1$d trips</item>
     </plurals>
     <string name="car_edit">Edit details</string>
-    <string name="car_write">Write</string>
     <string name="car_more">More</string>
     <string name="car_first_already">Already opens first</string>
     <string name="car_first_make">Open this first</string>
     <string name="car_first_body">The one you see when you open Cariboo</string>
     <string name="car_files_body">Registration, policy, receipts</string>
-    <string name="car_delete">Delete</string>
-    <string name="car_delete_body">Goes to the bin with its entries</string>
     <string name="car_delete_title">Delete %1$s?</string>
     <string name="car_delete_text">Its refills, expenses and reminders go to the bin with it. You can bring everything back from there.</string>
     <string name="car_delete_yes">Delete car</string>
@@ -1230,7 +1225,6 @@
     <string name="widget_config_voice_ready">Say it instead of typing it</string>
     <string name="widget_config_voice_denied">The microphone is off. Turn it on in the phone\u2019s settings.</string>
     <string name="quick_open_app">Open Cariboo</string>
-    <string name="car_write_body">A refill or an expense for this car</string>
     <string name="files_none">No files yet</string>
     <string name="files_none_body">Take a photo of the registration or the insurance policy, to have them with you.</string>
     <string name="files_add">Add a file</string>

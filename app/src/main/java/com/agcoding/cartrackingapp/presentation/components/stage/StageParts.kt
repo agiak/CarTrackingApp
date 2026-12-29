@@ -52,7 +52,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.presentation.components.color
+import com.agcoding.cartrackingapp.presentation.components.labelRes
 import com.agcoding.cartrackingapp.presentation.components.selectionColor
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppNumbers
@@ -86,7 +88,7 @@ fun StageTopBar(
                     .clip(CircleShape)
                     .clickable(onClick = sync.onClick)
                     .heightIn(min = 48.dp)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 6.dp),
             ) {
                 Icon(
                     sync.icon,
@@ -123,44 +125,37 @@ fun StageTopBar(
     }
 }
 
-/**
- * The one thing people open the app to do, on every tab at the same corner.
- *
- * It carries its word: a bare plus could have meant a car, a trip or a file.
- */
+/** The two things people open the app to do, for the car on the home screen. */
 @Composable
-fun WriteButton(onClick: () -> Unit) {
+fun WriteButtons(onWrite: (EntryKind) -> Unit) {
     val scheme = LocalAppColorScheme.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier
+    Row(
+        Modifier
             .padding(start = 4.dp)
-            .size(width = 56.dp, height = 48.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(scheme.selected)
-            .clickable(role = Role.Button, onClick = onClick),
+            .background(scheme.selected),
     ) {
-        Icon(AppIcons.Plus, null, tint = scheme.onSelected, modifier = Modifier.size(20.dp))
-        Text(
-            stringResource(R.string.nav_write),
-            style = TextStyle(
-                fontFamily = MaterialTheme.typography.labelSmall.fontFamily,
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-            ),
-            color = scheme.onSelected,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Visible,
-        )
+        EntryKind.entries.forEach { kind ->
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(width = 44.dp, height = 48.dp)
+                    .clickable(role = Role.Button) { onWrite(kind) },
+            ) {
+                Icon(
+                    kind.icon,
+                    stringResource(kind.labelRes),
+                    tint = scheme.onSelected,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
     }
 }
 
 /** One line over the bar: something is due. What exactly opens on a tap. */
 @Composable
-fun StageNotice(text: String, icon: ImageVector, onClick: () -> Unit, more: Int = 0) {
+fun StageNotice(text: String, icon: ImageVector, onClick: () -> Unit, onClear: () -> Unit, more: Int = 0) {
     val scheme = LocalAppColorScheme.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -171,7 +166,7 @@ fun StageNotice(text: String, icon: ImageVector, onClick: () -> Unit, more: Int 
             .clip(RoundedCornerShape(12.dp))
             .background(scheme.stageChip)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(start = 12.dp),
     ) {
         Icon(icon, null, tint = scheme.selected, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
@@ -192,8 +187,14 @@ fun StageNotice(text: String, icon: ImageVector, onClick: () -> Unit, more: Int 
                 maxLines = 1,
             )
         }
-        Spacer(Modifier.width(6.dp))
-        Icon(AppIcons.CaretRight, null, tint = scheme.stageMuted, modifier = Modifier.size(16.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(width = 48.dp, height = 40.dp)
+                .clickable(role = Role.Button, onClick = onClear),
+        ) {
+            Icon(AppIcons.X, stringResource(R.string.dismiss), tint = scheme.onStage, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
@@ -248,7 +249,7 @@ fun StagePill(
             .clip(CircleShape)
             .background(scheme.stageChip)
             .clickable(onClick = onClick)
-            .padding(horizontal = if (large) 16.dp else 12.dp),
+            .padding(horizontal = if (large) 14.dp else 12.dp),
     ) {
         Text(
             label,

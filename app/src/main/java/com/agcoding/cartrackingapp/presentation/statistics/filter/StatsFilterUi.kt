@@ -44,7 +44,6 @@ import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
 import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.stage.StatsFilterRow
-import com.agcoding.cartrackingapp.presentation.components.stage.WriteButton
 import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -198,7 +197,3 @@ fun NothingInFilter(scope: StatsScope, onReset: () -> Unit, modifier: Modifier =
         modifier = modifier,
     )
 }
-
-/** An entry belongs to a car, so there is nothing to write until there is one. */
-fun writeAction(state: StatsState, onWrite: () -> Unit): (@Composable () -> Unit)? =
-    if ((state as? StatsState.Ready)?.scope?.cars?.isEmpty() == true) null else { { WriteButton(onWrite) } }

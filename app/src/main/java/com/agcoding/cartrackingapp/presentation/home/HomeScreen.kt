@@ -73,8 +73,9 @@ import com.agcoding.cartrackingapp.presentation.components.stage.StagePill
 import com.agcoding.cartrackingapp.presentation.components.stage.StageScreen
 import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
-import com.agcoding.cartrackingapp.presentation.components.stage.WriteButton
+import com.agcoding.cartrackingapp.presentation.components.stage.WriteButtons
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.papers.DeadlineRow
 import com.agcoding.cartrackingapp.presentation.papers.RenewSheet
 import com.agcoding.cartrackingapp.presentation.papers.icon
@@ -111,7 +112,7 @@ data class HomeActions(
     val onConsumption: (Long) -> Unit = {},
     val onCost: (Long) -> Unit = {},
     val onMonth: (YearMonth, Long) -> Unit = { _, _ -> },
-    val onWrite: () -> Unit = {},
+    val onWrite: (EntryKind) -> Unit = {},
 )
 
 @Composable
@@ -140,6 +141,7 @@ fun HomeScreen(
         actions = actions,
         onPickCar = { pickingCar = true },
         onDue = { showingDue = true },
+        onClearDue = viewModel::clearNotice,
         onAddCar = actions.onNewCar,
         onRenew = { renewing = it },
         onDismissPermissions = viewModel::dismissPermissionBanner,
@@ -171,7 +173,7 @@ fun HomeScreen(
     if (showingDue && ready != null) {
         DueSheet(
             car = ready.car.name,
-            due = ready.attention,
+            due = ready.notice,
             onOpen = {
                 showingDue = false
                 it.open({ paper -> renewing = paper }, actions.onReminder)
@@ -206,6 +208,7 @@ fun HomeContent(
     showPermissionBanner: Boolean = false,
     onPickCar: () -> Unit = {},
     onDue: () -> Unit = {},
+    onClearDue: () -> Unit = {},
     onAddCar: () -> Unit = {},
     onRenew: (CarPaper) -> Unit = {},
     onDismissPermissions: () -> Unit = {},
@@ -249,11 +252,11 @@ fun HomeContent(
         is HomeUiState.Ready -> StageScreen(
             topBar = {
                 Column {
-                    val due = state.attention
+                    val due = state.notice
                     due.firstOrNull()?.let {
-                        StageNotice(it.sentence(), it.icon, onDue, more = due.size - 1)
+                        StageNotice(it.sentence(), it.icon, onDue, onClearDue, more = due.size - 1)
                     }
-                    StageTopBar(actions.onSettings, sync, action = { WriteButton(actions.onWrite) }) {
+                    StageTopBar(actions.onSettings, sync, action = { WriteButtons(actions.onWrite) }) {
                         StagePill(state.car.name, onPickCar, large = true)
                     }
                 }
@@ -401,8 +404,8 @@ private fun LazyListScope.readyItems(
         }
     }
 
-    // What is due now is over the car's name. Here is what comes after it.
-    val later = state.deadlines.filter { it.level != ExpiryLevel.NONE && !it.level.needsAttention }
+    // What the notice over the car's name says is not said twice. Cleared, it is here.
+    val later = state.deadlines.filter { it.level != ExpiryLevel.NONE && it !in state.notice }
     if (later.isNotEmpty()) {
         item(key = "deadlines") {
             GroupedListContainer(inset) {

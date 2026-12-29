@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.get
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.domain.model.CostGroup
 import com.agcoding.cartrackingapp.presentation.components.AppFilterChip
@@ -43,6 +44,7 @@ import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
 import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
 import com.agcoding.cartrackingapp.presentation.navigation.StatusBarIcons
@@ -57,7 +59,6 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
 import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
-import com.agcoding.cartrackingapp.presentation.statistics.filter.writeAction
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
@@ -86,7 +87,7 @@ fun List<TransactionWithData>.sorted(by: SortOption): List<TransactionWithData> 
 @Composable
 fun TransactionsScreen(
     onEntry: (TransactionWithData) -> Unit,
-    onWrite: () -> Unit,
+    onWrite: (EntryKind) -> Unit,
     onSettings: () -> Unit = {},
     onAccount: () -> Unit = {},
     /** Set when it was opened for one car and not as a tab. */
@@ -134,7 +135,7 @@ fun TransactionsContent(
     onGroup: (CostGroup?) -> Unit = {},
     onSort: () -> Unit = {},
     onEntry: (TransactionWithData) -> Unit = {},
-    onWrite: () -> Unit = {},
+    onWrite: (EntryKind) -> Unit = {},
     onSettings: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     onRetry: () -> Unit = {},
@@ -142,7 +143,7 @@ fun TransactionsContent(
     if (onBack != null) StatusBarIcons(over = LocalAppColorScheme.current.stage)
     val topBar = @Composable {
         if (onBack != null) StageBackBar(state.carName() ?: stringResource(R.string.entries_title), onBack)
-        else StageTopBar(onSettings, sync, writeAction(state, onWrite)) { StageTitle(stringResource(R.string.entries_title)) }
+        else StageTopBar(onSettings, sync) { StageTitle(stringResource(R.string.entries_title)) }
     }
     val scope = when (state) {
         StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
@@ -188,7 +189,7 @@ fun TransactionsContent(
                     title = stringResource(R.string.entries_none),
                     body = stringResource(R.string.entries_none_body),
                     actionLabel = stringResource(R.string.entries_none_action).takeIf { scope.cars.isNotEmpty() },
-                    onAction = onWrite,
+                    onAction = { onWrite(EntryKind.REFILL) },
                 )
             }
             return@StageScreen

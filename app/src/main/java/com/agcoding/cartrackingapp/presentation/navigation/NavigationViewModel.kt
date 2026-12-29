@@ -2,8 +2,10 @@ package com.agcoding.cartrackingapp.presentation.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.agcoding.cartrackingapp.data.preferences.DueNoticePreferences
 import com.agcoding.cartrackingapp.data.preferences.OnboardingPreferences
 import com.agcoding.cartrackingapp.data.preferences.SelectedCarPreferences
+import com.agcoding.cartrackingapp.data.preferences.noticeKey
 import com.agcoding.cartrackingapp.data.preferences.selectedCar
 import com.agcoding.cartrackingapp.domain.model.deadlines
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
@@ -32,17 +34,20 @@ class NavigationViewModel @Inject constructor(
     getAllTransactions: GetAllTransactionsUseCase,
     selectedCar: SelectedCarPreferences,
     onboarding: OnboardingPreferences,
+    dueNotice: DueNoticePreferences,
 ) : ViewModel() {
 
     val state: StateFlow<NavState> =
         combine(
             carRepository.getAllCars(), selectedCar.carId, getAllTransactions(), onboarding.isFirstCarSkipped,
-        ) { cars, id, entries, skipped ->
+            dueNotice.cleared,
+        ) { cars, id, entries, skipped, cleared ->
             val expenses = entries.filterIsInstance<TransactionWithData.ExpenseTransaction>().map { it.expense }
             val car = cars.selectedCar(id)
             NavState(
                 writeCarId = car?.id,
-                alerts = car?.deadlines(expenses)?.count { it.level.needsAttention } ?: 0,
+                alerts = car?.deadlines(expenses)
+                    ?.count { it.level.needsAttention && it.noticeKey(car.id) !in cleared } ?: 0,
                 lookingAround = cars.isEmpty() && skipped,
             )
         }

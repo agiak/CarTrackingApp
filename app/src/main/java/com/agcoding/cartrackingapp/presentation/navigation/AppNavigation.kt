@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.FloatingWindow
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -49,7 +50,7 @@ import com.agcoding.cartrackingapp.presentation.editexpense.EditExpenseScreen
 import com.agcoding.cartrackingapp.presentation.editrefill.EditRefillScreen
 import com.agcoding.cartrackingapp.presentation.editreminder.EditReminderScreen
 import com.agcoding.cartrackingapp.presentation.entry.EntryKind
-import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
+import com.agcoding.cartrackingapp.presentation.entry.EntrySheet
 import com.agcoding.cartrackingapp.presentation.expensecategories.ManageExpenseCategoriesScreen
 import com.agcoding.cartrackingapp.presentation.expensedetails.ExpenseDetailsScreen
 import com.agcoding.cartrackingapp.presentation.home.HomeActions
@@ -190,15 +191,9 @@ sealed class Screen(val route: String) {
         }
     }
     object ManageExpenseCategories : Screen("manage_expense_categories")
-    /** A refill or an expense, whichever it turns out to be. */
-    object NewEntry : Screen("new_entry/{carId}") {
-        fun createRoute(carId: Long) = "new_entry/$carId"
-    }
-    object AddExpense : Screen("add_expense/{carId}") {
-        fun createRoute(carId: Long) = "add_expense/$carId"
-    }
-    object AddRefill : Screen("add_refill/{carId}") {
-        fun createRoute(carId: Long) = "add_refill/$carId"
+    /** The form for a refill or an expense, over whatever is open. */
+    object NewEntry : Screen("new_entry/{kind}/{carId}") {
+        fun createRoute(kind: EntryKind, carId: Long) = "new_entry/$kind/$carId"
     }
     object Notifications : Screen("notifications")
     object EditReminder : Screen("edit_reminder/{expenseId}") {
@@ -251,30 +246,35 @@ sealed class Screen(val route: String) {
 
 @Composable
 fun AppNavigation(
-    navController: NavHostController = rememberNavController(),
+    sheets: SheetNavigator = remember { SheetNavigator() },
+    navController: NavHostController = rememberNavController(sheets),
     navigationViewModel: NavigationViewModel = hiltViewModel(),
     widgetAction: String? = null,
     widgetCarId: Long? = null,
     notificationExpenseId: Long? = null
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
+    // A sheet leaves the screen under it in view, with its bar and its colours.
+    val shownDestination = navBackStackEntry
+        ?.let { if (it.destination is FloatingWindow) navController.previousBackStackEntry else it }
+        ?.destination
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     // Handle widget deep links
     LaunchedEffect(widgetAction, widgetCarId) {
-        when (widgetAction) {
-            "add_refill" -> {
-                widgetCarId?.let { carId ->
-                    navController.navigate(Screen.AddRefill.createRoute(carId))
-                }
+        val kind = when (widgetAction) {
+            "add_refill" -> EntryKind.REFILL
+            "add_expense" -> EntryKind.EXPENSE
+            else -> null
+        }
+        if (kind != null && widgetCarId != null) {
+            // Home first: a sheet needs something to be over.
+            navController.navigate(BottomNavItem.Cars.route) {
+                popUpTo(Screen.Onboarding.route) { inclusive = true }
+                launchSingleTop = true
             }
-            "add_expense" -> {
-                widgetCarId?.let { carId ->
-                    navController.navigate(Screen.AddExpense.createRoute(carId))
-                }
-            }
+            navController.navigate(Screen.NewEntry.createRoute(kind, widgetCarId))
         }
     }
 
@@ -289,7 +289,7 @@ fun AppNavigation(
 
     val navState by navigationViewModel.state.collectAsStateWithLifecycle()
 
-    val currentTab = bottomNavItems.firstOrNull { it.route == currentDestination?.route }
+    val currentTab = bottomNavItems.firstOrNull { it.route == shownDestination?.route }
     // With no car there is nowhere to go, unless they skipped it to look around.
     val showNav = currentTab != null && (navState.writeCarId != null || navState.lookingAround)
 
@@ -299,7 +299,7 @@ fun AppNavigation(
     // through to the system — leaving Back feeling stuck. Handle it explicitly so
     // one press always exits from home (issue #18).
     val context = LocalContext.current
-    val onHomeTab = currentDestination?.route == BottomNavItem.Cars.route
+    val onHomeTab = shownDestination?.route == BottomNavItem.Cars.route
     BackHandler(enabled = onHomeTab) {
         context.findActivity()?.finish()
     }
@@ -330,8 +330,10 @@ fun AppNavigation(
         navController.navigate(Screen.Entries.createRoute(filter.carIds, group))
     }
     // An entry belongs to a car, so without one that comes first.
-    val onWrite: () -> Unit = {
-        navController.navigate(navState.writeCarId?.let { Screen.NewEntry.createRoute(it) } ?: Screen.NewCar.route)
+    val onWrite: (EntryKind) -> Unit = { kind ->
+        navController.navigate(
+            navState.writeCarId?.let { Screen.NewEntry.createRoute(kind, it) } ?: Screen.NewCar.route
+        ) { launchSingleTop = true }
     }
 
     val scheme = LocalAppColorScheme.current
@@ -688,7 +690,7 @@ fun AppNavigation(
                     CarDetailsActions(
                         onBack = { navController.popBackStack() },
                         onEdit = { navController.navigate(Screen.EditCar.createRoute(carId)) },
-                        onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                        onWrite = { navController.navigate(Screen.NewEntry.createRoute(it, carId)) },
                         onPapers = { navController.navigate(Screen.Papers.createRoute(carId)) },
                         onReminder = { navController.navigate(Screen.EditReminder.createRoute(it)) },
                         onFiles = { navController.navigate(Screen.Attachments.createRoute(carId)) },
@@ -747,7 +749,7 @@ fun AppNavigation(
                 StatisticsScreen(
                     onBack = { navController.popBackStack() },
                     actions = StatisticsActions(
-                        onWrite = { navController.navigate(Screen.NewEntry.createRoute(carId)) },
+                        onWrite = { navController.navigate(Screen.NewEntry.createRoute(it, carId)) },
                         onEntry = openEntry,
                         onAll = openAll,
                         onTrend = { navController.navigate(Screen.Trend.createRoute(it, carId)) },
@@ -769,7 +771,7 @@ fun AppNavigation(
                 TransactionsScreen(
                     onEntry = openEntry,
                     onWrite = {
-                        if (car != null) navController.navigate(Screen.NewEntry.createRoute(car)) else onWrite()
+                        if (car != null) navController.navigate(Screen.NewEntry.createRoute(it, car)) else onWrite(it)
                     },
                     onBack = { navController.popBackStack() },
                     initialGroup = entry.arguments?.getString("group")?.let(CostGroup::valueOf),
@@ -908,43 +910,16 @@ fun AppNavigation(
                 )
             }
 
-            animatedComposable(
+            sheet(
                 route = Screen.NewEntry.route,
-                animationConfig = NavigationAnimations.VerticalSlide,
-                arguments = listOf(navArgument("carId") { type = NavType.LongType })
-            ) { entry ->
-                EntryScreen(
-                    carId = entry.arguments?.getLong("carId") ?: 0L,
-                    initialKind = EntryKind.REFILL,
-                    canSwitch = true,
-                    // Closing twice must not take the screen underneath with it.
-                    onClose = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
+                arguments = listOf(
+                    navArgument("kind") { type = NavType.StringType },
+                    navArgument("carId") { type = NavType.LongType },
                 )
-            }
-
-            animatedComposable(
-                route = Screen.AddExpense.route,
-                animationConfig = NavigationAnimations.VerticalSlide,
-                arguments = listOf(navArgument("carId") { type = NavType.LongType })
             ) { entry ->
-                EntryScreen(
+                EntrySheet(
                     carId = entry.arguments?.getLong("carId") ?: 0L,
-                    initialKind = EntryKind.EXPENSE,
-                    canSwitch = false,
-                    // Closing twice must not take the screen underneath with it.
-                    onClose = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
-                )
-            }
-
-            animatedComposable(
-                route = Screen.AddRefill.route,
-                animationConfig = NavigationAnimations.VerticalSlide,
-                arguments = listOf(navArgument("carId") { type = NavType.LongType })
-            ) { entry ->
-                EntryScreen(
-                    carId = entry.arguments?.getLong("carId") ?: 0L,
-                    initialKind = EntryKind.REFILL,
-                    canSwitch = false,
+                    kind = EntryKind.valueOf(entry.arguments?.getString("kind") ?: EntryKind.REFILL.name),
                     // Closing twice must not take the screen underneath with it.
                     onClose = { if (navController.currentBackStackEntry == entry) navController.popBackStack() },
                 )
@@ -1148,6 +1123,8 @@ fun AppNavigation(
                 )
             }
         }
+
+        SheetHost(sheets)
 
         AnimatedVisibility(
             visible = showNav,

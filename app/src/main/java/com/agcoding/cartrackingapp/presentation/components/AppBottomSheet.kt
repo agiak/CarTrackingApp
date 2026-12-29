@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.agcoding.cartrackingapp.R
@@ -60,6 +59,8 @@ fun AppBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     showDragHandle: Boolean = true,
+    /** Off while a drag would throw something away. */
+    canDrag: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scheme = LocalAppColorScheme.current
@@ -69,6 +70,7 @@ fun AppBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
+        sheetGesturesEnabled = canDrag,
         shape = RoundedCornerShape(topStart = dimens.radius.sheet, topEnd = dimens.radius.sheet),
         containerColor = scheme.backgroundPrimary,
         contentColor = scheme.contentPrimary,

@@ -56,24 +56,26 @@ fun FormScreen(
     scrollState: ScrollState = rememberScrollState(),
     besideSave: @Composable RowScope.() -> Unit = {},
     belowSave: @Composable ColumnScope.() -> Unit = {},
+    /** In a sheet it is only as tall as its fields; the sheet does the rest. */
+    inSheet: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = LocalAppColorScheme.current
     Box(
-        modifier.fillMaxSize().background(scheme.backgroundPrimary),
+        if (inSheet) modifier.fillMaxWidth() else modifier.fillMaxSize().background(scheme.backgroundPrimary),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding()) {
+        Column(Modifier.widthIn(max = 640.dp).then(if (inSheet) Modifier else Modifier.fillMaxSize().imePadding())) {
             SheetHeader(
                 title = title,
                 subtitle = subtitle,
                 onClose = onClose,
-                modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = if (inSheet) 0.dp else 12.dp),
             )
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(1f, fill = !inSheet)
                     .verticalScroll(scrollState)
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 content = content,

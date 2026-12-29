@@ -45,7 +45,6 @@ import com.agcoding.cartrackingapp.presentation.components.DateChoice
 import com.agcoding.cartrackingapp.presentation.components.FailedKind
 import com.agcoding.cartrackingapp.presentation.components.FailureNotice
 import com.agcoding.cartrackingapp.presentation.components.FormScreen
-import com.agcoding.cartrackingapp.presentation.components.SegmentedControl
 import com.agcoding.cartrackingapp.presentation.components.StyledDatePickerField
 import com.agcoding.cartrackingapp.presentation.components.ThousandsSeparatorTransformation
 import com.agcoding.cartrackingapp.presentation.components.color
@@ -98,8 +97,6 @@ data class ExpenseActions(
 fun EntryForm(
     kind: EntryKind,
     carName: String,
-    canSwitch: Boolean,
-    onKind: (EntryKind) -> Unit,
     onClose: () -> Unit,
     refill: AddRefillUiState,
     refillActions: RefillActions,
@@ -120,11 +117,7 @@ fun EntryForm(
 
     FormScreen(
         title = stringResource(
-            when {
-                canSwitch -> R.string.entry_title
-                kind == EntryKind.REFILL -> R.string.add_fuel_refill_title
-                else -> R.string.add_expense_title
-            }
+            if (kind == EntryKind.REFILL) R.string.add_fuel_refill_title else R.string.add_expense_title
         ),
         subtitle = carName.ifBlank { null },
         onClose = onClose,
@@ -137,6 +130,7 @@ fun EntryForm(
         canSave = missing.isEmpty() && !broken,
         saving = saving,
         onSave = onSave,
+        inSheet = true,
         besideSave = {
             if (kind == EntryKind.REFILL && onVoice != null) {
                 Box(
@@ -158,16 +152,6 @@ fun EntryForm(
         },
     ) {
         carField?.invoke()
-        if (canSwitch) {
-            SegmentedControl(
-                options = listOf(
-                    stringResource(R.string.entry_kind_refill),
-                    stringResource(R.string.entry_kind_expense),
-                ),
-                selectedIndex = kind.ordinal,
-                onSelect = { onKind(EntryKind.entries[it]) },
-            )
-        }
         when (kind) {
             EntryKind.REFILL -> RefillFields(refill, refillActions, heard)
             EntryKind.EXPENSE -> ExpenseFields(expense, expenseActions)

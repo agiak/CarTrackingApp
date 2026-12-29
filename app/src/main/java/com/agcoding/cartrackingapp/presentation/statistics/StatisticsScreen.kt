@@ -38,6 +38,7 @@ import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
 import com.agcoding.cartrackingapp.presentation.home.open
@@ -55,7 +56,6 @@ import com.agcoding.cartrackingapp.presentation.statistics.filter.StatsState
 import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.presentation.statistics.filter.filterActions
 import com.agcoding.cartrackingapp.presentation.statistics.filter.rememberFilterSheets
-import com.agcoding.cartrackingapp.presentation.statistics.filter.writeAction
 import com.agcoding.cartrackingapp.presentation.statistics.trend.TrendMetric
 import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.transactions.model.TransactionWithData
@@ -71,7 +71,7 @@ import java.time.YearMonth
 data class StatisticsActions(
     val onSettings: () -> Unit = {},
     val onAccount: () -> Unit = {},
-    val onWrite: () -> Unit = {},
+    val onWrite: (EntryKind) -> Unit = {},
     val onTrend: (TrendMetric) -> Unit = {},
     val onMonth: (YearMonth) -> Unit = {},
     val onMonths: () -> Unit = {},
@@ -124,7 +124,7 @@ fun StatisticsContent(
     if (onBack != null) StatusBarIcons(over = LocalAppColorScheme.current.stage)
     val topBar = @Composable {
         if (onBack != null) StageBackBar(state.carName() ?: stringResource(R.string.stats_title), onBack)
-        else StageTopBar(actions.onSettings, sync, writeAction(state, actions.onWrite)) { StageTitle(stringResource(R.string.stats_title)) }
+        else StageTopBar(actions.onSettings, sync) { StageTitle(stringResource(R.string.stats_title)) }
     }
     val scope = when (state) {
         StatsState.Loading -> return StageScreen(topBar = topBar, hero = { HeroSkeleton() }) { margin ->
@@ -169,7 +169,7 @@ fun StatisticsContent(
                     title = stringResource(R.string.entries_none),
                     body = stringResource(R.string.entries_none_body),
                     actionLabel = stringResource(R.string.entries_none_action).takeIf { scope.cars.isNotEmpty() },
-                    onAction = actions.onWrite,
+                    onAction = { actions.onWrite(EntryKind.REFILL) },
                 )
             }
             return@StageScreen

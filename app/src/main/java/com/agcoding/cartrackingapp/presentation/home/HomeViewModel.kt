@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.size
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.get
+import com.agcoding.cartrackingapp.data.preferences.DueNoticePreferences
 import com.agcoding.cartrackingapp.data.preferences.OnboardingPreferences
 import com.agcoding.cartrackingapp.data.preferences.PermissionBannerPreferences
 import com.agcoding.cartrackingapp.data.preferences.SelectedCarPreferences
+import com.agcoding.cartrackingapp.data.preferences.noticeKey
 import com.agcoding.cartrackingapp.data.preferences.selectedCar
 import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.model.CarPaper
@@ -61,8 +64,9 @@ sealed interface HomeUiState {
         val fuelPerKm: Double?,
         val deadlines: List<Deadline>,
         val latest: List<TransactionWithData>,
+        /** What is due and has not been cleared from the top of the screen. */
+        val notice: List<Deadline>,
     ) : HomeUiState {
-        val attention: List<Deadline> get() = deadlines.filter { it.level.needsAttention }
         val hasAnyDate: Boolean get() = deadlines.any { it.level != ExpiryLevel.NONE }
     }
 }
@@ -73,6 +77,7 @@ fun homeState(
     selectedId: Long?,
     transactions: List<TransactionWithData>,
     today: LocalDate = LocalDate.now(),
+    cleared: Set<String> = emptySet(),
 ): HomeUiState {
     val car = cars.selectedCar(selectedId) ?: return HomeUiState.NoCars
     val expenses = transactions.filterIsInstance<TransactionWithData.ExpenseTransaction>().map { it.expense }
@@ -86,6 +91,7 @@ fun homeState(
 
     val byMonth = mine.groupBy { YearMonth.from(it.transaction.timestamp.toLocalDate()) }
     val current = YearMonth.from(today)
+    val deadlines = car.deadlines(expenses, today)
     return HomeUiState.Ready(
         car = car,
         cars = cars.map { other ->
@@ -99,8 +105,9 @@ fun homeState(
         refillCount = refills.size,
         consumption = if (km > 0) refills.sumOf { it.litersAdded } / km * 100 else null,
         fuelPerKm = if (km > 0) refills.sumOf { it.amountPaid } / km else null,
-        deadlines = car.deadlines(expenses, today),
+        deadlines = deadlines,
         latest = mine.take(5),
+        notice = deadlines.filter { it.level.needsAttention && it.noticeKey(car.id) !in cleared },
     )
 }
 
@@ -113,6 +120,7 @@ class HomeViewModel @Inject constructor(
     private val setPaperDate: SetPaperDateUseCase,
     private val permissionBannerPreferences: PermissionBannerPreferences,
     private val onboarding: OnboardingPreferences,
+    private val dueNotice: DueNoticePreferences,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -122,8 +130,9 @@ class HomeViewModel @Inject constructor(
         .flatMapLatest {
             combine(
                 carRepository.getAllCars(), selectedCar.carId, getAllTransactions(), onboarding.isFirstCarSkipped,
-            ) { cars, id, entries, skipped ->
-                val state = homeState(cars, id, entries)
+                dueNotice.cleared,
+            ) { cars, id, entries, skipped, cleared ->
+                val state = homeState(cars, id, entries, cleared = cleared)
                 if (state == HomeUiState.NoCars && skipped) HomeUiState.LookingAround else state
             }.catch { emit(HomeUiState.Error) }
         }
@@ -146,6 +155,12 @@ class HomeViewModel @Inject constructor(
 
     fun skipFirstCar() {
         viewModelScope.launch { onboarding.skipFirstCar() }
+    }
+
+    fun clearNotice() {
+        val ready = uiState.value as? HomeUiState.Ready ?: return
+        val due = ready.deadlines.filter { it.level.needsAttention }
+        viewModelScope.launch { dueNotice.clear(ready.car.id, due) }
     }
 
     fun refreshPermissions() {

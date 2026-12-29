@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.agcoding.cartrackingapp.widget
 
 import android.content.Context
@@ -7,30 +9,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
+import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
 import com.agcoding.cartrackingapp.presentation.components.CarField
 import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.entry.EntryKind
-import com.agcoding.cartrackingapp.presentation.entry.EntryScreen
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
-import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
+import com.agcoding.cartrackingapp.presentation.entry.EntrySheet
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -54,22 +45,19 @@ class QuickEntryActivity : AppCompatActivity() {
             QuickEntryTheme {
                 val cars by viewModel.cars.collectAsStateWithLifecycle()
                 val car by viewModel.car.collectAsStateWithLifecycle()
-                OverHomeScreen {
-                    val chosen = car
-                    when {
-                        cars == null -> Unit
-                        chosen == null -> NoCar(::openApp)
-                        else -> EntryScreen(
-                            carId = chosen.id,
-                            initialKind = if (action == ACTION_ADD_EXPENSE) EntryKind.EXPENSE else EntryKind.REFILL,
-                            canSwitch = false,
-                            onClose = ::finish,
-                            listenAtOnce = action == ACTION_VOICE && savedInstanceState == null,
-                            carField = {
-                                CarField(cars.orEmpty(), chosen, onSelect = { viewModel.pick(it.id) })
-                            },
-                        )
-                    }
+                val chosen = car
+                when {
+                    cars == null -> Unit
+                    chosen == null -> AppBottomSheet(onDismissRequest = ::finish) { NoCar(::openApp) }
+                    else -> EntrySheet(
+                        carId = chosen.id,
+                        kind = if (action == ACTION_ADD_EXPENSE) EntryKind.EXPENSE else EntryKind.REFILL,
+                        onClose = ::finish,
+                        listenAtOnce = action == ACTION_VOICE && savedInstanceState == null,
+                        carField = {
+                            CarField(cars.orEmpty(), chosen, onSelect = { viewModel.pick(it.id) })
+                        },
+                    )
                 }
             }
         }
@@ -105,31 +93,13 @@ class QuickEntryActivity : AppCompatActivity() {
     }
 }
 
-/** A sheet's shape, with the home screen showing above it. */
-@Composable
-private fun OverHomeScreen(content: @Composable () -> Unit) {
-    val radius = LocalAppDimens.current.radius.hero
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(LocalAppColorScheme.current.backgroundOverlay)
-            .statusBarsPadding()
-            .padding(top = 48.dp)
-            .clip(RoundedCornerShape(topStart = radius, topEnd = radius))
-            .background(LocalAppColorScheme.current.backgroundPrimary)
-            .navigationBarsPadding(),
-    ) { content() }
-}
-
 @Composable
 private fun NoCar(onOpen: () -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        EmptyMessage(
-            icon = AppIcons.CarProfile,
-            title = stringResource(R.string.widget_no_car),
-            body = stringResource(R.string.widget_add_car_first),
-            actionLabel = stringResource(R.string.quick_open_app),
-            onAction = onOpen,
-        )
-    }
+    EmptyMessage(
+        icon = AppIcons.CarProfile,
+        title = stringResource(R.string.widget_no_car),
+        body = stringResource(R.string.widget_add_car_first),
+        actionLabel = stringResource(R.string.quick_open_app),
+        onAction = onOpen,
+    )
 }
