@@ -366,6 +366,8 @@ private fun LazyListScope.readyItems(
         }
     }
 
+    item(key = "car") { HomeCarCard(state.car, { actions.onCarDetails(state.car.id) }, inset) }
+
     if (!state.hasAnyDate) {
         item(key = "no-dates") {
             Banner(
@@ -447,14 +449,8 @@ private fun LazyListScope.readyItems(
         }
     }
 
-    item(key = "car") {
+    item(key = "add-car") {
         GroupedListContainer(Modifier.padding(horizontal = margin).padding(top = 12.dp)) {
-            GroupedRow(
-                title = state.car.name,
-                subtitle = stringResource(R.string.home_car_details),
-                icon = AppIcons.CarProfile,
-                onClick = { actions.onCarDetails(state.car.id) },
-            )
             GroupedRow(
                 title = stringResource(R.string.cars_sheet_add),
                 icon = AppIcons.Plus,

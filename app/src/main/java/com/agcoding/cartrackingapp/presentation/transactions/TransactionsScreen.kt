@@ -240,7 +240,9 @@ private fun GroupChips(selected: CostGroup?, onSelect: (CostGroup?) -> Unit, onS
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
         FilterChipRow(Modifier.weight(1f)) {
             AppFilterChip(stringResource(R.string.group_all), selected == null, { onSelect(null) })
-            CostGroup.entries.forEach { group ->
+            // Papers are too few to look for here. The statistics can still open
+            // on them, and then the chip says what is being shown.
+            CostGroup.entries.filter { it != CostGroup.PAPERS || it == selected }.forEach { group ->
                 AppFilterChip(stringResource(group.labelRes), selected == group, { onSelect(group) })
             }
         }

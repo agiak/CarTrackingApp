@@ -129,17 +129,14 @@ fun StageTopBar(
 @Composable
 fun WriteButtons(onWrite: (EntryKind) -> Unit) {
     val scheme = LocalAppColorScheme.current
-    Row(
-        Modifier
-            .padding(start = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(scheme.selected),
-    ) {
+    Row(Modifier.padding(start = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         EntryKind.entries.forEach { kind ->
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(width = 44.dp, height = 48.dp)
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(scheme.selected)
                     .clickable(role = Role.Button) { onWrite(kind) },
             ) {
                 Icon(
