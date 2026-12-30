@@ -30,6 +30,18 @@ data class DateFilter(
         get() = if (years.isEmpty() && months.isNotEmpty()) DateFilter() else this
 
     /**
+     * Whether this period is the older of the two: the one that starts first, or
+     * ends first when they start together. No period at all is all of history.
+     */
+    fun isOlderThan(other: DateFilter): Boolean =
+        if (firstMonth != other.firstMonth) firstMonth < other.firstMonth else lastMonth < other.lastMonth
+
+    private val firstMonth: Int
+        get() = years.minOrNull()?.let { it * 12 + (months.minOrNull() ?: 1) } ?: Int.MIN_VALUE
+    private val lastMonth: Int
+        get() = years.maxOrNull()?.let { it * 12 + (months.maxOrNull() ?: 12) } ?: Int.MAX_VALUE
+
+    /**
      * Whether a record at [timestamp] (epoch millis) falls inside this filter.
      * Uses the device time zone so the buckets match what the user sees on the cards.
      */

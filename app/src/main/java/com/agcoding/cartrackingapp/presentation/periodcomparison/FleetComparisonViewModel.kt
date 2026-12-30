@@ -122,7 +122,7 @@ class FleetComparisonViewModel @Inject constructor(
         _secondaryFilter.value = dateFilter.normalized
     }
 
-    /** Flips the two periods, which flips the sign of every delta. */
+    /** Trades the two columns. The change stays as it was: it runs from the older period to the newer. */
     fun swapPeriods() {
         val primary = _primaryFilter.value
         _primaryFilter.value = _secondaryFilter.value

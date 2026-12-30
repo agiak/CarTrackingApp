@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,8 +60,7 @@ import com.agcoding.cartrackingapp.presentation.components.PrimaryButton
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
 import com.agcoding.cartrackingapp.presentation.components.SkeletonBlock
 import com.agcoding.cartrackingapp.presentation.components.SwitchRow
-import com.agcoding.cartrackingapp.presentation.components.color
-import com.agcoding.cartrackingapp.presentation.components.title
+import com.agcoding.cartrackingapp.presentation.statistics.filter.carName
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
@@ -110,6 +110,7 @@ class QuickAddWidgetConfigActivity : AppCompatActivity() {
             QuickEntryTheme {
                 WidgetConfigScreen(
                     viewModel = viewModel,
+                    widgetId = appWidgetId,
                     onConfirm = { carId, showSpend, showVoice ->
                         save(carId, showSpend, showVoice)
                         finishConfiguration()
@@ -132,7 +133,6 @@ class QuickAddWidgetConfigActivity : AppCompatActivity() {
                 putBoolean(showSpendKey(appWidgetId), showSpend)
                 putBoolean(showVoiceKey(appWidgetId), showVoice)
             }
-        WidgetDataProvider.saveLastSelectedCarId(applicationContext, carId)
     }
 
     private fun finishConfiguration() {
@@ -182,6 +182,7 @@ class QuickAddWidgetConfigActivity : AppCompatActivity() {
 @Composable
 private fun WidgetConfigScreen(
     viewModel: WidgetConfigViewModel,
+    widgetId: Int,
     onConfirm: (carId: Long, showSpend: Boolean, showVoice: Boolean) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -189,9 +190,17 @@ private fun WidgetConfigScreen(
     val preview by viewModel.preview.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    var pickedId by rememberSaveable { mutableLongStateOf(-1L) }
-    var showSpend by rememberSaveable { mutableStateOf(true) }
-    var showVoice by rememberSaveable { mutableStateOf(WidgetPermissionChecker.hasMicrophonePermission(context)) }
+    // Opened again for a widget that is already in place, it starts from what that one has.
+    val configuredId = remember(widgetId) { QuickAddWidgetConfigActivity.getWidgetCarId(context, widgetId) }
+    val placed = configuredId != -1L
+    var pickedId by rememberSaveable { mutableLongStateOf(configuredId) }
+    var showSpend by rememberSaveable { mutableStateOf(QuickAddWidgetConfigActivity.showsSpend(context, widgetId)) }
+    var showVoice by rememberSaveable {
+        mutableStateOf(
+            WidgetPermissionChecker.hasMicrophonePermission(context) &&
+                QuickAddWidgetConfigActivity.showsVoice(context, widgetId)
+        )
+    }
     var denied by rememberSaveable { mutableStateOf(false) }
     val askForMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         showVoice = granted
@@ -200,7 +209,7 @@ private fun WidgetConfigScreen(
 
     // Always opens with something chosen, so the button is never dead on arrival.
     val selected = cars?.let { all ->
-        all.firstOrNull { it.id == pickedId } ?: all.firstOrNull { it.isDefault } ?: all.firstOrNull()
+        all.firstOrNull { it.id == pickedId } ?: WidgetDataProvider.defaultCar(context, all)
     }
     LaunchedEffect(selected?.id) { selected?.let { viewModel.loadPreview(it.id) } }
 
@@ -228,6 +237,7 @@ private fun WidgetConfigScreen(
         },
         onConfirm = { selected?.let { onConfirm(it.id, showSpend, showVoice) } },
         onCancel = onCancel,
+        placed = placed,
     )
 }
 
@@ -244,6 +254,7 @@ internal fun WidgetConfigContent(
     onVoice: (Boolean) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
+    placed: Boolean = false,
 ) {
     val scheme = LocalAppColorScheme.current
     // The launcher starts this screen, so it gets no insets from anywhere else.
@@ -290,7 +301,7 @@ internal fun WidgetConfigContent(
         }
         if (selected != null) {
             PrimaryButton(
-                label = stringResource(R.string.widget_config_add),
+                label = stringResource(if (placed) R.string.entry_save else R.string.widget_config_add),
                 onClick = onConfirm,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             )

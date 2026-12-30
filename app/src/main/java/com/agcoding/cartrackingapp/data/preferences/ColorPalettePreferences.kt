@@ -6,63 +6,45 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.agcoding.cartrackingapp.presentation.papers.name
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 
 private val Context.colorPaletteDataStore: DataStore<Preferences> by preferencesDataStore(name = "color_palette_settings")
 
-enum class ColorPalette {
-    SYSTEM,           // Follow system colors (Dynamic colors on Android 12+)
-    DEFAULT_BLUE,     // Blue palette
-    SUNSET_ORANGE,    // Orange/warm palette
-    FOREST_GREEN,     // Green palette
-    ROYAL_PURPLE,     // Purple palette
-    OCEAN_TEAL,       // Teal/cyan palette
-    CRIMSON_RED,      // Red palette
-    AMBER_GOLD,       // Amber/gold palette
-    DEEP_INDIGO,      // Indigo/blue-purple palette
-    SLATE_GRAY,       // Gray/neutral palette
-    ROSE_PINK,        // Pink palette
-    MINT_BREEZE,      // Mint/turquoise palette
-    LAVENDER_DREAM,   // Lavender/violet palette
-    CORAL_SUNSET,     // Coral/peach palette
-    EMERALD_FOREST,   // Emerald green palette
-    ELECTRIC_CYAN,    // Electric cyan palette
-    MIDNIGHT_BLACK,   // Dark gray/black palette
-    ICE_WHITE,        // Ice white/blue gray palette
-    NEON_MAGENTA,     // Neon magenta/pink palette
-    DARK_OLIVE,       // Dark olive/green palette
-    VOLCANIC_ASH,     // Volcanic ash gray palette
+/**
+ * The colours to choose from, in the order they are shown: Cariboo's own, the
+ * wallpaper's, and then round the colour wheel.
+ *
+ * There used to be forty-one. A palette is one accent and the theme steps it
+ * until text can be read on it, which left many of them the same on screen,
+ * three of them to the last digit. [merged] is what each one took in, so that
+ * whoever had picked one of those keeps the colour under its new name.
+ */
+enum class ColorPalette(vararg val merged: String) {
+    OCEAN_TEAL("MINT_BREEZE", "EMERALD_SEA", "ARCTIC_FROST", "TROPICAL_PARADISE"),
+    SYSTEM,
+    ELECTRIC_CYAN,
+    DEFAULT_BLUE("NEON_NIGHT", "OCEAN_SUNSET", "MIDNIGHT_SUN"),
+    DEEP_INDIGO("SAPPHIRE_ROSE"),
+    ELECTRIC_VIOLET,
+    ROYAL_PURPLE("BERRY_BLAST", "LAVENDER_DREAM"),
+    ROSE_PINK("NEON_MAGENTA", "CYBER_PINK", "CANDY_CRUSH"),
+    CRIMSON_RED("CHERRY_BLOSSOM", "STRAWBERRY_MINT", "HOT_LAVA", "CORAL_SUNSET"),
+    SUNSET_ORANGE("SUNSET_FIRE", "GOLDEN_HOUR", "AUTUMN_HARVEST", "AMBER_GOLD", "ROYAL_GOLD"),
+    NEON_LIME,
+    FOREST_GREEN("EMERALD_FOREST", "FOREST_AMBER", "DARK_OLIVE"),
+    SLATE_GRAY("ICE_WHITE", "VOLCANIC_ASH"),
+    MIDNIGHT_BLACK;
 
-    // First wave high-contrast palettes
-    SUNSET_FIRE,      // Bold orange and deep purple
-    TROPICAL_PARADISE, // Turquoise and hot pink
-    ROYAL_GOLD,       // Rich gold and navy blue
-    BERRY_BLAST,      // Berry purple and lime green
-    NEON_NIGHT,       // Electric blue and neon pink
-    AUTUMN_HARVEST,   // Burnt orange and deep brown
-    ARCTIC_FROST,     // Ice blue and deep teal
-    CHERRY_BLOSSOM,   // Cherry red and soft pink
-    EMERALD_SEA,      // Deep emerald and ocean blue
-    GOLDEN_HOUR,      // Warm gold and deep violet
-
-    // Second wave high-contrast palettes
-    NEON_LIME,        // Electric lime and deep purple
-    HOT_LAVA,         // Red-orange and charcoal black
-    CYBER_PINK,       // Hot pink and electric teal
-    OCEAN_SUNSET,     // Deep blue and coral
-    FOREST_AMBER,     // Deep forest green and amber
-    SAPPHIRE_ROSE,    // Deep sapphire and rose pink
-    ELECTRIC_VIOLET,  // Electric violet and neon yellow
-    CANDY_CRUSH,      // Bubblegum pink and bright cyan
-    MIDNIGHT_SUN,     // Navy blue and golden yellow
-    STRAWBERRY_MINT   // Strawberry red and fresh mint
+    companion object {
+        /** The palette saved under [name], today's or one that has been merged away. */
+        fun saved(name: String?): ColorPalette =
+            entries.firstOrNull { it.name == name || name in it.merged } ?: OCEAN_TEAL
+    }
 }
 
 @Singleton
@@ -74,14 +56,7 @@ class ColorPalettePreferences @Inject constructor(
     }
 
     val selectedPaletteFlow: Flow<ColorPalette> = context.colorPaletteDataStore.data
-        .map { preferences ->
-            val paletteString = preferences[PreferencesKeys.SELECTED_PALETTE] ?: ColorPalette.OCEAN_TEAL.name
-            try {
-                ColorPalette.valueOf(paletteString)
-            } catch (e: IllegalArgumentException) {
-                ColorPalette.OCEAN_TEAL
-            }
-        }
+        .map { preferences -> ColorPalette.saved(preferences[PreferencesKeys.SELECTED_PALETTE]) }
         .onEach { latest = it }
 
     /**

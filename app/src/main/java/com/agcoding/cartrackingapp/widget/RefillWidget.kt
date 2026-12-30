@@ -102,7 +102,7 @@ class RefillWidgetActionCallback : ActionCallback {
         parameters: ActionParameters
     ) {
         // No car id: this widget is not configured against one, so the entry
-        // screen falls back to the default car and offers the picker.
+        // screen falls back to the car chosen in the settings and offers the picker.
         runCatching { context.startActivity(QuickEntryActivity.createRefillIntent(context)) }
             .onFailure { Timber.e(it, "Could not open quick refill from the widget") }
     }

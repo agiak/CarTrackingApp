@@ -147,12 +147,6 @@
     <string name="settings_dark_theme_active">Ενεργό σκοτεινό θέμα</string>
 
     <!-- Color Palette Settings -->
-    <string name="color_palette_system">Χρώματα Συστήματος</string>
-    <string name="color_palette_default_blue">Προεπιλεγμένο Μπλε</string>
-    <string name="color_palette_sunset_orange">Πορτοκαλί Ηλιοβασιλέματος</string>
-    <string name="color_palette_forest_green">Πράσινο Δάσους</string>
-    <string name="color_palette_royal_purple">Βασιλικό Μωβ</string>
-    <string name="color_palette_ocean_teal">Γαλαζοπράσινο Ωκεανού</string>
 
     <string name="settings_debug_mode">Λειτουργία εντοπισμού σφαλμάτων</string>
     <string name="settings_debug_tools_desc">Εργαλεία ανάπτυξης για δοκιμές</string>
@@ -1071,7 +1065,7 @@
     <string name="compare_one_title">Θέλει δύο</string>
     <string name="compare_one_body">Πρόσθεσε δεύτερο αυτοκίνητο για να τα συγκρίνεις.</string>
     <string name="compare_per_km">€ ανά km</string>
-    <string name="compare_total">Σύνολο</string>
+    <string name="compare_total">Συνολικό ποσό</string>
     <string name="compare_liters">Λίτρα</string>
     <string name="compare_service_year">Service ανά έτος</string>
     <string name="compare_rank_missing">Έμειναν έξω, χωρίς στοιχεία: %1$s</string>
@@ -1148,7 +1142,6 @@
         <item quantity="one">%1$d ταξίδι</item>
         <item quantity="other">%1$d ταξίδια</item>
     </plurals>
-    <string name="car_edit">Άλλαξε τα στοιχεία</string>
     <string name="car_more">Περισσότερα</string>
     <string name="car_first_already">Ανοίγει ήδη πρώτο</string>
     <string name="car_first_make">Να ανοίγει πρώτο</string>
@@ -1242,46 +1235,18 @@
     <string name="palette_royal_purple">Μωβ</string>
     <string name="palette_ocean_teal">Τιρκουάζ Cariboo</string>
     <string name="palette_crimson_red">Κόκκινο</string>
-    <string name="palette_amber_gold">Κεχριμπάρι</string>
     <string name="palette_deep_indigo">Λουλακί</string>
     <string name="palette_slate_gray">Γκρι</string>
     <string name="palette_rose_pink">Ροζ</string>
-    <string name="palette_mint_breeze">Μέντα</string>
-    <string name="palette_lavender_dream">Λεβάντα</string>
-    <string name="palette_coral_sunset">Κοραλί</string>
-    <string name="palette_emerald_forest">Σμαραγδί</string>
     <string name="palette_electric_cyan">Κυανό</string>
     <string name="palette_midnight_black">Μεσάνυχτα</string>
-    <string name="palette_ice_white">Πάγος</string>
-    <string name="palette_neon_magenta">Ματζέντα</string>
-    <string name="palette_dark_olive">Λαδί</string>
-    <string name="palette_volcanic_ash">Στάχτη</string>
-    <string name="palette_sunset_fire">Φλόγα</string>
-    <string name="palette_tropical_paradise">Τροπικό</string>
-    <string name="palette_royal_gold">Χρυσό</string>
-    <string name="palette_berry_blast">Βατόμουρο</string>
-    <string name="palette_neon_night">Νυχτερινό νέον</string>
-    <string name="palette_autumn_harvest">Φθινόπωρο</string>
-    <string name="palette_arctic_frost">Αρκτικό</string>
-    <string name="palette_cherry_blossom">Ανθός κερασιάς</string>
-    <string name="palette_emerald_sea">Σμαραγδένια θάλασσα</string>
-    <string name="palette_golden_hour">Χρυσή ώρα</string>
     <string name="palette_neon_lime">Λάιμ</string>
-    <string name="palette_hot_lava">Λάβα</string>
-    <string name="palette_cyber_pink">Φούξια</string>
-    <string name="palette_ocean_sunset">Θαλασσινό σούρουπο</string>
-    <string name="palette_forest_amber">Δάσος και κεχριμπάρι</string>
-    <string name="palette_sapphire_rose">Ζαφείρι</string>
     <string name="palette_electric_violet">Βιολετί</string>
-    <string name="palette_candy_crush">Καραμέλα</string>
-    <string name="palette_midnight_sun">Ήλιος του μεσονυχτίου</string>
-    <string name="palette_strawberry_mint">Φράουλα</string>
     <string name="look_title">Εμφάνιση και γλώσσα</string>
     <string name="look_light">Φωτεινό</string>
     <string name="look_dark">Σκούρο</string>
     <string name="look_system">Σύστημα</string>
     <string name="look_colour">Χρώμα</string>
-    <string name="look_all_colours">Δες και τα %1$d χρώματα</string>
     <string name="look_language">Γλώσσα</string>
     <string name="settings_no_account">Χωρίς λογαριασμό</string>
     <string name="settings_no_account_body">Οι κινήσεις σου είναι μόνο σε αυτό το κινητό</string>
@@ -1619,4 +1584,12 @@
     <string name="due_none">Όλα εντάξει</string>
     <string name="due_all">Όλα τα χαρτιά και service</string>
     <string name="home_month_details">Δες τον μήνα</string>
+    <string name="sort_clear">Πίσω στη συνηθισμένη σειρά</string>
+    <string name="period_comparison_base">Η διαφορά μετριέται από την παλιότερη περίοδο στη νεότερη: %1$s → %2$s.</string>
+    <string name="compare_per_hundred">%1$s L/100</string>
+    <string name="settings_widgets_car">Γράφουν στο: %1$s</string>
+    <string name="widget_car_body">Εδώ γράφουν τα κουμπιά ανεφοδιασμού και εξόδου, και με αυτό ξεκινά κάθε νέο widget.</string>
+    <string name="widget_placed">Στην αρχική του κινητού</string>
+    <string name="widget_placed_change">Άλλαξε το αυτοκίνητο και τι δείχνει</string>
+    <string name="widget_help">Πώς βάζεις ένα</string>
 </resources>

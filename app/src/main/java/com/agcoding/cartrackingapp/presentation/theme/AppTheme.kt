@@ -18,7 +18,6 @@ import com.agcoding.cartrackingapp.shared.ui.tokens.AppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppShapes
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppTypography
-import com.agcoding.cartrackingapp.shared.ui.tokens.brand.DefaultBrandTokens
 import com.agcoding.cartrackingapp.shared.ui.tokens.buildAppColorSchemeFromPrimary
 import com.agcoding.cartrackingapp.shared.ui.tokens.caribooScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.toMaterial3ColorScheme
@@ -87,64 +86,24 @@ fun resolveAppColorScheme(
     colorPalette == ColorPalette.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
         buildAppColorSchemeFromPrimary(dynamicLightColorScheme(context).primary, isDark)
 
-    colorPalette == ColorPalette.DEFAULT_BLUE ->
-        buildAppColorSchemeFromPrimary(DefaultBrandTokens.primary400, isDark)
-
-    // Below Android 12 there is no wallpaper colour to follow.
-    colorPalette == ColorPalette.SYSTEM || colorPalette == ColorPalette.OCEAN_TEAL ->
-        caribooScheme(isDark)
-
-    else -> buildAppColorSchemeFromPrimary(
-        primary = colorPalette.primaryColor(isDark),
-        isDark  = isDark,
-    )
+    // Cariboo's own, and below Android 12 there is no wallpaper colour to follow.
+    else -> colorPalette.accent(isDark)?.let { buildAppColorSchemeFromPrimary(it, isDark) }
+        ?: caribooScheme(isDark)
 }
 
-// ── ColorPalette → primary color bridge ──────────────────────────────────────
-// Collapses the 2500-line ColorScheme selection from the old Theme.kt into a
-// single when expression keyed on the palette's primary light/dark color.
-
-internal fun ColorPalette.primaryColor(isDark: Boolean): Color = when (this) {
-    ColorPalette.SYSTEM,
-    ColorPalette.DEFAULT_BLUE,
-    ColorPalette.OCEAN_TEAL       -> error("BrandTokens palettes must not use primaryColor()")
-
-    ColorPalette.SUNSET_ORANGE    -> if (isDark) SunsetOrangePalette.primaryDark    else SunsetOrangePalette.primaryLight
-    ColorPalette.FOREST_GREEN     -> if (isDark) ForestGreenPalette.primaryDark     else ForestGreenPalette.primaryLight
-    ColorPalette.ROYAL_PURPLE     -> if (isDark) RoyalPurplePalette.primaryDark     else RoyalPurplePalette.primaryLight
-    ColorPalette.CRIMSON_RED      -> if (isDark) CrimsonRedPalette.primaryDark      else CrimsonRedPalette.primaryLight
-    ColorPalette.AMBER_GOLD       -> if (isDark) AmberGoldPalette.primaryDark       else AmberGoldPalette.primaryLight
-    ColorPalette.DEEP_INDIGO      -> if (isDark) DeepIndigoPalette.primaryDark      else DeepIndigoPalette.primaryLight
-    ColorPalette.SLATE_GRAY       -> if (isDark) SlateGrayPalette.primaryDark       else SlateGrayPalette.primaryLight
-    ColorPalette.ROSE_PINK        -> if (isDark) RosePinkPalette.primaryDark        else RosePinkPalette.primaryLight
-    ColorPalette.MINT_BREEZE      -> if (isDark) MintBreezePalette.primaryDark      else MintBreezePalette.primaryLight
-    ColorPalette.LAVENDER_DREAM   -> if (isDark) LavenderDreamPalette.primaryDark   else LavenderDreamPalette.primaryLight
-    ColorPalette.CORAL_SUNSET     -> if (isDark) CoralSunsetPalette.primaryDark     else CoralSunsetPalette.primaryLight
-    ColorPalette.EMERALD_FOREST   -> if (isDark) EmeraldForestPalette.primaryDark   else EmeraldForestPalette.primaryLight
-    ColorPalette.ELECTRIC_CYAN    -> if (isDark) ElectricCyanPalette.primaryDark    else ElectricCyanPalette.primaryLight
-    ColorPalette.MIDNIGHT_BLACK   -> if (isDark) MidnightBlackPalette.primaryDark   else MidnightBlackPalette.primaryLight
-    ColorPalette.ICE_WHITE        -> if (isDark) IceWhitePalette.primaryDark        else IceWhitePalette.primaryLight
-    ColorPalette.NEON_MAGENTA     -> if (isDark) NeonMagentaPalette.primaryDark     else NeonMagentaPalette.primaryLight
-    ColorPalette.DARK_OLIVE       -> if (isDark) DarkOlivePalette.primaryDark       else DarkOlivePalette.primaryLight
-    ColorPalette.VOLCANIC_ASH     -> if (isDark) VolcanicAshPalette.primaryDark     else VolcanicAshPalette.primaryLight
-    ColorPalette.SUNSET_FIRE      -> if (isDark) SunsetFirePalette.primaryDark      else SunsetFirePalette.primaryLight
-    ColorPalette.TROPICAL_PARADISE -> if (isDark) TropicalParadisePalette.primaryDark else TropicalParadisePalette.primaryLight
-    ColorPalette.ROYAL_GOLD       -> if (isDark) RoyalGoldPalette.primaryDark       else RoyalGoldPalette.primaryLight
-    ColorPalette.BERRY_BLAST      -> if (isDark) BerryBlastPalette.primaryDark      else BerryBlastPalette.primaryLight
-    ColorPalette.NEON_NIGHT       -> if (isDark) NeonNightPalette.primaryDark       else NeonNightPalette.primaryLight
-    ColorPalette.AUTUMN_HARVEST   -> if (isDark) AutumnHarvestPalette.primaryDark   else AutumnHarvestPalette.primaryLight
-    ColorPalette.ARCTIC_FROST     -> if (isDark) ArcticFrostPalette.primaryDark     else ArcticFrostPalette.primaryLight
-    ColorPalette.CHERRY_BLOSSOM   -> if (isDark) CherryBlossomPalette.primaryDark   else CherryBlossomPalette.primaryLight
-    ColorPalette.EMERALD_SEA      -> if (isDark) EmeraldSeaPalette.primaryDark      else EmeraldSeaPalette.primaryLight
-    ColorPalette.GOLDEN_HOUR      -> if (isDark) GoldenHourPalette.primaryDark      else GoldenHourPalette.primaryLight
-    ColorPalette.NEON_LIME        -> if (isDark) NeonLimePalette.primaryDark        else NeonLimePalette.primaryLight
-    ColorPalette.HOT_LAVA         -> if (isDark) HotLavaPalette.primaryDark         else HotLavaPalette.primaryLight
-    ColorPalette.CYBER_PINK       -> if (isDark) CyberPinkPalette.primaryDark       else CyberPinkPalette.primaryLight
-    ColorPalette.OCEAN_SUNSET     -> if (isDark) OceanSunsetPalette.primaryDark     else OceanSunsetPalette.primaryLight
-    ColorPalette.FOREST_AMBER     -> if (isDark) ForestAmberPalette.primaryDark     else ForestAmberPalette.primaryLight
-    ColorPalette.SAPPHIRE_ROSE    -> if (isDark) SapphireRosePalette.primaryDark    else SapphireRosePalette.primaryLight
-    ColorPalette.ELECTRIC_VIOLET  -> if (isDark) ElectricVioletPalette.primaryDark  else ElectricVioletPalette.primaryLight
-    ColorPalette.CANDY_CRUSH      -> if (isDark) CandyCrushPalette.primaryDark      else CandyCrushPalette.primaryLight
-    ColorPalette.MIDNIGHT_SUN     -> if (isDark) MidnightSunPalette.primaryDark     else MidnightSunPalette.primaryLight
-    ColorPalette.STRAWBERRY_MINT  -> if (isDark) StrawberryMintPalette.primaryDark  else StrawberryMintPalette.primaryLight
+/** The one colour a palette stands for, or null for the two that are not made from one. */
+internal fun ColorPalette.accent(isDark: Boolean): Color? = when (this) {
+    ColorPalette.OCEAN_TEAL, ColorPalette.SYSTEM -> null
+    ColorPalette.ELECTRIC_CYAN -> if (isDark) Color(0xFF26C6DA) else Color(0xFF0097A7)
+    ColorPalette.DEFAULT_BLUE -> Color(0xFF1976D2)
+    ColorPalette.DEEP_INDIGO -> if (isDark) Color(0xFF7986CB) else Color(0xFF283593)
+    ColorPalette.ELECTRIC_VIOLET -> if (isDark) Color(0xFFB388FF) else Color(0xFF6200EA)
+    ColorPalette.ROYAL_PURPLE -> if (isDark) Color(0xFFBA68C8) else Color(0xFF6A1B9A)
+    ColorPalette.ROSE_PINK -> if (isDark) Color(0xFFF06292) else Color(0xFFAD1457)
+    ColorPalette.CRIMSON_RED -> if (isDark) Color(0xFFEF5350) else Color(0xFFC62828)
+    ColorPalette.SUNSET_ORANGE -> if (isDark) Color(0xFFFFB74D) else Color(0xFFFF6F00)
+    ColorPalette.NEON_LIME -> if (isDark) Color(0xFFF4FF81) else Color(0xFFAEEA00)
+    ColorPalette.FOREST_GREEN -> if (isDark) Color(0xFF81C784) else Color(0xFF2E7D32)
+    ColorPalette.SLATE_GRAY -> if (isDark) Color(0xFF90A4AE) else Color(0xFF455A64)
+    ColorPalette.MIDNIGHT_BLACK -> if (isDark) Color(0xFF9E9E9E) else Color(0xFF212121)
 }

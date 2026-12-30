@@ -34,17 +34,24 @@ data class PeriodMetric(
     val key: PeriodMetricKey,
     val primary: Double,
     val secondary: Double,
-    val lowerIsBetter: Boolean? = null
+    val lowerIsBetter: Boolean? = null,
+    val primaryIsOlder: Boolean = false,
 ) {
-    /** How much the primary period differs from the secondary one. */
-    val delta: Double get() = primary - secondary
+    private val older: Double get() = if (primaryIsOlder) primary else secondary
+    private val newer: Double get() = if (primaryIsOlder) secondary else primary
 
     /**
-     * The change relative to the secondary period, or null when there is no baseline to
-     * grow from (the secondary period has no value for this metric).
+     * What changed as time went by, whichever side each period was put on:
+     * spending that grew must read as growth, not as whatever the columns say.
+     */
+    val delta: Double get() = newer - older
+
+    /**
+     * The change relative to the older period, or null when there is no baseline to
+     * grow from (the older period has no value for this metric).
      */
     val percentChange: Double?
-        get() = if (secondary == 0.0) null else (delta / abs(secondary)) * 100.0
+        get() = if (older == 0.0) null else (delta / abs(older)) * 100.0
 
     /**
      * Movement between the periods.
@@ -95,7 +102,9 @@ data class PeriodMetric(
  */
 data class PeriodComparison(
     val primary: PeriodStatistics = PeriodStatistics(),
-    val secondary: PeriodStatistics = PeriodStatistics()
+    val secondary: PeriodStatistics = PeriodStatistics(),
+    /** Which side the change is measured from. */
+    val primaryIsOlder: Boolean = false,
 ) {
     /** At least one side has records — otherwise there is nothing to draw. */
     val hasData: Boolean get() = primary.hasData || secondary.hasData
@@ -142,7 +151,7 @@ data class PeriodComparison(
                 primary.transactionCount.toDouble(),
                 secondary.transactionCount.toDouble()
             )
-        ).filter { it.hasData }
+        ).filter { it.hasData }.map { it.copy(primaryIsOlder = primaryIsOlder) }
 }
 
 /** Statistics for [primary] and [secondary] taken from the same list of transactions. */
@@ -151,7 +160,8 @@ fun List<TransactionWithData>.periodComparison(
     secondary: DateFilter
 ): PeriodComparison = PeriodComparison(
     primary = periodStatistics(primary),
-    secondary = periodStatistics(secondary)
+    secondary = periodStatistics(secondary),
+    primaryIsOlder = primary.isOlderThan(secondary),
 )
 
 /**

@@ -6,6 +6,7 @@ import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.local.database.CarDatabase
 import com.agcoding.cartrackingapp.data.local.database.entity.CarEntity
 import com.agcoding.cartrackingapp.data.mapper.toDomain
+import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.model.Deadline
 import com.agcoding.cartrackingapp.domain.model.ExpiryLevel
 import com.agcoding.cartrackingapp.domain.model.deadlines
@@ -56,11 +57,11 @@ class WidgetDataProvider @Inject constructor(
 
     companion object {
         private const val PREFS_NAME = "widget_prefs"
-        private const val KEY_LAST_SELECTED_CAR_ID = "last_selected_car_id"
+        private const val KEY_DEFAULT_CAR_ID = "default_car_id"
 
         /**
-         * Data for the car configured on [widgetId], falling back to the last
-         * car the user picked and then to the first car on file.
+         * Data for the car configured on [widgetId], falling back to the
+         * car chosen for all widgets in the settings.
          */
         suspend fun getWidgetData(context: Context, widgetId: Int? = null): WidgetData =
             load(context) { cars ->
@@ -69,7 +70,9 @@ class WidgetDataProvider @Inject constructor(
                 } else {
                     -1L
                 }
-                cars.firstOrNull { it.id == configured } ?: lastSelectedOrFirst(context, cars)
+                cars.firstOrNull { it.id == configured } ?: cars.firstOrNull { it.id == defaultCarId(context) }
+                    ?: cars.firstOrNull { it.isDefault }
+                    ?: cars.first()
             }
 
         /**
@@ -81,14 +84,23 @@ class WidgetDataProvider @Inject constructor(
                 cars.firstOrNull { it.id == carId } ?: cars.first()
             }
 
-        /**
-         * Save last selected car ID
-         */
-        fun saveLastSelectedCarId(context: Context, carId: Long) {
+        /** The car the widgets are for unless they say otherwise, or null when none was chosen. */
+        fun defaultCarId(context: Context): Long? =
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getLong(KEY_DEFAULT_CAR_ID, -1L)
+                .takeIf { it != -1L }
+
+        fun saveDefaultCarId(context: Context, carId: Long) {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
-                putLong(KEY_LAST_SELECTED_CAR_ID, carId)
+                putLong(KEY_DEFAULT_CAR_ID, carId)
             }
         }
+
+        /** The chosen car, else the one that opens first, else whichever there is. */
+        fun defaultCar(context: Context, cars: List<Car>): Car? =
+            cars.firstOrNull { it.id == defaultCarId(context) }
+                ?: cars.firstOrNull { it.isDefault }
+                ?: cars.firstOrNull()
 
         // ── internals ────────────────────────────────────────────────────────
 
@@ -135,12 +147,6 @@ class WidgetDataProvider @Inject constructor(
         } catch (e: Exception) {
             Timber.e(e, "Error loading widget data")
             WidgetData(noCarsAvailable = true)
-        }
-
-        private fun lastSelectedOrFirst(context: Context, cars: List<CarEntity>): CarEntity {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val lastSelected = prefs.getLong(KEY_LAST_SELECTED_CAR_ID, -1L)
-            return cars.firstOrNull { it.id == lastSelected } ?: cars.first()
         }
 
         /** This calendar month, as a range of epoch millis. */

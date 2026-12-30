@@ -169,12 +169,6 @@
     <string name="settings_dark_theme_active">Dark theme active</string>
 
     <!-- Color Palette Settings -->
-    <string name="color_palette_system">System Colors</string>
-    <string name="color_palette_default_blue">Default Blue</string>
-    <string name="color_palette_sunset_orange">Sunset Orange</string>
-    <string name="color_palette_forest_green">Forest Green</string>
-    <string name="color_palette_royal_purple">Royal Purple</string>
-    <string name="color_palette_ocean_teal">Ocean Teal</string>
 
     <string name="settings_debug_mode">Debug Mode</string>
     <string name="settings_debug_tools_desc">Development tools for testing</string>
@@ -1084,7 +1078,7 @@
     <string name="compare_one_title">It takes two</string>
     <string name="compare_one_body">Add a second car to compare them.</string>
     <string name="compare_per_km">€ per km</string>
-    <string name="compare_total">Total</string>
+    <string name="compare_total">Total spent</string>
     <string name="compare_liters">Litres</string>
     <string name="compare_service_year">Service per year</string>
     <string name="compare_rank_missing">Left out, no figures: %1$s</string>
@@ -1161,7 +1155,6 @@
         <item quantity="one">%1$d trip</item>
         <item quantity="other">%1$d trips</item>
     </plurals>
-    <string name="car_edit">Edit details</string>
     <string name="car_more">More</string>
     <string name="car_first_already">Already opens first</string>
     <string name="car_first_make">Open this first</string>
@@ -1255,46 +1248,18 @@
     <string name="palette_royal_purple">Royal purple</string>
     <string name="palette_ocean_teal">Cariboo teal</string>
     <string name="palette_crimson_red">Crimson</string>
-    <string name="palette_amber_gold">Amber</string>
     <string name="palette_deep_indigo">Indigo</string>
     <string name="palette_slate_gray">Slate</string>
     <string name="palette_rose_pink">Rose</string>
-    <string name="palette_mint_breeze">Mint</string>
-    <string name="palette_lavender_dream">Lavender</string>
-    <string name="palette_coral_sunset">Coral</string>
-    <string name="palette_emerald_forest">Emerald</string>
     <string name="palette_electric_cyan">Cyan</string>
     <string name="palette_midnight_black">Midnight</string>
-    <string name="palette_ice_white">Ice</string>
-    <string name="palette_neon_magenta">Magenta</string>
-    <string name="palette_dark_olive">Olive</string>
-    <string name="palette_volcanic_ash">Volcanic ash</string>
-    <string name="palette_sunset_fire">Sunset fire</string>
-    <string name="palette_tropical_paradise">Tropical</string>
-    <string name="palette_royal_gold">Royal gold</string>
-    <string name="palette_berry_blast">Berry</string>
-    <string name="palette_neon_night">Neon night</string>
-    <string name="palette_autumn_harvest">Autumn</string>
-    <string name="palette_arctic_frost">Arctic</string>
-    <string name="palette_cherry_blossom">Cherry blossom</string>
-    <string name="palette_emerald_sea">Emerald sea</string>
-    <string name="palette_golden_hour">Golden hour</string>
     <string name="palette_neon_lime">Lime</string>
-    <string name="palette_hot_lava">Lava</string>
-    <string name="palette_cyber_pink">Hot pink</string>
-    <string name="palette_ocean_sunset">Ocean sunset</string>
-    <string name="palette_forest_amber">Forest amber</string>
-    <string name="palette_sapphire_rose">Sapphire</string>
     <string name="palette_electric_violet">Violet</string>
-    <string name="palette_candy_crush">Candy</string>
-    <string name="palette_midnight_sun">Midnight sun</string>
-    <string name="palette_strawberry_mint">Strawberry</string>
     <string name="look_title">Look and language</string>
     <string name="look_light">Light</string>
     <string name="look_dark">Dark</string>
     <string name="look_system">System</string>
     <string name="look_colour">Colour</string>
-    <string name="look_all_colours">See all %1$d colours</string>
     <string name="look_language">Language</string>
     <string name="settings_no_account">No account</string>
     <string name="settings_no_account_body">Your entries are only on this phone</string>
@@ -1632,4 +1597,12 @@
     <string name="due_none">Nothing is due</string>
     <string name="due_all">All papers and services</string>
     <string name="home_month_details">See month</string>
+    <string name="sort_clear">Back to the usual order</string>
+    <string name="period_comparison_base">The difference runs from the older period to the newer: %1$s → %2$s.</string>
+    <string name="compare_per_hundred">%1$s L/100</string>
+    <string name="settings_widgets_car">They write to: %1$s</string>
+    <string name="widget_car_body">The refill and expense buttons write to this car, and every new widget starts with it.</string>
+    <string name="widget_placed">On your home screen</string>
+    <string name="widget_placed_change">Change its car and what it shows</string>
+    <string name="widget_help">How to add one</string>
 </resources>

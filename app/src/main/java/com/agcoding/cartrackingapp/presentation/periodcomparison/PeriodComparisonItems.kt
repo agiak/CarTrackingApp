@@ -39,9 +39,7 @@ import com.agcoding.cartrackingapp.presentation.components.AutoSizeText
 import com.agcoding.cartrackingapp.presentation.components.GroupedDivider
 import com.agcoding.cartrackingapp.presentation.components.GroupedListContainer
 import com.agcoding.cartrackingapp.presentation.components.StyledCard
-import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.dateFilterLabel
-import com.agcoding.cartrackingapp.presentation.papers.name
 import com.agcoding.cartrackingapp.presentation.papers.tag
 import com.agcoding.cartrackingapp.presentation.theme.CarTrackingAppTheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
@@ -111,6 +109,18 @@ fun LazyListScope.periodComparisonItems(
                     if (index > 0) GroupedDivider(startInset = false)
                     PeriodMetricRow(metric = metric)
                 }
+            }
+            if (comparison.isComparable) {
+                val (older, newer) = if (comparison.primaryIsOlder) primaryFilter to secondaryFilter
+                else secondaryFilter to primaryFilter
+                Text(
+                    text = stringResource(
+                        R.string.period_comparison_base, dateFilterLabel(older), dateFilterLabel(newer),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalAppColorScheme.current.contentSecondary,
+                    modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
+                )
             }
         }
     }

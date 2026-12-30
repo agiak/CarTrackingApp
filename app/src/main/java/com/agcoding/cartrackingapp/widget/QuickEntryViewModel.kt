@@ -1,10 +1,12 @@
 package com.agcoding.cartrackingapp.widget
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.repository.CarRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 @HiltViewModel
 class QuickEntryViewModel @Inject constructor(
     carRepository: CarRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     /** Null while loading, which is not the same as having none. */
@@ -25,9 +28,9 @@ class QuickEntryViewModel @Inject constructor(
 
     private val picked = MutableStateFlow(-1L)
 
-    /** The one asked for, else the one that opens first, else whichever there is. */
+    /** The one asked for, else the one chosen for the widgets. */
     val car: StateFlow<Car?> = combine(cars, picked) { cars, id ->
-        cars?.firstOrNull { it.id == id } ?: cars?.firstOrNull { it.isDefault } ?: cars?.firstOrNull()
+        cars?.firstOrNull { it.id == id } ?: cars?.let { WidgetDataProvider.defaultCar(context, it) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun pick(carId: Long) {

@@ -32,7 +32,6 @@ import com.agcoding.cartrackingapp.presentation.components.EmptyMessage
 import com.agcoding.cartrackingapp.presentation.components.FilterChipRow
 import com.agcoding.cartrackingapp.presentation.components.HeaderIconButton
 import com.agcoding.cartrackingapp.presentation.components.TransactionRow
-import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.group
 import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.labelRes
@@ -43,7 +42,6 @@ import com.agcoding.cartrackingapp.presentation.components.stage.StageSync
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTitle
 import com.agcoding.cartrackingapp.presentation.components.stage.StageTopBar
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
-import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.home.HeroSkeleton
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
@@ -72,6 +70,9 @@ enum class SortOption(val labelRes: Int) {
     DATE_OLDEST(R.string.sort_oldest),
     COST_HIGHEST(R.string.sort_most),
     COST_LOWEST(R.string.sort_least);
+
+    /** The order it opens in, which needs no saying. */
+    val usual: Boolean get() = this == DATE_NEWEST
 
     val byDate: Boolean get() = this == DATE_NEWEST || this == DATE_OLDEST
 }
@@ -108,6 +109,7 @@ fun TransactionsScreen(
         sync = rememberStageSync(onAccount),
         onGroup = { group = it },
         onSort = { sorting = true },
+        onUsualSort = { sort = SortOption.DATE_NEWEST },
         onEntry = onEntry,
         onWrite = onWrite,
         onSettings = onSettings,
@@ -134,6 +136,7 @@ fun TransactionsContent(
     sync: StageSync? = null,
     onGroup: (CostGroup?) -> Unit = {},
     onSort: () -> Unit = {},
+    onUsualSort: () -> Unit = {},
     onEntry: (TransactionWithData) -> Unit = {},
     onWrite: (EntryKind) -> Unit = {},
     onSettings: () -> Unit = {},
@@ -199,7 +202,8 @@ fun TransactionsContent(
             return@StageScreen
         }
 
-        item(key = "groups") { GroupChips(group, onGroup, onSort) }
+        item(key = "groups") { GroupChips(group, sort, onGroup, onSort) }
+        if (!sort.usual) item(key = "sort") { SortLine(sort, margin, onSort, onUsualSort) }
 
         if (shown.isEmpty() && group != null) {
             item {
@@ -236,7 +240,12 @@ fun TransactionsContent(
 }
 
 @Composable
-private fun GroupChips(selected: CostGroup?, onSelect: (CostGroup?) -> Unit, onSort: () -> Unit) {
+private fun GroupChips(
+    selected: CostGroup?,
+    sort: SortOption,
+    onSelect: (CostGroup?) -> Unit,
+    onSort: () -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
         FilterChipRow(Modifier.weight(1f)) {
             AppFilterChip(stringResource(R.string.group_all), selected == null, { onSelect(null) })
@@ -246,7 +255,25 @@ private fun GroupChips(selected: CostGroup?, onSelect: (CostGroup?) -> Unit, onS
                 AppFilterChip(stringResource(group.labelRes), selected == group, { onSelect(group) })
             }
         }
-        HeaderIconButton(AppIcons.SortAscending, stringResource(R.string.sort_title), onSort)
+        HeaderIconButton(AppIcons.SortAscending, stringResource(R.string.sort_title), onSort, showDot = !sort.usual)
+    }
+}
+
+/** Which order the list is in, when it is not the usual one, and the way back from it. */
+@Composable
+private fun SortLine(sort: SortOption, margin: Dp, onSort: () -> Unit, onClear: () -> Unit) {
+    val scheme = LocalAppColorScheme.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = margin, end = 8.dp),
+    ) {
+        Text(
+            stringResource(sort.labelRes),
+            style = MaterialTheme.typography.labelLarge,
+            color = scheme.actionPrimary,
+            modifier = Modifier.weight(1f).clickable(onClick = onSort).padding(vertical = 12.dp),
+        )
+        HeaderIconButton(AppIcons.X, stringResource(R.string.sort_clear), onClear)
     }
 }
 

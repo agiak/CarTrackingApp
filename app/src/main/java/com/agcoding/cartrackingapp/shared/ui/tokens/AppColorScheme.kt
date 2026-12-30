@@ -61,7 +61,7 @@ data class AppColorScheme(
 /**
  * Cariboo's own teal, written out role by role as the design system has it.
  *
- * It is also what [buildAppColorSchemeFromPrimary] is modelled on: the forty
+ * It is also what [buildAppColorSchemeFromPrimary] is modelled on: the
  * other palettes hand over one colour each and the same relationships are
  * applied to it.
  */
@@ -298,6 +298,23 @@ fun Color.contrastWith(other: Color): Float {
     val b = other.luminance() + 0.05f
     return maxOf(a, b) / minOf(a, b)
 }
+
+/**
+ * The second of two things set side by side, where [AppColorScheme.actionPrimary]
+ * is the first. Orange or blue, whichever is further from the accent: the two
+ * stay apart in every palette, and for eyes that mix up red and green.
+ */
+val AppColorScheme.actionVersus: Color
+    get() {
+        val (r, g, b) = actionPrimary
+        // From pink round to green: the half of the wheel where orange gets lost.
+        val warm = maxOf(r, g, b) - minOf(r, g, b) > 0.08f && (r > b || g > b * 1.25f)
+        return if (warm) {
+            if (isDark) Color(0xFF9CC4FF) else Color(0xFF0B57B0)
+        } else {
+            if (isDark) Color(0xFFFFB68A) else Color(0xFF9A4600)
+        }
+    }
 
 /** Walks towards [target] in small steps until [passes], or arrives there. */
 private inline fun Color.steppedUntil(target: Color, passes: (Color) -> Boolean): Color {

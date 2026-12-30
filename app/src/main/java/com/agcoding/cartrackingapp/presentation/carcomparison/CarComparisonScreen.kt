@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,8 +36,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +58,9 @@ import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.SectionCard
 import com.agcoding.cartrackingapp.presentation.components.SegmentedControl
 import com.agcoding.cartrackingapp.presentation.components.SheetHeader
+import com.agcoding.cartrackingapp.presentation.components.consumption
+import com.agcoding.cartrackingapp.presentation.components.group
+import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.home.ListSkeleton
 import com.agcoding.cartrackingapp.presentation.statistics.StatsError
 import com.agcoding.cartrackingapp.presentation.statistics.Totals
@@ -69,6 +77,7 @@ import com.agcoding.cartrackingapp.presentation.statistics.totals
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
+import com.agcoding.cartrackingapp.shared.ui.tokens.actionVersus
 import com.agcoding.cartrackingapp.shared.ui.tokens.chartMuted
 import com.agcoding.cartrackingapp.util.formatNumber
 import kotlin.math.abs
@@ -191,14 +200,14 @@ private fun Pickers(first: Car, second: Car, onPick: (Int) -> Unit, onSwap: () -
     val same = first.id == second.id
     Column(Modifier.padding(vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Slot(stringResource(R.string.compare_first), first.name, same, Modifier.weight(1f)) { onPick(0) }
+            Slot(stringResource(R.string.compare_first), first.name, scheme.actionPrimary, same, Modifier.weight(1f)) { onPick(0) }
             HeaderIconButton(
                 AppIcons.ArrowsLeftRight,
                 stringResource(R.string.compare_swap),
                 onSwap,
                 Modifier.padding(vertical = 4.dp),
             )
-            Slot(stringResource(R.string.compare_second), second.name, same, Modifier.weight(1f)) { onPick(1) }
+            Slot(stringResource(R.string.compare_second), second.name, scheme.actionVersus, same, Modifier.weight(1f)) { onPick(1) }
         }
         if (same) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
@@ -215,11 +224,22 @@ private fun Pickers(first: Car, second: Car, onPick: (Int) -> Unit, onSwap: () -
 }
 
 @Composable
-private fun Slot(label: String, name: String, error: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Slot(
+    label: String,
+    name: String,
+    colour: Color,
+    error: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
     val scheme = LocalAppColorScheme.current
     val shape = RoundedCornerShape(LocalAppDimens.current.radius.button)
     Column(modifier) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = scheme.contentSecondary)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(colour))
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.bodySmall, color = scheme.contentSecondary)
+        }
         Spacer(Modifier.height(4.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -284,12 +304,18 @@ private fun TwoCars(a: CarTotals, b: CarTotals) {
         SectionCard {
             TableRow("", a.car.name, b.car.name, header = true)
             val euros = @Composable { v: Double -> stringResource(R.string.currency_eur_format, v.formatNumber(2)) }
-            val rows = listOf(
-                stringResource(R.string.compare_per_km) to { t: Totals -> t.costPerKm?.formatNumber(2) ?: "–" },
-                "L/100 km" to { t: Totals -> t.consumption?.formatNumber(1) ?: "–" },
-            )
-            rows.forEach { (label, cell) -> TableRow(label, cell(a.totals), cell(b.totals)) }
+            val perHundred = @Composable { v: Double? ->
+                v?.let { stringResource(R.string.compare_per_hundred, it.formatNumber(1)) } ?: "–"
+            }
+            val km = @Composable { v: Double -> stringResource(R.string.kilometers_format, v.formatNumber(0)) }
             TableRow(stringResource(R.string.compare_total), euros(a.totals.cost), euros(b.totals.cost))
+            TableRow(
+                stringResource(R.string.stats_consumption),
+                perHundred(a.totals.consumption),
+                perHundred(b.totals.consumption),
+            )
+            TableRow(stringResource(R.string.stats_distance), km(a.totals.distance), km(b.totals.distance))
+            TableRow(stringResource(R.string.compare_per_km), costA.formatNumber(2), costB.formatNumber(2))
             listOf(
                 CostGroup.FUEL to R.string.group_fuel,
                 CostGroup.SERVICE to R.string.group_service,
@@ -307,11 +333,6 @@ private fun TwoCars(a: CarTotals, b: CarTotals) {
                 stringResource(R.string.compare_liters),
                 stringResource(R.string.liters_format, a.totals.liters.formatNumber(1)),
                 stringResource(R.string.liters_format, b.totals.liters.formatNumber(1)),
-            )
-            TableRow(
-                stringResource(R.string.stats_distance),
-                stringResource(R.string.kilometers_format, a.totals.distance.formatNumber(0)),
-                stringResource(R.string.kilometers_format, b.totals.distance.formatNumber(0)),
                 last = true,
             )
         }
@@ -329,12 +350,12 @@ private fun TableRow(label: String, a: String, b: String, header: Boolean = fals
                 color = scheme.contentPrimary,
                 modifier = Modifier.weight(1f),
             )
-            listOf(a, b).forEach {
+            listOf(a to scheme.actionPrimary, b to scheme.actionVersus).forEach { (value, colour) ->
                 Text(
-                    it,
+                    value,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (header) FontWeight.SemiBold else FontWeight.Medium,
-                    color = scheme.contentPrimary,
+                    color = colour,
                     textAlign = TextAlign.End,
                     maxLines = if (header) 2 else 1,
                     overflow = TextOverflow.Ellipsis,

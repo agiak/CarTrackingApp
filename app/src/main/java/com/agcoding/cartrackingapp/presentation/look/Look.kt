@@ -22,9 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,12 +43,9 @@ import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.preferences.AppLanguage
 import com.agcoding.cartrackingapp.data.preferences.AppTheme
 import com.agcoding.cartrackingapp.data.preferences.ColorPalette
-import com.agcoding.cartrackingapp.presentation.components.AppTextButton
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
 import com.agcoding.cartrackingapp.presentation.components.SegmentedControl
-import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.selectionColor
-import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.presentation.theme.resolveAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppDimens
@@ -81,7 +76,6 @@ fun LookPicker(
     carName: String = "Corolla",
 ) {
     val scheme = LocalAppColorScheme.current
-    var all by rememberSaveable { mutableStateOf(state.palette !in FeaturedPalettes) }
     val themes = listOf(AppTheme.LIGHT, AppTheme.DARK, AppTheme.SYSTEM)
 
     Column(modifier) {
@@ -106,8 +100,7 @@ fun LookPicker(
             )
         }
         Spacer(Modifier.height(8.dp))
-        val shown = if (all) FeaturedPalettes + (ColorPalette.entries - FeaturedPalettes.toSet()) else FeaturedPalettes
-        shown.chunked(PER_ROW).forEach { row ->
+        ColorPalette.entries.chunked(PER_ROW).forEach { row ->
             Row(Modifier.fillMaxWidth()) {
                 row.forEach { palette ->
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -116,13 +109,6 @@ fun LookPicker(
                 }
                 repeat(PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
             }
-        }
-        if (!all) {
-            AppTextButton(
-                label = stringResource(R.string.look_all_colours, ColorPalette.entries.size),
-                onClick = { all = true },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
         }
         Spacer(Modifier.height(16.dp))
         SectionLabel(stringResource(R.string.look_language))

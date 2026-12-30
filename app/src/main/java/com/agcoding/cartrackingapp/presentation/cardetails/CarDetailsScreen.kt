@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -53,14 +52,10 @@ import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.SectionCard
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
 import com.agcoding.cartrackingapp.presentation.components.SheetHeader
-import com.agcoding.cartrackingapp.presentation.components.TonalButton
-import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.consumption
-import com.agcoding.cartrackingapp.presentation.components.detail
 import com.agcoding.cartrackingapp.presentation.components.detailSkeleton
 import com.agcoding.cartrackingapp.presentation.components.icon
 import com.agcoding.cartrackingapp.presentation.components.labelRes
-import com.agcoding.cartrackingapp.presentation.components.title
 import com.agcoding.cartrackingapp.presentation.entry.EntryKind
 import com.agcoding.cartrackingapp.presentation.papers.DeadlineRow
 import com.agcoding.cartrackingapp.presentation.papers.RenewSheet
@@ -102,7 +97,6 @@ fun CarDetailsScreen(actions: CarDetailsActions, viewModel: CarDetailsViewModel 
         state = state,
         actions = actions,
         onMore = { more = true },
-        onDelete = { deleting = true },
         onDeadline = { deadline ->
             val paper = deadline.paper
             if (paper != null) renewing = paper else deadline.reminder?.let { actions.onReminder(it.id) }
@@ -114,6 +108,14 @@ fun CarDetailsScreen(actions: CarDetailsActions, viewModel: CarDetailsViewModel 
             CarActions(
                 car = ready.car,
                 onClose = { more = false },
+                onEdit = {
+                    more = false
+                    actions.onEdit()
+                },
+                onDelete = {
+                    more = false
+                    deleting = true
+                },
                 onWrite = {
                     more = false
                     actions.onWrite(it)
@@ -169,7 +171,6 @@ fun CarDetailsContent(
     state: CarDetailsState,
     actions: CarDetailsActions = CarDetailsActions(),
     onMore: () -> Unit = {},
-    onDelete: () -> Unit = {},
     onDeadline: (Deadline) -> Unit = {},
 ) {
     Page(
@@ -177,17 +178,7 @@ fun CarDetailsContent(
         onBack = actions.onBack,
         actions = {
             if (state is CarDetailsState.Ready) {
-                HeaderIconButton(AppIcons.Trash, stringResource(R.string.car_delete_yes), onDelete)
-            }
-        },
-        bottom = if (state !is CarDetailsState.Ready) null else {
-            {
-                TonalButton(
-                    label = stringResource(R.string.car_edit),
-                    onClick = actions.onEdit,
-                    icon = AppIcons.PencilSimple,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                HeaderIconButton(AppIcons.DotsThreeVertical, stringResource(R.string.car_more), onMore)
             }
         },
     ) {
@@ -195,7 +186,7 @@ fun CarDetailsContent(
             CarDetailsState.Loading -> detailSkeleton()
             CarDetailsState.Gone -> item { CarGone(actions.onBack) }
             is CarDetailsState.Ready -> {
-                item { CarCard(state, onMore) }
+                item { CarCard(state) }
                 item { YearFigures(state) }
                 item {
                     SectionCard(
@@ -216,7 +207,7 @@ fun CarDetailsContent(
 }
 
 @Composable
-private fun CarCard(state: CarDetailsState.Ready, onMore: () -> Unit) {
+private fun CarCard(state: CarDetailsState.Ready) {
     val scheme = LocalAppColorScheme.current
     val car = state.car
     Column(
@@ -224,7 +215,7 @@ private fun CarCard(state: CarDetailsState.Ready, onMore: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(LocalAppDimens.current.radius.hero))
             .background(scheme.backgroundCard)
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconTile(AppIcons.CarProfile)
@@ -247,12 +238,6 @@ private fun CarCard(state: CarDetailsState.Ready, onMore: () -> Unit) {
                     if (car.isDefault) Small(stringResource(R.string.car_opens_first))
                 }
             }
-            HeaderIconButton(
-                AppIcons.DotsThreeVertical,
-                stringResource(R.string.car_more),
-                onMore,
-                Modifier.offset(x = 12.dp),
-            )
         }
         HorizontalDivider(Modifier.padding(vertical = 12.dp), color = scheme.borderDefault)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -340,10 +325,13 @@ private fun Links(state: CarDetailsState.Ready, actions: CarDetailsActions) = Co
     )
 }
 
+/** Everything that is done to the car itself. Changing it comes first, deleting it last. */
 @Composable
 fun CarActions(
     car: Car,
     onClose: () -> Unit = {},
+    onEdit: () -> Unit = {},
+    onDelete: () -> Unit = {},
     onWrite: (EntryKind) -> Unit = {},
     onOpenFirst: () -> Unit = {},
     onFiles: () -> Unit = {},
@@ -351,6 +339,7 @@ fun CarActions(
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         SheetHeader(title = car.name, onClose = onClose, modifier = Modifier.padding(start = 20.dp, end = 12.dp))
         Column(Modifier.padding(horizontal = 8.dp)) {
+            ActionRow(AppIcons.PencilSimple, stringResource(R.string.edit), onEdit)
             EntryKind.entries.forEach { kind ->
                 ActionRow(kind.icon, stringResource(kind.labelRes), { onWrite(kind) })
             }
@@ -365,6 +354,7 @@ fun CarActions(
                 AppIcons.Paperclip, stringResource(R.string.car_files), onFiles,
                 detail = stringResource(R.string.car_files_body),
             )
+            ActionRow(AppIcons.Trash, stringResource(R.string.delete), onDelete, destructive = true)
         }
     }
 }

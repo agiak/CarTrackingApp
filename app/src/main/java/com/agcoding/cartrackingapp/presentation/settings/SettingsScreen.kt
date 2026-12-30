@@ -1,13 +1,9 @@
 package com.agcoding.cartrackingapp.presentation.settings
 
-import com.agcoding.cartrackingapp.data.preferences.AppTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,19 +25,18 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agcoding.cartrackingapp.R
 import com.agcoding.cartrackingapp.data.preferences.AppLanguage
+import com.agcoding.cartrackingapp.data.preferences.AppTheme
+import com.agcoding.cartrackingapp.domain.model.Car
 import com.agcoding.cartrackingapp.domain.model.ExpenseCategories
 import com.agcoding.cartrackingapp.domain.model.toLocalDate
-import com.agcoding.cartrackingapp.presentation.components.AppBottomSheet
 import com.agcoding.cartrackingapp.presentation.components.Banner
 import com.agcoding.cartrackingapp.presentation.components.LinkRow
 import com.agcoding.cartrackingapp.presentation.components.Page
 import com.agcoding.cartrackingapp.presentation.components.SectionLabel
-import com.agcoding.cartrackingapp.presentation.components.SheetHeader
-import com.agcoding.cartrackingapp.presentation.components.color
 import com.agcoding.cartrackingapp.presentation.components.stage.rememberStageSync
+import com.agcoding.cartrackingapp.presentation.look.nameRes
 import com.agcoding.cartrackingapp.presentation.papers.asDay
 import com.agcoding.cartrackingapp.presentation.papers.name
-import com.agcoding.cartrackingapp.presentation.look.nameRes
 import com.agcoding.cartrackingapp.presentation.statistics.trend.label
 import com.agcoding.cartrackingapp.shared.ui.theme.LocalAppColorScheme
 import com.agcoding.cartrackingapp.shared.ui.tokens.AppIcons
@@ -64,16 +59,20 @@ data class SettingsActions(
 fun SettingsScreen(
     actions: SettingsActions,
     viewModel: SettingsHomeViewModel = hiltViewModel(),
+    widgetViewModel: WidgetSettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val widgets by widgetViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val sync = rememberStageSync(onClick = actions.onAccount)
     var muted by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
         muted = !NotificationManagerCompat.from(context).areNotificationsEnabled()
+        // Widgets come and go from the phone's own home screen.
+        widgetViewModel.refresh()
         onPauseOrDispose {}
     }
-    SettingsContent(state, sync?.label, muted, actions)
+    SettingsContent(state, sync?.label, muted, actions, widgets, widgetViewModel::choose)
 }
 
 @Composable
@@ -82,9 +81,11 @@ fun SettingsContent(
     sync: String?,
     muted: Boolean,
     actions: SettingsActions = SettingsActions(),
+    widgets: WidgetSettings = WidgetSettings(),
+    onWidgetCar: (Car) -> Unit = {},
 ) {
     val scheme = LocalAppColorScheme.current
-    var widgetHelp by rememberSaveable { mutableStateOf(false) }
+    var widgetSheet by rememberSaveable { mutableStateOf(false) }
 
     Page(title = stringResource(R.string.settings), onBack = actions.onBack, spacing = 0) {
         item {
@@ -167,8 +168,11 @@ fun SettingsContent(
         row(
             AppIcons.SquaresFour,
             { stringResource(R.string.settings_widgets) },
-            { stringResource(R.string.settings_widgets_detail) },
-        ) { widgetHelp = true }
+            {
+                widgets.car?.let { stringResource(R.string.settings_widgets_car, it.name) }
+                    ?: stringResource(R.string.settings_widgets_detail)
+            },
+        ) { widgetSheet = true }
 
         section(R.string.settings_data)
         row(
@@ -215,7 +219,7 @@ fun SettingsContent(
         }
     }
 
-    if (widgetHelp) WidgetHelpSheet(onDismiss = { widgetHelp = false })
+    if (widgetSheet) WidgetSheet(widgets, onWidgetCar, onDismiss = { widgetSheet = false })
 }
 
 private fun LazyListScope.section(title: Int) = item {
@@ -228,25 +232,3 @@ private fun LazyListScope.row(
     detail: @Composable () -> String,
     onClick: () -> Unit,
 ) = item { LinkRow(icon, title(), onClick, detail = detail(), horizontalPadding = 0) }
-
-/** Widgets are added from the phone's home screen, so all we can do is say how. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun WidgetHelpSheet(onDismiss: () -> Unit) {
-    val scheme = LocalAppColorScheme.current
-    AppBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp),
-        ) {
-            SheetHeader(title = stringResource(R.string.settings_widgets), onClose = onDismiss)
-            listOf(R.string.widget_help_1, R.string.widget_help_2, R.string.widget_help_3).forEachIndexed { i, step ->
-                Text(
-                    "${i + 1}. ${stringResource(step)}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = scheme.contentPrimary,
-                )
-            }
-        }
-    }
-}
